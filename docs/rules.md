@@ -69,7 +69,7 @@ Retrieval coverage includes explicitly constructed LangChain `VectorStoreRetriev
 
 Each linked operation inherits its rule's severity. The recognized approval pattern lowers the send path to medium. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
 
-The scanner recognizes GitHub issue titles and bodies read through PyGithub's `Github().get_repo(...).get_issue(...)` call chain, including tracked aliases. It analyzes the source without making GitHub requests.
+The scanner recognizes GitHub issue and pull request titles and bodies read through a PyGithub repository obtained with `Github().get_repo(...)`. It supports `get_issue(...)` and `get_pull(...)` through tracked aliases and supported helpers. Analysis runs offline. [PyGithub repository methods](https://pygithub.readthedocs.io/en/latest/github_objects/Repository.html)
 
 ## AGT007 · Suspected local credential
 

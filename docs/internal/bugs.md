@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### PyGithub pull request content was absent from agent input traces
+
+- **Fixed** — Pull request titles and bodies carry source evidence through supported helpers, including across files. Tests confirm that numeric metadata and content routed to an agent without a risky tool produce no linked finding.
+- **Verified** — Nine GitHub source tests and all 221 tests passed. All 126 synthetic labels matched. [GitHub source tests](../../tests/test_github_sources.py)
+
 ### PyGithub issue content was absent from agent input traces
 
 - **Fixed** — Issue titles and bodies are recognized through repository objects created by PyGithub. Numeric metadata and unused results do not produce linked findings in the tested cases.

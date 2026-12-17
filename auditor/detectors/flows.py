@@ -8,7 +8,10 @@ from .tools import Capability
 
 
 RETRIEVED_DOCUMENTS = "Retrieved document content"
-GITHUB_CONTENT = {f"{GITHUB_REPOSITORY}.get_issue": "GitHub issue content"}
+GITHUB_CONTENT = {
+    f"{GITHUB_REPOSITORY}.get_issue": "GitHub issue content",
+    f"{GITHUB_REPOSITORY}.get_pull": "GitHub pull request content",
+}
 
 
 @dataclass(frozen=True)

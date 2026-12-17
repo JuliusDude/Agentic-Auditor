@@ -41,7 +41,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 - [x] Add a LangChain `VectorStoreRetriever` source adapter. Verified sync and awaited async retrieval, joined document content, unused results, and separate agent bindings.
 - [x] Trace PyGithub issue titles and bodies into the intended agent. Verified detection and unused-content and metadata controls.
-- [ ] Trace PyGithub pull request titles and bodies into the intended agent. Verify detection and unused-content and metadata controls.
+- [x] Trace PyGithub pull request titles and bodies into the intended agent. Verified cross-file helper evidence, numeric metadata, and content routed to a separate agent without a risky tool.
 - [ ] Add email and uploaded-file sources as separate adapters. Give each adapter fixtures for input that reaches an agent and input that does not.
 - [ ] Add static checks for approval on deletion operations. Verify exact-target approval, missing approval, and approval for a different target.
 - [ ] Add static checks for one other state-changing operation. Verify both guarded and unguarded forms before expanding the list of operations.
@@ -60,6 +60,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- GitHub pull request source. All nine GitHub source tests and all 221 tests passed. All 126 synthetic labels matched.
 
 - GitHub issue source. All five focused tests and all 217 tests passed.
 
