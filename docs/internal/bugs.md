@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### BUG-008 · Machine-readable reports lacked source traces and scan diagnostics
+
+- **Fixed** — SARIF export emits stable rule IDs, file and line locations, ordered code flows, and diagnostics for partial scans.
+- **Verified** — All 204 tests passed. Finding and partial-scan reports validated against the OASIS SARIF 2.1.0 schema.
+
 ### BUG-005 · Cross-file helper paths lack evidence locations
 
 - **Fixed** — Imported helper calls use the defining module's bindings and a shared budget. Evidence preserves the files of the source, helper calls, and sensitive operation. Recursive helper chains report partial coverage.

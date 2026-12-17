@@ -31,7 +31,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 ## 4. SARIF, CI, and release coverage
 
-- [ ] Export findings and source traces in SARIF with stable rule identifiers. Validate a sample against the selected SARIF schema.
+- [x] Export findings and source traces in SARIF with stable rule identifiers. Finding and partial-scan reports validate against the OASIS 2.1.0 schema throughout the tested cases.
 - [ ] Add severity thresholds and document their exit behavior. Verify clean, finding, and incomplete scans through the installed CLI.
 - [ ] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verify the workflow on both exit paths.
 - [ ] Add clean-install and test jobs for supported Python versions across Windows and Linux. Verify the built package can run the documented CLI from outside the checkout.
@@ -58,6 +58,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- SARIF export. Both focused tests and all 204 tests passed. Validated finding and partial-scan CLI reports against the official OASIS SARIF 2.1.0 JSON schema.
 
 For each task, record the checklist item, the command or manual check, and the result. Leave blocked items unchecked and record what is needed to resume.
 

@@ -77,4 +77,6 @@ The release scanner matched all 126 existing synthetic labels. The previously mi
 
 ## Contributing
 
+Use `agent-auditor scan PATH --sarif findings.sarif` to export findings and their source traces in SARIF 2.1.0. Partial scans include diagnostics in the report.
+
 The contributor workflow, project brief, and implementation tracker are in [internal documentation](docs/internal/AGENTS.md).

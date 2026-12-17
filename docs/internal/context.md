@@ -8,6 +8,8 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
+Section 4 progress. SARIF 2.1.0 export is implemented and validated. The next unchecked item is severity thresholds. The latest full test run passed 204 tests.
+
 ## Decisions and limits
 
 - Scans analyze source offline and avoid importing or running the target project.

@@ -4,6 +4,7 @@ import sys
 
 from .graph import render_graph
 from .report import render
+from .sarif import render_sarif
 from .scanner import scan
 
 
@@ -16,6 +17,8 @@ def main(argv=None) -> int:
     command.add_argument("--markdown", type=Path, metavar="NEW_REPORT")
     command.add_argument("--graph", type=Path, metavar="NEW_DOT",
                          help="Write linked agent permission paths as Graphviz DOT")
+    command.add_argument("--sarif", type=Path, metavar="NEW_SARIF",
+                         help="Write SARIF 2.1.0 findings and source traces")
     command.add_argument("--max-bytes", type=int, default=1024 * 1024)
     args = parser.parse_args(argv)
     if args.max_bytes < 1:
@@ -35,6 +38,13 @@ def main(argv=None) -> int:
                 stream.write(render_graph(result))
         except OSError:
             print("Unable to create graph. Choose a new, writable path.", file=sys.stderr)
+            return 2
+    if args.sarif:
+        try:
+            with args.sarif.open("x", encoding="utf-8", newline="\n") as stream:
+                stream.write(render_sarif(result))
+        except OSError:
+            print("Unable to create SARIF report. Choose a new, writable path.", file=sys.stderr)
             return 2
     return result.exit_code
 
