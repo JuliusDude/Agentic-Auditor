@@ -9,12 +9,12 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT001 | Model input controls a command, executable or evaluated code | High |
 | AGT002 | Tool input reaches the SQL statement | High |
 | AGT003 | Tool input selects a file path | Medium for reads, high for potential writes |
-| AGT004 | Tool input reaches an HTTP request URL | High |
+| AGT004 | Tool input or a recognized search result controls an HTTP request destination | High |
 | AGT005 | Registered send, deletion, or replacement lacks a recognized approval check | High |
-| AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized guarded sends |
+| AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized approval guards |
 | AGT007 | Possible credential in local code or configuration | High |
 
-AGT001–005 check functions registered with a supported agent in the same file. AGT006 reports each linked operation separately. AGT007 runs independently. See the [rule reference](docs/rules.md) for supported APIs and limitations.
+AGT001–005 check functions registered with a supported agent, including tools imported from local modules. AGT006 reports each linked operation separately. AGT007 runs independently. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
 ## Run the demo
 
@@ -53,6 +53,8 @@ The CLI prints a report and creates the requested Markdown file only if it does 
 | 2 | Invalid input, incomplete analysis or report error. Inspect any partial findings. |
 
 The scanner reads regular UTF-8 Python files, `.env` and `mcp.json`. It skips links, junctions and common environment, cache and build directories. The default limit is 1 MiB per file. Override it with `--max-bytes`. It does not run scanned projects, contact model providers, verify credentials online or inspect Git history.
+
+For a monorepo, declare import roots relative to the scan directory, for example `agent-auditor scan . --source-root apps/agent/src --source-root libs/shared/src`. If two configured roots provide the same imported module, the scanner reports an ambiguous import and returns status 2.
 
 The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All seven rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
 

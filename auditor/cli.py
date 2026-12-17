@@ -21,12 +21,14 @@ def main(argv=None) -> int:
     command.add_argument("--sarif", type=Path, metavar="NEW_SARIF",
                          help="Write SARIF 2.1.0 findings and source traces")
     command.add_argument("--max-bytes", type=int, default=1024 * 1024)
+    command.add_argument("--source-root", action="append", default=[], metavar="RELATIVE_DIRECTORY",
+                         help="Index Python imports from a source directory inside the scan path (repeatable)")
     command.add_argument("--fail-on", choices=SEVERITIES, default="low",
                          help="Exit 1 for findings at or above this severity (default: low)")
     args = parser.parse_args(argv)
     if args.max_bytes < 1:
         parser.error("--max-bytes must be positive")
-    result = scan(args.path, max_bytes=args.max_bytes)
+    result = scan(args.path, max_bytes=args.max_bytes, source_roots=args.source_root)
     print(render(result, show_fixes=args.show_fixes), end="")
     if args.markdown:
         try:

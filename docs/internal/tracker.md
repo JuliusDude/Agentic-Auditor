@@ -51,7 +51,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Trace external content returned by a supported tool separately from direct message input. Verified same-agent registration, unused responses, and distinct result and message traces.
 - [x] Track Tavily result URLs to HTTP destinations in supported registered tools. Verified result loops and indexing, unrelated fields, and constrained destinations.
 - [x] Verify the pinned Deep Agents destination case through its registered search tool and defaulted helper. Verified AGT004 at the labelled HTTP call with the SDK partial diagnostic retained.
-- [ ] Support explicitly configured nested package source roots. Verify that a shared module in a nested workspace resolves without guessing among duplicate names.
+- [x] Support explicitly configured nested package source roots. Verified shared-package resolution and relative re-exports, duplicate names, and invalid path handling through the scanner and CLI.
 
 ## Deferred decisions
 
@@ -62,6 +62,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Nested source roots. `uv run --offline python -m pytest -q tests/test_project.py tests/test_cross_file.py tests/test_real_evaluation.py` passed all 25 cases. The full suite passed 290 tests and `uv run --offline python -m evaluation.run` matched all 126 synthetic labels.
 
 - Pinned search destination. The focused run across search destinations, pinned evaluation, and agent invocations passed all 39 cases. The full suite passed 285 tests. `python -m evaluation.real --omit-timing` reported one true positive, nine true negatives, six unsupported observations, zero misses, and zero false positives across the five partial scans.
 

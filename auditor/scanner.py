@@ -1,5 +1,6 @@
 import ast
-from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path, PureWindowsPath
 
 from .analysis import analyze
 from .detectors import secrets
@@ -8,10 +9,17 @@ from .project import ProjectIndex
 from .walker import sources
 
 
-def scan(root: Path, *, max_bytes: int = 1024 * 1024) -> ScanResult:
+def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str | Path] = ()) -> ScanResult:
     result = ScanResult()
     findings: set[Finding] = set()
-    project = ProjectIndex()
+    prefixes = []
+    for source_root in source_roots:
+        prefix = PureWindowsPath(source_root)
+        if prefix.anchor or ".." in prefix.parts:
+            result.diagnostics.append("Source roots must be relative paths within the scan directory")
+        elif prefix.parts:
+            prefixes.append(prefix.parts)
+    project = ProjectIndex(prefixes)
     for file, text in sources(root, result, max_bytes):
         try:
             sensitive = secrets.detect(file, text)

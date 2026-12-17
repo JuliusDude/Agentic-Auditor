@@ -17,7 +17,7 @@ The model must read [context.md](internal/context.md), [bugs.md](internal/bugs.m
 
 ## How tool findings work
 
-AGT001–005 require a function in the tool list of a recognized `create_agent` call. The scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Duplicate module names are reported as ambiguous when used.
+AGT001–005 require a function in the tool list of a supported agent factory. The scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Repeat `--source-root RELATIVE_DIRECTORY` to index additional import roots within the scanned tree. Duplicate module names are reported as ambiguous when used. The scan's file scope and exclusions apply to all configured roots.
 
 AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
 

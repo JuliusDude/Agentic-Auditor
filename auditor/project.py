@@ -22,6 +22,7 @@ class Module:
     file: str
     tree: ast.Module
     source: str | None
+    source_roots: tuple[tuple[str, ...], ...] = (("src",),)
     functions: dict[str, ast.FunctionDef | ast.AsyncFunctionDef] = field(init=False)
 
     def __post_init__(self):
@@ -34,11 +35,10 @@ class Module:
     def names(self) -> tuple[str, ...]:
         path = PurePosixPath(self.file)
         parts = path.parent.parts if path.name == "__init__.py" else path.with_suffix("").parts
-        if not parts or not all(part.isidentifier() for part in parts):
-            return ()
-        name = ".".join(parts)
-        # A common source root is supported alongside the scan root.
-        return (name, ".".join(parts[1:])) if len(parts) > 1 and parts[0] == "src" else (name,)
+        prefixes = [(), *self.source_roots]
+        names = (parts[len(prefix):] for prefix in prefixes if parts[:len(prefix)] == prefix)
+        return tuple(dict.fromkeys(".".join(name) for name in names
+                                   if name and all(part.isidentifier() for part in name)))
 
     def imports(self, statement):
         if isinstance(statement, ast.Import):
@@ -80,12 +80,13 @@ class Module:
 
 
 class ProjectIndex:
-    def __init__(self):
+    def __init__(self, source_roots=()):
+        self.source_roots = tuple(sorted({("src",), *source_roots}, key=lambda parts: (len(parts), parts)))
         self.modules: dict[str, Module] = {}
         self.by_name: dict[str, list[Module]] = defaultdict(list)
 
     def add(self, file: str, tree: ast.Module, source: str | None) -> None:
-        module = Module(file, tree, source)
+        module = Module(file, tree, source, self.source_roots)
         self.modules[file] = module
         for name in module.names:
             self.by_name[name].append(module)

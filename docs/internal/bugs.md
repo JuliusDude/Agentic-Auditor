@@ -4,7 +4,18 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
+### Framework-specific tool registration and graph execution remain partial
+
+- **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. The reviewed Deep Agents subagent tool-result path remains unsupported.
+- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#coverage-diagnostic-recheck)
+- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). Selecting the next SDK or MCP adapter is a [deferred decision](tracker.md#deferred-decisions).
+
 ## Resolved issues
+
+### Nested workspace packages could not be declared as import roots
+
+- **Fixed** — The repeatable `--source-root` option indexes additional packages inside the scan directory. Imports with duplicate candidates receive a partial-scan diagnostic.
+- **Verified** — The CLI resolved a shared package through a relative re-export, rejected an ambiguous duplicate, and retained findings for invalid path arguments. All 290 tests and 126 synthetic labels passed. [Cross-file tests](../../tests/test_cross_file.py)
 
 ### BUG-006 · A search-derived HTTP destination received no finding
 

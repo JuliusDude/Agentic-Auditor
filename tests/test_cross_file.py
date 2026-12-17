@@ -5,6 +5,7 @@ import sys
 
 import pytest
 
+from auditor.cli import main
 from auditor.scanner import scan
 
 
@@ -144,3 +145,37 @@ def test_cli_matches_equivalent_single_and_multi_file_paths(tmp_path):
                   "File read (operation.py:2)"):
         assert label.encode() in split_graph
     assert run(split, "split-repeat") == (split_report, split_graph)
+
+
+def test_nested_roots_resolve_shared_package_and_relative_reexport(tmp_path, capsys):
+    app_root = "apps/help-desk/src"
+    shared_root = "libs/help-desk-shared/src"
+    other_root = "libs/other/src"
+    write_project(tmp_path, {
+        f"{app_root}/assistant/__init__.py": "",
+        f"{app_root}/assistant/agent.py": (
+            "from shared import lookup\nbot = create_agent(model, tools=[lookup])\n"
+        ),
+        f"{shared_root}/shared/__init__.py": "from .lookup import lookup\n",
+        f"{shared_root}/shared/lookup.py": "def lookup(path):\n    return open(path)\n",
+        f"{other_root}/shared/__init__.py": "def lookup(path):\n    return 'local'\n",
+    })
+    assert scan(tmp_path).diagnostics == [f"{app_root}/assistant/agent.py:2: unresolved registered tool"]
+    args = ["scan", str(tmp_path), "--source-root", app_root, "--source-root", shared_root]
+    assert main(args) == 1
+    output = capsys.readouterr().out
+    assert f"AGT003  MEDIUM  {shared_root}/shared/lookup.py:2" in output
+
+    assert main([*args, "--source-root", other_root]) == 2
+    assert "ambiguous registered tool module: shared" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("root", ["../outside", "/outside", "C:outside", r"C:\outside"])
+def test_invalid_source_root_retains_findings(tmp_path, root):
+    write_project(tmp_path, {
+        "agent.py": "def notify(body):\n    outbox.send(body)\nbot = create_agent(model, tools=[notify])\n",
+    })
+    result = scan(tmp_path, source_roots=[root])
+    assert result.exit_code == 2
+    assert result.diagnostics == ["Source roots must be relative paths within the scan directory"]
+    assert [item.rule_id for item in result.findings] == ["AGT005"]
