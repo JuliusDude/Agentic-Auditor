@@ -75,6 +75,8 @@ Each linked operation inherits its rule's severity. A recognized approval patter
 
 For recognized approval, the trace includes the guard's location. The permission graph shows that step with a dotted edge and a diamond node. The surrounding edges continue to show data movement or tool capability.
 
+A supported registered tool's straight-line return can also supply external content. The scanner links that result to risky capabilities in a separate tool registered on the same agent and records the source, the tool's return line, and the registration and operation. For HTTP, the tool must return extracted content such as `.text`, `.content`, or `.json()`. A tool-result path represents a capability if the tool runs. A direct message path records the invocation site. Tool results under unsupported control flow and tool registration in unsupported SDKs can still leave gaps.
+
 The scanner recognizes GitHub issue and pull request titles and bodies read through a PyGithub repository obtained with `Github().get_repo(...)`. It supports `get_issue(...)` and `get_pull(...)` through tracked aliases and supported helpers. Analysis runs offline. [PyGithub repository methods](https://pygithub.readthedocs.io/en/latest/github_objects/Repository.html)
 
 The email adapter treats nonliteral input passed to `email.message_from_bytes`, `email.message_from_string`, `BytesParser.parsebytes` or `Parser.parsestr` as potentially external. It follows subject lookups and body extraction through `get_body`, `get_content` and `get_payload`. Use a policy that produces `EmailMessage` for `get_body` and `get_content`. [Python email parser](https://docs.python.org/3/library/email.parser.html)

@@ -13,6 +13,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Agent input traces omitted external tool results
+
+- **Fixed** — AGT006 associates supported straight-line tool returns with a separate risky capability on the same agent. Tool-result evidence identifies the return line and appears in the permission graph.
+- **Verified** — All 274 tests and 126 synthetic labels passed. Fixtures cover an unrelated agent, a raw HTTP response, an unregistered producer, and separate direct and tool-result traces. [Tool-result tests](../../tests/test_tool_results.py)
+
 ### BUG-007 · Known unsupported SDK entry points returned status 0
 
 - **Fixed** — Recognized imported SDK calls emit a file-and-line partial-scan diagnostic. Local lookalikes and imports without a call stay quiet in the controls.

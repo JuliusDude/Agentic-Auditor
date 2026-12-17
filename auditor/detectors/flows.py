@@ -9,6 +9,7 @@ from .tools import Capability
 
 
 RETRIEVED_DOCUMENTS = "Retrieved document content"
+HTTP_CONTENT = "External page text"
 EMAIL_CONTENT = "Parsed email content"
 UPLOADED_CONTENT = "Uploaded file content"
 EMAIL_INPUTS = {
@@ -30,8 +31,12 @@ class Origin:
     via: tuple[tuple[str | None, int, str], ...] = ()
     file: str | None = None
     message_file: str | None = None
-    label: str = "External page text"
+    label: str = HTTP_CONTENT
     source_object: bool = False
+
+    @property
+    def is_content(self):
+        return self.label != UPLOADED_CONTENT or not self.source_object
 
 
 class Sources:
@@ -58,7 +63,7 @@ class Sources:
         if isinstance(expr, ast.Call):
             callee = qualified(expr.func, aliases)
             if callee in {"requests.get", "httpx.get"}:
-                return {Origin(expr.lineno, file=self.scope.file)}
+                return {Origin(expr.lineno, file=self.scope.file, source_object=True)}
             if callee == f"{RETRIEVER}.invoke":
                 return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
             if callee in GITHUB_CONTENT:
@@ -84,7 +89,8 @@ class Sources:
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
                     return set().union(*(trace(part) for part in parts))
                 if expr.func.attr == "json":
-                    return trace(expr.func.value)
+                    return {replace(origin, source_object=False) if origin.label == HTTP_CONTENT else origin
+                            for origin in trace(expr.func.value)}
                 if (expr.func.attr == "join" and isinstance(expr.func.value, ast.Constant)
                         and isinstance(expr.func.value.value, str)
                         and len(expr.args) == 1 and not expr.keywords):
@@ -118,7 +124,8 @@ class Sources:
                         result.add(origin)
             return result
         if isinstance(expr, ast.Attribute) and expr.attr in {"text", "content"}:
-            return trace(expr.value)
+            return {replace(origin, source_object=False) if origin.label == HTTP_CONTENT else origin
+                    for origin in trace(expr.value)}
         if isinstance(expr, ast.Attribute) and expr.attr in {"title", "body"}:
             return {origin for origin in trace(expr.value) if origin.label in GITHUB_CONTENT.values()}
         if isinstance(expr, ast.Attribute) and expr.attr == "page_content":
@@ -153,12 +160,22 @@ class Sources:
             aliases.pop(name, None)
             imports.pop(name, None)
         aliases.update(clients)
-        return self.returned(fn.body, bound, aliases, depth, imports)
+        origins, _ = self.returned(fn.body, bound, aliases, depth, imports)
+        return origins
+
+    def tool_result(self, fn):
+        """Trace values returned by the registered function in its defining scope."""
+        args = fn.args
+        params = {arg.arg for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs,
+                                     args.vararg, args.kwarg] if arg is not None}
+        aliases = {name: value for name, value in self.scope.aliases.items() if name not in params}
+        imports = {name: value for name, value in self.scope.imports.items() if name not in params}
+        return self.returned(fn.body, {}, aliases, 0, imports)
 
     def returned(self, body, bound, aliases, depth, imports):
         for stmt in body:
             if isinstance(stmt, ast.Return):
-                return self.origins(stmt.value, bound, aliases, depth, imports)
+                return self.origins(stmt.value, bound, aliases, depth, imports), stmt.lineno
             if isinstance(stmt, (ast.Import, ast.ImportFrom)):
                 aliases.update(python_imports(stmt))
                 if self.scope.module is not None:
@@ -167,7 +184,7 @@ class Sources:
                 item = stmt.items[0]
                 client = alias_for(item.context_expr, aliases)
                 if not (client in {"requests", "httpx"} and isinstance(item.optional_vars, ast.Name)):
-                    return set()
+                    return set(), None
                 aliases[item.optional_vars.id] = client
                 if stmt.body and isinstance(stmt.body[-1], ast.Return):
                     return self.returned(stmt.body, bound, aliases, depth, imports)
@@ -175,7 +192,7 @@ class Sources:
             elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
                 targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
                 if len(targets) != 1 or not isinstance(targets[0], ast.Name):
-                    return set()
+                    return set(), None
                 name = targets[0].id
                 bound[name] = self.origins(stmt.value, bound, aliases, depth, imports)
                 alias = alias_for(stmt.value, aliases)
@@ -184,21 +201,40 @@ class Sources:
                 if alias:
                     aliases[name] = alias
             elif not isinstance(stmt, ast.Expr):
-                return set()
-        return set()
+                return set(), None
+        return set(), None
 
 
 def is_subject(node):
     return isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.lower() == "subject"
 
 
-def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capability) -> Finding:
-    trace = (
+def source_trace(file, origin):
+    return (
         Step("source", origin.file or file, origin.line, origin.label),
         *(Step("helper", via_file or file, line, f"Return from {name}")
           for via_file, line, name in origin.via),
+    )
+
+
+def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capability) -> Finding:
+    trace = source_trace(file, origin) + (
         Step("message", origin.message_file or file, origin.message or invocation, "Message content"),
         Step("invoke", file, invocation, f"Input to {agent}"),
+    )
+    return linked_finding(file, invocation, agent, cap, trace)
+
+
+def result_finding(file, line, origin, agent, producer, cap):
+    trace = source_trace(file, origin) + (
+        Step("tool_result", file, line, f"Return from {producer} to {agent}"),
+    )
+    return linked_finding(file, line, agent, cap, trace)
+
+
+def linked_finding(file, line, agent, cap, trace):
+    is_result = trace[-1].kind == "tool_result"
+    trace += (
         Step("registration", cap.registration_file or file, cap.registration, f"{agent} has {cap.tool}"),
         *(Step("helper", via_file or file, line, f"Call to {name}")
           for via_file, line, name in cap.via),
@@ -209,7 +245,8 @@ def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capabil
     note = ("A recognized approval guard restricts this action." if cap.guarded
             else f"Review the operation in {cap.risk.rule}.")
     return Finding(
-        "AGT006", file, invocation, "External content reaches a tool-enabled agent",
+        "AGT006", file, line, ("External tool result reaches a tool-enabled agent" if is_result
+                               else "External content reaches a tool-enabled agent"),
         f"Available capability: {cap.risk.label}. {note}",
         "Remove unnecessary tools or enforce authorization outside the model.",
         severity="medium" if cap.guarded else cap.risk.severity, confidence="medium", trace=trace,

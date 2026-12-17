@@ -188,6 +188,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     warn(value, "unresolved agent or tool list")
                     continue
                 capabilities = []
+                registered_functions = []
                 for ref in registration.elts:
                     owner = module
                     if isinstance(ref, ast.Name) and ref.id in scope.functions:
@@ -208,12 +209,21 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         tool_scope = module_scope(owner, project)
                         local = set(local_transforms(owner.tree))
 
+                    registered_functions.append((owner, fn, tool_scope))
                     for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                                   local, file=owner.file, registration_file=file):
-                        capabilities.append(cap)
+                        capabilities.append((fn, cap))
                         if not cap.guarded:
                             yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
-                scope.agents[target] = capabilities
+                if capabilities:
+                    for owner, fn, tool_scope in registered_functions:
+                        origins, line = flows.Sources(tool_scope, warn).tool_result(fn)
+                        for origin in origins:
+                            if not origin.source_object:
+                                for consumer, cap in capabilities:
+                                    if consumer is not fn:
+                                        yield flows.result_finding(owner.file, line, origin, target, fn.name, cap)
+                scope.agents[target] = [cap for _, cap in capabilities]
                 continue
             call = value.value if isinstance(value, ast.Await) else value
             handled = None
@@ -235,7 +245,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         warn(call, f"unresolved agent invocation input: {method}")
                     else:
                         for origin in sources.origins(payload):
-                            if origin.label == flows.UPLOADED_CONTENT and origin.source_object:
+                            if not origin.is_content:
                                 continue
                             for cap in scope.agents[name]:
                                 yield flows.finding(file, origin, call.lineno, name, cap)

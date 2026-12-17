@@ -23,7 +23,7 @@ def render_graph(result: ScanResult) -> str:
     paths = sorted({(finding.trace, finding.severity) for finding in result.findings
                     if finding.rule_id == "AGT006" and finding.trace})
     for trace, severity in paths:
-        invocation = next((i for i, step in enumerate(trace) if step.kind == "invoke"), None)
+        invocation = next((i for i, step in enumerate(trace) if step.kind in {"invoke", "tool_result"}), None)
         if invocation is None:
             continue
         previous = None
@@ -59,7 +59,7 @@ def render_graph(result: ScanResult) -> str:
     for key, number in nodes.items():
         step = key[-1]
         label = _quoted(f"{step.label} ({step.file}:{step.line})")
-        shape = {"invoke": "ellipse", "approval": "diamond"}.get(step.kind, "box")
+        shape = {"invoke": "ellipse", "tool_result": "ellipse", "approval": "diamond"}.get(step.kind, "box")
         if step.kind == "approval":
             approval_nodes.add(number)
         lines.append(f"  n{number} [shape={shape}, label={label}];")

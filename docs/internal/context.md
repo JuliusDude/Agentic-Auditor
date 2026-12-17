@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`, and the hosted SARIF and Markdown reports were verified. Section 5 covers new message sources and filesystem approvals, shows recognized guards in the permission graph, and reports known unsupported SDK entry points. Tool-result boundaries are next.
+Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`, and the hosted SARIF and Markdown reports were verified. Section 5 covers new message sources and filesystem approvals, shows recognized guards in the permission graph, and reports known unsupported SDK entry points. AGT006 follows external tool returns through a distinct result boundary on supported agents. Indirect search-derived HTTP destinations are next.
 
 ## Decisions and limits
 
@@ -18,4 +18,4 @@ Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`
 
 ## Last verified
 
-The latest local run passed **266 tests**. The last synthetic evaluation matched **126 labels**. The latest pinned public run recorded one AGT004 miss, six unsupported observations and five partial scans. [Release validation](../release-validation.md) · [Rule reference](../rules.md)
+The latest local run passed **274 tests** and matched **126 synthetic labels**. The latest pinned public run recorded one AGT004 miss, six unsupported observations and five partial scans. [Release validation](../release-validation.md) · [Rule reference](../rules.md)

@@ -63,7 +63,7 @@ uv run --offline agent-auditor scan demo/victim_agent --graph permissions.dot
 dot -Tsvg permissions.dot -o permissions.svg
 ```
 
-The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. Solid blue edges show data movement, dashed edges show tool capability and its severity, and dotted edges lead to diamond-shaped approval guards. Nodes show source locations, including helper call sites and guard lines when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
+The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. Solid blue edges show data movement, dashed edges show tool capability and its severity, and dotted edges lead to diamond-shaped approval guards. Nodes show source locations, including helper call sites, tool returns, and guard lines when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
 
 ## Evaluate the rules
 
