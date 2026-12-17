@@ -71,6 +71,8 @@ Each linked operation inherits its rule's severity. The recognized approval patt
 
 The scanner recognizes GitHub issue and pull request titles and bodies read through a PyGithub repository obtained with `Github().get_repo(...)`. It supports `get_issue(...)` and `get_pull(...)` through tracked aliases and supported helpers. Analysis runs offline. [PyGithub repository methods](https://pygithub.readthedocs.io/en/latest/github_objects/Repository.html)
 
+The email adapter treats nonliteral input passed to `email.message_from_bytes`, `email.message_from_string`, `BytesParser.parsebytes` or `Parser.parsestr` as potentially external. It follows subject lookups and body extraction through `get_body`, `get_content` and `get_payload`. Use a policy that produces `EmailMessage` for `get_body` and `get_content`. [Python email parser](https://docs.python.org/3/library/email.parser.html)
+
 ## AGT007 · Suspected local credential
 
 Use the pinned detect-secrets line processor with verification disabled. Report the file and one-based line once per match location. Omit the matched value. Local presence provides no evidence of commit history or credential validity. The demo's synthetic config deliberately exercises this rule.

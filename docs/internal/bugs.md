@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Parsed email content was missing from agent input traces
+
+- **Fixed** — Recognized standard-library parsers produce AGT006 source evidence for subject and body flows from potentially external input. The source location survives cross-file helpers.
+- **Verified** — Eight focused cases and all 229 tests passed, including unused content, unrelated headers, and direct literal input. [Email source tests](../../tests/test_email_sources.py)
+
 ### PyGithub pull request content was absent from agent input traces
 
 - **Fixed** — Pull request titles and bodies carry source evidence through supported helpers, including across files. Tests confirm that numeric metadata and content routed to an agent without a risky tool produce no linked finding.

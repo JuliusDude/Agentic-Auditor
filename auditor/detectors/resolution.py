@@ -13,6 +13,7 @@ CLIENTS = {
 RETRIEVER = "@vector-store-retriever"
 GITHUB_CLIENT = "@github-client"
 GITHUB_REPOSITORY = "@github-repository"
+EMAIL_PARSER = "@email-parser"
 RETRIEVER_CONSTRUCTORS = {
     "langchain_core.vectorstores.VectorStoreRetriever",
     "langchain_core.vectorstores.base.VectorStoreRetriever",
@@ -23,6 +24,8 @@ OBJECT_FACTORIES = {
     "github.Github": GITHUB_CLIENT,
     "github.MainClass.Github": GITHUB_CLIENT,
     f"{GITHUB_CLIENT}.get_repo": GITHUB_REPOSITORY,
+    "email.parser.BytesParser": EMAIL_PARSER,
+    "email.parser.Parser": EMAIL_PARSER,
 }
 CLIENT_OBJECTS = set(OBJECT_FACTORIES.values())
 SEND_APIS = {"outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
