@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Section 2 is complete. Five public repository scopes are pinned in [the evaluation manifest](evaluation/real_repositories.json). The next tracker item is labelling evidence locations in the selected source files before scoring them. [Implementation tracker](tracker.md)
+Section 2 is complete. The public repository review has 16 verified labels across five pinned scopes. The next tracker item is running the scanner, scoring against those labels, and publishing the results. [Review labels](evaluation/real_labels.json) · [Implementation tracker](tracker.md)
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 

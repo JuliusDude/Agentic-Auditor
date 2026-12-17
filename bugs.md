@@ -4,7 +4,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-Open coverage gaps from public repositories will be recorded here after the labelled evaluation. The selected revisions and scopes are in [the evaluation manifest](evaluation/real_repositories.json).
+The [public repository labels](evaluation/real_labels.json) identify unsupported adapters and paths before scoring. Confirmed scanner gaps will be recorded here with observed output after the evaluation.
 
 ## Resolved issues
 
