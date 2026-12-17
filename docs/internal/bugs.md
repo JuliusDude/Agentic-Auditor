@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### PyGithub issue content was absent from agent input traces
+
+- **Fixed** — Issue titles and bodies are recognized through repository objects created by PyGithub. Numeric metadata and unused results do not produce linked findings in the tested cases.
+- **Verified** — Five issue fixtures and all 217 tests passed. [GitHub source tests](../../tests/test_github_sources.py)
+
 ### BUG-012 · Retrieved document content was absent from direct input traces
 
 - **Fixed** — Direct LangChain `VectorStoreRetriever` calls can supply AGT006 source evidence when the retrieved content reaches the intended agent's message.

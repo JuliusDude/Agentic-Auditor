@@ -3,11 +3,12 @@ from dataclasses import dataclass, replace
 
 from ..finding import Finding, Step
 from .operations import imports as python_imports
-from .resolution import MAX_DEPTH, RETRIEVER, alias_for, bind, client_arguments, qualified
+from .resolution import GITHUB_REPOSITORY, MAX_DEPTH, RETRIEVER, alias_for, bind, client_arguments, qualified
 from .tools import Capability
 
 
 RETRIEVED_DOCUMENTS = "Retrieved document content"
+GITHUB_CONTENT = {f"{GITHUB_REPOSITORY}.get_issue": "GitHub issue content"}
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,8 @@ class Sources:
                 return {Origin(expr.lineno, file=self.scope.file)}
             if callee == f"{RETRIEVER}.invoke":
                 return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
+            if callee in GITHUB_CONTENT:
+                return {Origin(expr.lineno, file=self.scope.file, label=GITHUB_CONTENT[callee])}
             if isinstance(expr.func, ast.Attribute):
                 if expr.func.attr == "format":
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
@@ -87,6 +90,8 @@ class Sources:
             return result
         if isinstance(expr, ast.Attribute) and expr.attr in {"text", "content"}:
             return trace(expr.value)
+        if isinstance(expr, ast.Attribute) and expr.attr in {"title", "body"}:
+            return {origin for origin in trace(expr.value) if origin.label in GITHUB_CONTENT.values()}
         if isinstance(expr, ast.Attribute) and expr.attr == "page_content":
             return {origin for origin in trace(expr.value) if origin.label == RETRIEVED_DOCUMENTS}
         if isinstance(expr, (ast.GeneratorExp, ast.ListComp)) and len(expr.generators) == 1:

@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`, and the hosted SARIF and Markdown reports were verified. Section 5 has started with a LangChain `VectorStoreRetriever` adapter for direct agent-message flows. The next item is issue and pull request content sources.
+Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`, and the hosted SARIF and Markdown reports were verified. Section 5 now recognizes direct agent-message flows from LangChain retrievers and PyGithub issues. Next is PyGithub pull request content.
 
 ## Decisions and limits
 
@@ -18,4 +18,4 @@ Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`
 
 ## Last verified
 
-The latest local run passed **212 tests** and matched **126 synthetic labels**. The public repository evaluation recorded one AGT004 miss, six unsupported observations and one partial scan. [Release validation](../release-validation.md) · [Rule reference](../rules.md)
+The latest local run passed **217 tests**. The prior synthetic evaluation matched **126 labels**. The public repository evaluation recorded one AGT004 miss, six unsupported observations and one partial scan. [Release validation](../release-validation.md) · [Rule reference](../rules.md)
