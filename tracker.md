@@ -20,7 +20,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 - [x] Index scanned local modules and their top-level functions. Verified package initializers, source roots, duplicate names, and cycles.
 - [x] Resolve absolute and relative imports of registered tools, including aliases, qualified references, and package re-exports. Verified that ambiguous or unresolved tools produce partial-scan diagnostics.
-- [ ] Follow supported helper calls across local imports with a bounded analysis budget. Verify that helper and operation locations refer to their actual files.
+- [x] Follow supported helper calls across local imports with a bounded analysis budget. Verified source, parameter, helper, and operation locations across modules.
 - [ ] Compare equivalent single-file and multi-file fixtures through the CLI. Verify matching rule IDs and severities, accurate source locations, and stable graph output.
 
 ## 3. Evaluation on real repository layouts
@@ -63,3 +63,4 @@ For each task, record the checklist item, the command or manual check, and the r
 - Coverage diagnostics. All 15 invocation regressions and all 183 working-tree tests passed. The isolated patch passed all 38 tests against the committed baseline. The evaluator matched all 126 existing labels.
 - Module index. All 186 tests passed with `.venv\Scripts\python -m pytest -q`, including the three new index tests.
 - Imported tool registration. All 195 tests passed, including six import forms and three partial-scan cases.
+- Imported helpers. All 198 tests passed, including cross-file source and operation traces and a cross-file cycle bounded by the existing helper limit.

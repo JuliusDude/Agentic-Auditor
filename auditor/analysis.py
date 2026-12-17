@@ -26,6 +26,26 @@ class Scope:
     agents: dict[str, list[tools.Capability]] = field(default_factory=dict)
     origins: dict[str, set[flows.Origin]] = field(default_factory=dict)
     imports: dict[str, ImportBinding] = field(default_factory=dict)
+    module: Module | None = None
+    project: ProjectIndex | None = None
+
+    @property
+    def file(self):
+        return self.module.file if self.module else None
+
+    def helper(self, expr, functions, imports, warn):
+        if isinstance(expr, ast.Name) and expr.id in functions:
+            return self, functions[expr.id][0]
+        if self.project is not None:
+            try:
+                resolved = self.project.resolve(expr, imports)
+            except AmbiguousImport as error:
+                warn(expr, f"ambiguous helper module: {error}", self.file)
+                return None
+            if resolved is not None:
+                owner, function = resolved
+                return module_scope(owner, self.project), function
+        return None
 
     def forget(self, name):
         self.aliases.pop(name, None)
@@ -35,9 +55,9 @@ class Scope:
             bindings.pop(name, None)
 
 
-def module_scope(module: Module) -> Scope:
+def module_scope(module: Module, project: ProjectIndex | None) -> Scope:
     """Use the defining module's bindings when inspecting an imported tool."""
-    scope = Scope()
+    scope = Scope(module=module, project=project)
     for stmt in module.tree.body:
         if isinstance(stmt, (ast.Import, ast.ImportFrom)):
             aliases = dict(operations.imports(stmt))
@@ -67,8 +87,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
     transforms = local_transforms(tree)
     module = project.modules[file] if project is not None else Module(file, tree, source)
 
-    def warn(node, reason):
-        diagnostics.append(f"{file}:{node.lineno}: {reason}")
+    def warn(node, reason, diagnostic_file=None):
+        diagnostics.append(f"{diagnostic_file or file}:{node.lineno}: {reason}")
 
     def warn_unhandled_calls(node, scope, handled=None):
         for call in ast.walk(node):
@@ -105,7 +125,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.functions[statement.name] = (statement, has_store)
                 nested = Scope(aliases=scope.aliases.copy(), fixed_maps=scope.fixed_maps.copy(),
                                functions=scope.functions.copy(), lists=scope.lists.copy(),
-                               agents=scope.agents.copy(), imports=scope.imports.copy())
+                               agents=scope.agents.copy(), imports=scope.imports.copy(),
+                               module=module, project=project)
                 args = statement.args
                 params = {a.arg for a in args.args + args.posonlyargs + args.kwonlyargs}
                 for param in params:
@@ -154,13 +175,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                             continue
                         owner, fn = resolved
                         store = False
-                        tool_scope = module_scope(owner)
+                        tool_scope = module_scope(owner, project)
                         local = set(local_transforms(owner.tree))
 
-                    def tool_warning(node, reason):
-                        diagnostics.append(f"{owner.file}:{node.lineno}: {reason}")
-
-                    for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, tool_warning,
+                    for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                                   local, file=owner.file, registration_file=file):
                         capabilities.append(cap)
                         if not cap.guarded:
@@ -205,4 +223,4 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 if operations.fixed_map(value):
                     scope.fixed_maps.add(target)
 
-    yield from visit(tree.body, Scope())
+    yield from visit(tree.body, Scope(module=module, project=project))

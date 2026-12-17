@@ -2,7 +2,7 @@ import ast
 from dataclasses import dataclass, replace
 
 from ..finding import Finding, Step
-from .operations import imports
+from .operations import imports as python_imports
 from .resolution import MAX_DEPTH, alias_for, bind, client_arguments, qualified
 from .tools import Capability
 
@@ -11,56 +11,65 @@ from .tools import Capability
 class Origin:
     line: int
     message: int | None = None
-    via: tuple[tuple[int, str], ...] = ()
+    via: tuple[tuple[str | None, int, str], ...] = ()
+    file: str | None = None
+    message_file: str | None = None
 
 
 class Sources:
-    """Trace message input through expressions and bounded, same-file helper returns."""
+    """Trace message input through expressions and bounded helper returns."""
 
-    def __init__(self, scope, warn):
+    def __init__(self, scope, warn, budget=None):
         self.scope = scope
         self.warn = warn
-        self.remaining = 64
+        self.budget = budget if budget is not None else [64]
 
-    def origins(self, expr, bindings=None, aliases=None, depth=0) -> set[Origin]:
+    def origins(self, expr, bindings=None, aliases=None, depth=0, imports=None) -> set[Origin]:
         bindings = self.scope.origins if bindings is None else bindings
         aliases = self.scope.aliases if aliases is None else aliases
+        imports = self.scope.imports if imports is None else imports
 
         def trace(child):
-            return self.origins(child, bindings, aliases, depth)
+            return self.origins(child, bindings, aliases, depth, imports)
 
         if isinstance(expr, ast.Name):
             return bindings.get(expr.id, set())
         if isinstance(expr, ast.Call):
             if qualified(expr.func, aliases) in {"requests.get", "httpx.get"}:
-                return {Origin(expr.lineno)}
+                return {Origin(expr.lineno, file=self.scope.file)}
             if isinstance(expr.func, ast.Attribute):
                 if expr.func.attr == "format":
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
                     return set().union(*(trace(part) for part in parts))
                 if expr.func.attr == "json":
                     return trace(expr.func.value)
-            if (isinstance(expr.func, ast.Name) and expr.func.id not in bindings
-                    and expr.func.id in self.scope.functions):
-                fn, _ = self.scope.functions[expr.func.id]
+            helper = self.scope.helper(expr.func, self.scope.functions, imports, self.warn)
+            if helper is not None and not (isinstance(expr.func, ast.Name) and expr.func.id in bindings):
+                scope, fn = helper
                 args = [trace(arg) for arg in expr.args]
                 kwargs = {kw.arg: trace(kw.value) for kw in expr.keywords}
                 bound = bind(fn, args, kwargs)
                 if bound is None or any(isinstance(a, ast.Starred) for a in expr.args):
+                    if scope is not self.scope:
+                        self.warn(expr, "unresolved imported helper arguments", self.scope.file)
                     return set()
-                if depth >= MAX_DEPTH or not self.remaining:
-                    self.warn(expr, "message helper analysis limit reached")
+                if depth >= MAX_DEPTH or not self.budget[0]:
+                    self.warn(expr, "message helper analysis limit reached", self.scope.file)
                     return set()
-                self.remaining -= 1
+                self.budget[0] -= 1
                 clients = client_arguments(fn, expr, aliases)
-                returned = self.helper(fn, bound, clients, depth + 1)
-                return {replace(o, via=o.via + ((expr.lineno, fn.name),)) for o in returned}
+                child = Sources(scope, self.warn, self.budget)
+                returned = child.helper(fn, bound, clients, depth + 1)
+                step = (self.scope.file, expr.lineno, fn.name)
+                return {replace(o, via=o.via + (step,)) for o in returned}
         if isinstance(expr, ast.Dict):
             result = set()
             for key, value in zip(expr.keys, expr.values):
                 if isinstance(key, ast.Constant) and key.value in ("messages", "content"):
                     for origin in trace(value):
-                        result.add(replace(origin, message=expr.lineno) if key.value == "content" else origin)
+                        if key.value == "content":
+                            origin = replace(origin, message=expr.lineno, message_file=self.scope.file)
+                        result.add(origin)
             return result
         if isinstance(expr, ast.Attribute) and expr.attr in {"text", "content"}:
             return trace(expr.value)
@@ -72,17 +81,21 @@ class Sources:
 
     def helper(self, fn, bound, clients, depth):
         aliases = self.scope.aliases.copy()
+        imports = self.scope.imports.copy()
         for name in bound:
             aliases.pop(name, None)
+            imports.pop(name, None)
         aliases.update(clients)
-        return self.returned(fn.body, bound, aliases, depth)
+        return self.returned(fn.body, bound, aliases, depth, imports)
 
-    def returned(self, body, bound, aliases, depth):
+    def returned(self, body, bound, aliases, depth, imports):
         for stmt in body:
             if isinstance(stmt, ast.Return):
-                return self.origins(stmt.value, bound, aliases, depth)
+                return self.origins(stmt.value, bound, aliases, depth, imports)
             if isinstance(stmt, (ast.Import, ast.ImportFrom)):
-                aliases.update(imports(stmt))
+                aliases.update(python_imports(stmt))
+                if self.scope.module is not None:
+                    imports.update(self.scope.module.imports(stmt))
             elif isinstance(stmt, (ast.With, ast.AsyncWith)) and len(stmt.items) == 1:
                 item = stmt.items[0]
                 client = alias_for(item.context_expr, aliases)
@@ -90,16 +103,17 @@ class Sources:
                     return set()
                 aliases[item.optional_vars.id] = client
                 if stmt.body and isinstance(stmt.body[-1], ast.Return):
-                    return self.returned(stmt.body, bound, aliases, depth)
-                self.returned(stmt.body, bound, aliases, depth)
+                    return self.returned(stmt.body, bound, aliases, depth, imports)
+                self.returned(stmt.body, bound, aliases, depth, imports)
             elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
                 targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
                 if len(targets) != 1 or not isinstance(targets[0], ast.Name):
                     return set()
                 name = targets[0].id
-                bound[name] = self.origins(stmt.value, bound, aliases, depth)
+                bound[name] = self.origins(stmt.value, bound, aliases, depth, imports)
                 alias = alias_for(stmt.value, aliases)
                 aliases.pop(name, None)
+                imports.pop(name, None)
                 if alias:
                     aliases[name] = alias
             elif not isinstance(stmt, ast.Expr):
@@ -109,12 +123,14 @@ class Sources:
 
 def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capability) -> Finding:
     trace = (
-        Step("source", file, origin.line, "External page text"),
-        *(Step("helper", file, line, f"Return from {name}") for line, name in origin.via),
-        Step("message", file, origin.message or invocation, "Message content"),
+        Step("source", origin.file or file, origin.line, "External page text"),
+        *(Step("helper", via_file or file, line, f"Return from {name}")
+          for via_file, line, name in origin.via),
+        Step("message", origin.message_file or file, origin.message or invocation, "Message content"),
         Step("invoke", file, invocation, f"Input to {agent}"),
         Step("registration", cap.registration_file or file, cap.registration, f"{agent} has {cap.tool}"),
-        *(Step("helper", cap.file or file, line, f"Call to {name}") for line, name in cap.via),
+        *(Step("helper", via_file or file, line, f"Call to {name}")
+          for via_file, line, name in cap.via),
         Step("operation", cap.file or file, cap.operation, cap.risk.label),
     )
     note = ("A recognized approval guard restricts this action." if cap.guarded

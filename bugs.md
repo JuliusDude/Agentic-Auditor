@@ -4,9 +4,14 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-- Cross-file helper traversal is tracked in [section 2](tracker.md#2-cross-file-python-analysis).
+No open bugs are currently recorded here. See the [tracker](tracker.md) for remaining features.
 
 ## Resolved issues
+
+### BUG-005 · Cross-file helper paths lack evidence locations
+
+- **Fixed** — Imported helper calls use the defining module's bindings and a shared budget. Evidence preserves the files of the source, helper calls, and sensitive operation. Recursive helper chains report partial coverage.
+- **Verified** — All 198 tests passed. [Cross-file helper tests](tests/test_cross_file.py)
 
 ### BUG-002 · Imported tools leave agent analysis incomplete
 

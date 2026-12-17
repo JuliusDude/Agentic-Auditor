@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 import re
 
 from .resolution import MAX_DEPTH, SEND_APIS, alias_for, bind, client_arguments, qualified
+from .local_methods import local_transforms
 
 
 @dataclass(frozen=True)
@@ -165,6 +166,7 @@ class Parameters(ast.NodeVisitor):
         self.scope = scope
         self.aliases = scope.aliases.copy()
         self.helpers = scope.functions.copy()
+        self.imports = scope.imports.copy()
         self.via = via
         self.budget = budget if budget is not None else [64]
         self.warn = warn
@@ -178,6 +180,7 @@ class Parameters(ast.NodeVisitor):
             if param:
                 self.aliases.pop(param.arg, None)
                 self.helpers.pop(param.arg, None)
+                self.imports.pop(param.arg, None)
                 if bound is not None:
                     self.values[param.arg] = bound[param.arg]
                 else:
@@ -255,22 +258,27 @@ class Parameters(ast.NodeVisitor):
         args = [self.visit(arg) for arg in node.args]
         kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords}
         if name in SEND_APIS and name not in self.local:
-            self.sends.append((self.fn, node, name, self.via))
-        if isinstance(node.func, ast.Name) and node.func.id in self.helpers:
-            fn, _ = self.helpers[node.func.id]
+            self.sends.append((self.fn, node, name, self.via, self.scope.file))
+        helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
+        if helper is not None:
+            scope, fn = helper
             bound = bind(fn, args, kwargs)
             if bound is not None and not any(isinstance(a, ast.Starred) for a in node.args):
                 if len(self.via) >= MAX_DEPTH or not self.budget[0]:
-                    self.warn(node, "helper analysis limit reached")
+                    self.warn(node, "helper analysis limit reached", self.scope.file)
                     return combine([*args, *kwargs.values()])
                 self.budget[0] -= 1
-                child = Parameters(fn, self.scope, self.warn, self.local, bound=bound,
-                                   via=self.via + ((node.lineno, fn.name),), budget=self.budget)
+                local = self.local if scope is self.scope else set(local_transforms(scope.module.tree))
+                child = Parameters(fn, scope, self.warn, local, bound=bound,
+                                   via=self.via + ((self.scope.file, node.lineno, fn.name),),
+                                   budget=self.budget)
                 child.aliases.update(client_arguments(fn, node, self.aliases))
                 result = child.run()
                 self.matches.extend(child.matches)
                 self.sends.extend(child.sends)
                 return result
+            if scope is not self.scope:
+                self.warn(node, "unresolved imported helper arguments", self.scope.file)
         if name in {"urllib.parse.quote", "urllib.parse.quote_plus", "urllib.parse.urlencode"}:
             if len(args) == 1 and not kwargs:
                 return replace(combine(args), encoded=True)
@@ -280,11 +288,12 @@ class Parameters(ast.NodeVisitor):
         if match:
             risk, operand = match
             if None in kwargs or any(isinstance(arg, ast.Starred) for arg in node.args):
-                self.warn(node, f"unresolved argument unpacking for {risk.rule}")
+                self.warn(node, f"unresolved argument unpacking for {risk.rule}", self.scope.file)
             restricted = ((risk in (READ, WRITE) and operand.checked_path)
                           or (risk == HTTP and operand.fixed_url))
             if operand.inputs and not restricted:
-                self.matches.append((node.lineno, risk, tuple(sorted(operand.inputs)), self.via))
+                self.matches.append((node.lineno, risk, tuple(sorted(operand.inputs)), self.via,
+                                     self.scope.file))
             return UNKNOWN
         if name.endswith(".get") and receiver.fixed_map:
             return args[1] if len(args) > 1 else UNKNOWN
@@ -296,6 +305,7 @@ class Parameters(ast.NodeVisitor):
         alias = alias_for(expr, self.aliases)
         self.aliases.pop(name, None)
         self.helpers.pop(name, None)
+        self.imports.pop(name, None)
         if alias:
             self.aliases[name] = alias
         self.values[name] = value
@@ -334,6 +344,8 @@ class Parameters(ast.NodeVisitor):
         self.visit(node.test)
         original = self.values.copy()
         aliases = self.aliases.copy()
+        imports = self.imports.copy()
+        helpers = self.helpers.copy()
         path, positive = path_check(node.test)
         if positive and path in original:
             self.values[path] = replace(original[path], checked_path=True)
@@ -341,6 +353,8 @@ class Parameters(ast.NodeVisitor):
             self.visit(statement)
         left, self.values = self.values, original
         left_aliases, self.aliases = self.aliases, aliases
+        left_imports, self.imports = self.imports, imports
+        left_helpers, self.helpers = self.helpers, helpers
         if not positive and path in original:
             self.values[path] = replace(original[path], checked_path=True)
         for statement in node.orelse:
@@ -350,9 +364,13 @@ class Parameters(ast.NodeVisitor):
         if node.orelse and isinstance(node.orelse[-1], (ast.Raise, ast.Return)):
             self.values = left
             self.aliases = left_aliases
+            self.imports = left_imports
+            self.helpers = left_helpers
             return UNKNOWN
         # An alias used as proof of encoding must agree across both paths.
         self.aliases = {k: v for k, v in self.aliases.items() if left_aliases.get(k) == v}
+        self.imports = {k: v for k, v in self.imports.items() if left_imports.get(k) == v}
+        self.helpers = {k: v for k, v in self.helpers.items() if left_helpers.get(k) == v}
         for name in left.keys() | self.values.keys():
             a, b = left.get(name, UNKNOWN), self.values.get(name, UNKNOWN)
             self.values[name] = a if a == b else combine([a, b])
@@ -365,7 +383,12 @@ class Parameters(ast.NodeVisitor):
         return UNKNOWN
 
     def visit_Import(self, node):
-        self.aliases.update(imports(node))
+        names = dict(imports(node))
+        project_imports = dict(self.scope.module.imports(node)) if self.scope.module else {}
+        for name in names.keys() | project_imports.keys():
+            self.assign(name, None, UNKNOWN)
+        self.aliases.update(names)
+        self.imports.update(project_imports)
         return UNKNOWN
 
     visit_ImportFrom = visit_Import

@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-The scanner indexes local Python modules and resolves registered tools imported from them. AGT006 traces report the registration and operation in their respective files. The next tracker item is following helper calls across imports. [Implementation tracker](tracker.md)
+The scanner traces imported tools and helpers from their defining modules, with source and operation locations in the relevant files. The next tracker item compares equivalent single-file and multi-file fixtures through the CLI. [Implementation tracker](tracker.md)
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
@@ -16,4 +16,4 @@ Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
 ## Last verified
 
-The latest working-tree test run passed **195 tests**. The previous evaluator run matched all **126 existing synthetic labels**. A fresh install was verified on Windows with CPython 3.13.7 during release validation. [Release validation](docs/release-validation.md) · [Rule reference](docs/rules.md)
+The latest working-tree test run passed **198 tests**. The previous evaluator run matched all **126 existing synthetic labels**. A fresh install was verified on Windows with CPython 3.13.7 during release validation. [Release validation](docs/release-validation.md) · [Rule reference](docs/rules.md)

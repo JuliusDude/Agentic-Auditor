@@ -56,3 +56,50 @@ def test_unresolved_imports_are_partial_and_keep_local_results(tmp_path, files, 
     assert result.exit_code == 2
     assert result.diagnostics == [f"agent.py:4: {message}"]
     assert [item.rule_id for item in result.findings] == ["AGT005"]
+
+
+def test_cross_file_helpers_preserve_source_call_and_operation_locations(tmp_path):
+    write_project(tmp_path, {
+        "pkg/agent.py": "from .tool import read\nfrom .source import page\n"
+                        "bot = create_agent(model, tools=[read])\n"
+                        "bot.invoke({'messages': [{'content': page()}]})\n",
+        "pkg/tool.py": "def read(name):\n    from .operation import load as read_local\n    return read_local(name=name)\n",
+        "pkg/operation.py": "def load(name):\n    return open(name).read()\n",
+        "pkg/source.py": "from requests import get as fetch\ndef page():\n    return fetch(address).text\n",
+    })
+    result = scan(tmp_path)
+    assert not result.diagnostics
+    findings = {finding.rule_id: finding for finding in result.findings}
+    operation = findings["AGT003"]
+    assert (operation.file, operation.line, operation.suggested_fix) == ("pkg/operation.py", 2, None)
+    assert [(s.kind, s.file, s.line) for s in operation.trace] == [
+        ("parameter", "pkg/tool.py", 1), ("helper", "pkg/tool.py", 3),
+        ("operation", "pkg/operation.py", 2),
+    ]
+    assert [(s.kind, s.file, s.line) for s in findings["AGT006"].trace] == [
+        ("source", "pkg/source.py", 3), ("helper", "pkg/agent.py", 4),
+        ("message", "pkg/agent.py", 4), ("invoke", "pkg/agent.py", 4),
+        ("registration", "pkg/agent.py", 3), ("helper", "pkg/tool.py", 3),
+        ("operation", "pkg/operation.py", 2),
+    ]
+
+
+def test_cross_file_helper_does_not_use_callers_imports(tmp_path):
+    write_project(tmp_path, {
+        "agent.py": "from pathlib import Path\nfrom helper import safe\nbot = create_agent(model, tools=[safe])\n",
+        "helper.py": "from builtins import str as Path\ndef safe(name):\n    return Path(name)\n",
+    })
+    assert scan(tmp_path).exit_code == 0
+
+
+def test_cross_file_helper_cycle_uses_shared_depth_limit(tmp_path):
+    write_project(tmp_path, {
+        "agent.py": "from a import call\ndef handle(x):\n    call(x)\n"
+                    "    outbox.send(x)\nbot = create_agent(model, tools=[handle])\n",
+        "a.py": "from b import repeat\ndef call(x):\n    return repeat(x)\n",
+        "b.py": "from a import call\ndef repeat(x):\n    return call(x)\n",
+    })
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == ["b.py:3: helper analysis limit reached"]
+    assert [finding.rule_id for finding in result.findings] == ["AGT005"]
