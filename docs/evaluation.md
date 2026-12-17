@@ -1,5 +1,7 @@
 # Agentic Auditor evaluation
 
+The [public repository evaluation](public-repository-evaluation.md) reports results from five pinned open-source Python agent repositories.
+
 The release scanner matched **all 126 existing synthetic labels**. These cases now form a regression suite. The most recent evaluation before tuning detected **25 of 28** positives and raised **0 false alarms in 28** negatives. Results on other repositories may differ.
 
 ## Reproduce the results

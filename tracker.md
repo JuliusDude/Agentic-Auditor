@@ -27,7 +27,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 - [x] Select five public MIT-licensed Python agent repositories. Recorded immutable revisions, expected layouts, review scopes, and SHA-256 digests for all 15 selected files.
 - [x] Label reviewed instances and expected paths. Verified 16 rule-and-location labels against pinned source bytes before scoring. Kept the public repository set separate from the synthetic development cases.
-- [ ] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verify that the totals reproduce from the recorded revisions and labels.
+- [x] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verified two identical untimed runs from the pinned files and labels. [Public repository evaluation](docs/public-repository-evaluation.md)
 
 ## 4. SARIF, CI, and release coverage
 
@@ -44,6 +44,10 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [ ] Add static checks for approval on deletion operations. Verify exact-target approval, missing approval, and approval for a different target.
 - [ ] Add static checks for one other state-changing operation. Verify both guarded and unguarded forms before expanding the list of operations.
 - [ ] Extend graph labels for recognized approval controls. Verify that reported data flow, registered capability, and recognized approval are distinguishable.
+- [ ] Report known unsupported agent SDK entry points as coverage diagnostics. Use the pinned public scopes to verify the diagnostic and clean controls.
+- [ ] Evaluate support for tool-result content from external retrieval separately from direct message inputs. Verify the new source boundary with local fixtures.
+- [ ] Evaluate indirect HTTP destinations derived from externally supplied search results. Add a pinned regression for the review case and fixtures for constrained destinations.
+- [ ] Support explicitly configured nested package source roots. Verify that a shared module in a nested workspace resolves without guessing among duplicate names.
 
 ## Deferred decisions
 
@@ -67,3 +71,4 @@ For each task, record the checklist item, the command or manual check, and the r
 - Cross-file CLI parity. All 13 cross-file tests and all 199 tests passed. The evaluator matched all 126 existing synthetic labels.
 - Repository selection. Verified the upstream metadata and the exact source-file inventory for each scope. Recorded revisions and file digests in [the repository manifest](evaluation/real_repositories.json).
 - Repository labelling. Verified unique labels, all seven rule IDs, all five repository IDs, and the exact source anchors against the manifest digests. [Review protocol](evaluation/real_review.md)
+- Public repository scoring. All 16 labels reproduced across two untimed runs. The sample yielded nine true negatives, zero false positives, one AGT004 miss, six unsupported observations, and one incomplete scan. All 202 regression tests passed and all 126 synthetic labels matched.

@@ -1,0 +1,45 @@
+# Public repository evaluation
+
+Agentic Auditor scanned 15 pinned Python files across five public MIT-licensed repositories. Of 16 reviewed locations, nine negative controls produced no alerts, one positive destination-review candidate was missed, and six locations exercised unsupported behavior. No alerts fell outside the reviewed locations. The sample had one positive, which limits any inference about accuracy on other projects.
+
+## Repository results
+
+Each scan used the listed example directory as its root and included only the files in the manifest. Timings are from one Windows run with Python 3.13.7 and include scanner startup costs within the evaluation process, with the first scope paying the credential backend's initialization cost. The repository links point to the exact revisions and scope directories. [File manifest and digests](../evaluation/real_repositories.json)
+
+| Repository and scope | Files | Scan seconds | Exit | Review observations |
+| --- | ---: | ---: | ---: | --- |
+| [LangChain MCP examples](https://github.com/langchain-ai/langchain/tree/aec2da59d76f20c20f295cbef4340d095f370dd2/libs/langchain_v1/examples/mcp) | 2 | 0.8721 | 2 | Unresolved runtime MCP tool list at `destructive_interrupt.py:59`. |
+| [LangGraph monorepo example](https://github.com/langchain-ai/langgraph/tree/4748a0f968a89d49985f1a5fdada93897e687afe/libs/cli/uv-examples/monorepo) | 4 | 0.0488 | 0 | The `StateGraph` entry point and nested source roots are outside current coverage. |
+| [Deep Agents research example](https://github.com/langchain-ai/deepagents/tree/6521ce86f44d140e1037f1f5eabad7efa6342ebf/examples/deep_research) | 5 | 0.2732 | 0 | Missed the search-result URL request. The factory and returning fetched content through a tool result are unsupported. |
+| [OpenAI Agents SDK basic examples](https://github.com/openai/openai-agents-python/tree/459fa525129d34dbfebe025669888b609bea59de/examples/basic) | 2 | 0.0355 | 0 | The SDK's agent factory and tool registration are unsupported. |
+| [Pydantic AI examples](https://github.com/pydantic/pydantic-ai/tree/ef2eafb989a6b5f310233bbbb016168c2d5af8a5/examples/pydantic_ai_examples) | 2 | 0.0567 | 0 | Pydantic AI tool decorators are unsupported. The reviewed SQL queries use bound parameters. |
+
+One of the five scans emitted an incomplete-scan diagnostic. The other four returned exit 0. Those scopes still contain the manually reviewed limitations listed above.
+
+## Per-rule results
+
+The confusion matrix includes the ten locations labelled positive or negative. Unsupported observations have a separate column. [Labels and review protocol](../evaluation/real_review.md)
+
+| Rule | True positives | False positives | True negatives | Misses | Unsupported |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AGT001 | 0 | 0 | 1 | 0 | 0 |
+| AGT002 | 0 | 0 | 2 | 0 | 1 |
+| AGT003 | 0 | 0 | 1 | 0 | 0 |
+| AGT004 | 0 | 0 | 1 | 1 | 0 |
+| AGT005 | 0 | 0 | 1 | 0 | 1 |
+| AGT006 | 0 | 0 | 1 | 0 | 4 |
+| AGT007 | 0 | 0 | 2 | 0 | 0 |
+| **Total** | **0** | **0** | **9** | **1** | **6** |
+
+The AGT004 miss was a static review candidate. A registered search tool passes externally selected result URLs to an HTTP client. The candidate exercises framework recognition and indirect destination tracking. [Reviewed HTTP call](https://github.com/langchain-ai/deepagents/blob/6521ce86f44d140e1037f1f5eabad7efa6342ebf/examples/deep_research/research_agent/tools.py#L31)
+
+Precision is undefined because the scanner emitted zero findings in these scopes. The six unsupported observations remain outside the accuracy totals. The repository source was inspected and scanned as text.
+
+## Reproduce
+
+```powershell
+uv run --offline python -m evaluation.real --fetch
+uv run --offline python -m evaluation.real --omit-timing
+```
+
+The first command downloads missing source files from the pinned public revisions and requires network access for that step. The evaluator verifies the exact file inventory, digests, and label anchors before calling the scanner. Repeated untimed runs produced identical counts, outcomes, and diagnostics. [Evaluator](../evaluation/real.py)
