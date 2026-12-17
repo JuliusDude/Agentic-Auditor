@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-The first open tracker item is resolving simple assignment aliases for known agents. Direct `await agent.ainvoke(...)` now produces the same findings and evidence trace as the supported synchronous invocation. [Implementation tracker](tracker.md)
+The first open tracker item is reporting unsupported invocation or registration with a source location. The scanner now traces direct `await agent.ainvoke(...)` and simple assignment aliases of known agents. [Implementation tracker](tracker.md)
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
@@ -16,4 +16,4 @@ Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
 ## Last verified
 
-The latest working-tree test run passed **172 tests**. The release regression run matched all **126 existing synthetic labels**. A fresh install was verified on Windows with CPython 3.13.7. [Release validation](docs/release-validation.md) · [Rule reference](docs/rules.md)
+The latest working-tree test run passed **178 tests**. The release regression run matched all **126 existing synthetic labels**. A fresh install was verified on Windows with CPython 3.13.7. [Release validation](docs/release-validation.md) · [Rule reference](docs/rules.md)

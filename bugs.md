@@ -19,3 +19,8 @@ Use this index to find affected code, reproduction notes, and related tracker it
 - **Observed** — Replacing the demo's synchronous invocation with `await support_agent.ainvoke(...)` previously retained AGT005 and dropped AGT006 without a diagnostic.
 - **Fixed** — Direct awaited invocation traces the same external input as the synchronous invocation. Tests cover returns, standalone calls, assignments, and a separate agent with no risky tools. [Invocation regression tests](tests/test_agent_invocation.py)
 - **Verified** — All 4 invocation regressions and all 172 working-tree tests passed. The isolated patch also passed all 27 tests against the committed baseline.
+
+### BUG-003 · Invoking a simple agent alias loses the registered tools
+
+- **Fixed** — Direct assignment gives the new name the same tool bindings. Later rebinding of either name affects only that name. The registration trace retains the original tool-list location.
+- **Verified** — All 10 invocation regressions and all 178 working-tree tests passed. The isolated patch passed all 33 tests against the committed baseline. [Alias regression tests](tests/test_agent_invocation.py)

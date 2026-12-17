@@ -103,7 +103,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         for cap in scope.agents[name]:
                             yield flows.finding(file, origin, call.lineno, name, cap)
             if target:
+                agent_tools = scope.agents.get(value.id) if isinstance(value, ast.Name) else None
                 scope.forget(target)
+                if agent_tools is not None:
+                    scope.agents[target] = agent_tools
                 scope.origins[target] = origins
                 if isinstance(value, (ast.List, ast.Tuple)):
                     scope.lists[target] = value
