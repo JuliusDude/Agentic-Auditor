@@ -68,3 +68,22 @@ def test_agent_aliases_preserve_binding_identity(tmp_path, bindings, receiver, l
     if linked:
         trace = result.findings[1].trace
         assert next(step.line for step in trace if step.kind == "registration") == 14
+
+
+@pytest.mark.parametrize(("statement", "line", "diagnostic"), [
+    ('return support_agent.stream({"messages": [message]})', 17, "unsupported agent invocation: stream"),
+    ('return process(support_agent.invoke({"messages": [message]}))', 17, "unsupported agent invocation: invoke"),
+    ('if message:\n        return await support_agent.ainvoke(message)', 18, "unsupported agent invocation: ainvoke"),
+    ('return support_agent.invoke(**options)', 17, "unresolved agent invocation input: invoke"),
+    ('return wrap(create_agent(model=model, tools=[]))', 17, "unsupported agent registration"),
+])
+def test_unsupported_agent_usage_reports_partial_scan(tmp_path, statement, line, diagnostic):
+    source = SUPPORT.read_text(encoding="utf-8")
+    source = source.replace("def run(", "async def run(").replace(
+        'return support_agent.invoke({"messages": [message]})', statement,
+    )
+    (tmp_path / "support.py").write_text(source, encoding="utf-8")
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == [f"support.py:{line}: {diagnostic}"]
+    assert [finding.rule_id for finding in result.findings] == ["AGT005"]

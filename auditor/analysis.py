@@ -8,6 +8,10 @@ from .finding import Finding
 
 
 AGENT_INVOCATIONS = {"invoke", "ainvoke"}
+UNSUPPORTED_INVOCATIONS = {
+    "batch", "abatch", "batch_as_completed", "abatch_as_completed",
+    "stream", "astream", "astream_events", "astream_log",
+}
 
 
 @dataclass
@@ -38,6 +42,18 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
     def warn(node, reason):
         diagnostics.append(f"{file}:{node.lineno}: {reason}")
 
+    def warn_unhandled_calls(node, scope, handled=None):
+        for call in ast.walk(node):
+            if not isinstance(call, ast.Call) or call is handled:
+                continue
+            method = call.func
+            if ast.unparse(method) in factories:
+                warn(call, "unsupported agent registration")
+            elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                  and method.value.id in scope.agents
+                  and method.attr in AGENT_INVOCATIONS | UNSUPPORTED_INVOCATIONS):
+                warn(call, f"unsupported agent invocation: {method.attr}")
+
     def visit(body, scope, has_store=False):
         for statement in body:
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -58,18 +74,14 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             elif isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
                 target = statement.target.id
             elif not isinstance(statement, (ast.Expr, ast.Return)):
-                if any(isinstance(n, ast.Call) and (
-                    ast.unparse(n.func) in factories
-                    or (isinstance(n.func, ast.Attribute) and n.func.attr in AGENT_INVOCATIONS
-                        and isinstance(n.func.value, ast.Name) and n.func.value.id in scope.agents)
-                ) for n in ast.walk(statement)):
-                    warn(statement, "unsupported agent control flow")
+                warn_unhandled_calls(statement, scope)
                 continue
             value = statement.value
             if value is None:
                 continue
             origins = flows.origins(value, scope.origins, clients)
             if isinstance(value, ast.Call) and ast.unparse(value.func) in factories:
+                warn_unhandled_calls(value, scope, handled=value)
                 registration = next((k.value for k in value.keywords if k.arg == "tools"),
                                     value.args[1] if len(value.args) > 1 else None)
                 if isinstance(registration, ast.Name):
@@ -92,16 +104,23 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.agents[target] = capabilities
                 continue
             call = value.value if isinstance(value, ast.Await) else value
+            handled = None
             if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
                     and isinstance(call.func.value, ast.Name)):
                 name = call.func.value.id
                 payload = call.args[0] if call.args else next(
                     (k.value for k in call.keywords if k.arg == "input"), None)
                 method = "invoke" if call is value else "ainvoke"
-                if call.func.attr == method and payload and name in scope.agents:
-                    for origin in flows.origins(payload, scope.origins, clients):
-                        for cap in scope.agents[name]:
-                            yield flows.finding(file, origin, call.lineno, name, cap)
+                if call.func.attr == method and name in scope.agents:
+                    handled = call
+                    if (payload is None or any(isinstance(arg, ast.Starred) for arg in call.args)
+                            or any(kw.arg is None for kw in call.keywords)):
+                        warn(call, f"unresolved agent invocation input: {method}")
+                    else:
+                        for origin in flows.origins(payload, scope.origins, clients):
+                            for cap in scope.agents[name]:
+                                yield flows.finding(file, origin, call.lineno, name, cap)
+            warn_unhandled_calls(value, scope, handled)
             if target:
                 agent_tools = scope.agents.get(value.id) if isinstance(value, ast.Name) else None
                 scope.forget(target)

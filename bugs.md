@@ -24,3 +24,8 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 - **Fixed** — Direct assignment gives the new name the same tool bindings. Later rebinding of either name affects only that name. The registration trace retains the original tool-list location.
 - **Verified** — All 10 invocation regressions and all 178 working-tree tests passed. The isolated patch passed all 33 tests against the committed baseline. [Alias regression tests](tests/test_agent_invocation.py)
+
+### BUG-004 · Recognized unsupported agent calls can appear fully scanned
+
+- **Fixed** — Recognized stream and batch calls, nested invocations and registrations, and unresolved invocation arguments produce file-and-line diagnostics. The scan returns status 2 and retains independent findings.
+- **Verified** — All 15 invocation regressions and all 183 working-tree tests passed. The isolated patch passed all 38 tests against the committed baseline. [Diagnostic regression tests](tests/test_agent_invocation.py)
