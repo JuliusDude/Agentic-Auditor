@@ -202,8 +202,10 @@ def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capabil
         Step("registration", cap.registration_file or file, cap.registration, f"{agent} has {cap.tool}"),
         *(Step("helper", via_file or file, line, f"Call to {name}")
           for via_file, line, name in cap.via),
-        Step("operation", cap.file or file, cap.operation, cap.risk.label),
     )
+    if cap.approval_line is not None:
+        trace += (Step("approval", cap.file or file, cap.approval_line, "Recognized approval guard"),)
+    trace += (Step("operation", cap.file or file, cap.operation, cap.risk.label),)
     note = ("A recognized approval guard restricts this action." if cap.guarded
             else f"Review the operation in {cap.risk.rule}.")
     return Finding(

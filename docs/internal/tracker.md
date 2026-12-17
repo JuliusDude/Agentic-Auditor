@@ -46,7 +46,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Trace Streamlit uploaded-file content. Verified used and unused uploads, indexed uploads, helper decoding, and ordinary files.
 - [x] Add static approval checks for `os.remove`, `os.unlink`, `os.rmdir`, and `shutil.rmtree`. Verified exact-target approval, missing approval, and approval for a different target or action.
 - [x] Check approval on `os.replace`. Verified guarded and unguarded calls, swapped operands, and keyword binding.
-- [ ] Extend graph labels for recognized approval controls. Verify that reported data flow, registered capability, and recognized approval are distinguishable.
+- [x] Extend graph labels for recognized approval controls. Verified distinct data, capability, and approval edges and the guard source location.
 - [ ] Report known unsupported agent SDK entry points as coverage diagnostics. Use the pinned public scopes to verify the diagnostic and clean controls.
 - [ ] Evaluate support for tool-result content from external retrieval separately from direct message inputs. Verify the new source boundary with local fixtures.
 - [ ] Evaluate indirect HTTP destinations derived from externally supplied search results. Add a pinned regression for the review case and fixtures for constrained destinations.
@@ -61,6 +61,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Approval evidence. `uv run --offline python -m pytest -q tests/test_release.py tests/test_privileged_operations.py tests/test_scan.py` passed all 45 cases. The full suite passed 256 tests and `uv run --offline python -m evaluation.run` matched all 126 synthetic labels.
 
 - File replacement approval. `uv run --offline python -m pytest -q tests/test_privileged_operations.py` passed all 19 cases. `uv run --offline python -m pytest -q` passed all 256 tests.
 

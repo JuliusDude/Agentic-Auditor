@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Permission paths omitted the recognized approval location
+
+- **Fixed** — AGT006 includes the guard line in its trace. DOT uses a labelled, dotted edge and a diamond to identify the approval check.
+- **Verified** — The guarded and unguarded demo graphs and deletion traces passed their checks. All 256 tests passed and all 126 synthetic labels matched. [Graph checks](../../tests/test_release.py)
+
 ### Registered file replacement lacked an approval check
 
 - **Fixed** — AGT005 recognizes `os.replace` and requires approval for the ordered source and destination paths.

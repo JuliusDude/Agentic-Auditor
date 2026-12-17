@@ -32,11 +32,15 @@ class Capability:
     operation: int
     risk: Risk
     inputs: tuple[int, ...] = ()
-    guarded: bool = False
+    approval_line: int | None = None
     preview: bool = False
     via: tuple[tuple[str | None, int, str], ...] = ()
     file: str | None = None
     registration_file: str | None = None
+
+    @property
+    def guarded(self):
+        return self.approval_line is not None
 
 
 def approved(fn, body, call, api):
@@ -94,9 +98,9 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
             and ast.unparse(call) == "outbox.send(recipient, body)"
             and not fn.args.vararg and not fn.args.kwarg
         )
-        guarded = index == 1 and approved(owner, body, call, api)
+        approval_line = body[0].lineno if index == 1 and approved(owner, body, call, api) else None
         found.append(Capability(fn.name, registration, call.lineno, risk,
-                                guarded=guarded, preview=demo_shape and index == 0, via=via,
+                                approval_line=approval_line, preview=demo_shape and index == 0, via=via,
                                 file=operation_file or file, registration_file=registration_file))
     for line, risk, inputs, via, operation_file in parameters.matches:
         found.append(Capability(fn.name, registration, line, risk, inputs, via=via,

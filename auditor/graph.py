@@ -17,7 +17,7 @@ def _quoted(text: str) -> str:
 
 
 def render_graph(result: ScanResult) -> str:
-    """Use solid edges for data movement and dashed edges for tool availability."""
+    """Distinguish data movement, tool availability, and recognized approval."""
     nodes: dict[tuple[Step, ...], int] = {}
     edges: dict[tuple[int, int], str | None] = {}
     paths = sorted({(finding.trace, finding.severity) for finding in result.findings
@@ -55,14 +55,19 @@ def render_graph(result: ScanResult) -> str:
         '  node [shape=box, fontname="sans-serif"];',
         '  edge [fontname="sans-serif"];',
     ]
+    approval_nodes = set()
     for key, number in nodes.items():
         step = key[-1]
         label = _quoted(f"{step.label} ({step.file}:{step.line})")
-        shape = "ellipse" if step.kind == "invoke" else "box"
+        shape = {"invoke": "ellipse", "approval": "diamond"}.get(step.kind, "box")
+        if step.kind == "approval":
+            approval_nodes.add(number)
         lines.append(f"  n{number} [shape={shape}, label={label}];")
     for (start, end), severity in edges.items():
         if severity is None:
             attrs = 'style=solid, color="#1d4ed8", label="data"'
+        elif end in approval_nodes:
+            attrs = 'style=dotted, color="#6d28d9", label="approval"'
         else:
             color = RISK_COLOR[severity]
             attrs = f'style=dashed, color="{color}", label="capability ({severity})"'

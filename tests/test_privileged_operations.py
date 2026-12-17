@@ -42,6 +42,8 @@ def test_deletion_approval(tmp_path, operation, guard, guarded):
     linked = result.findings[-1]
     assert linked.severity == ("medium" if guarded else "high")
     assert linked.trace[-1].label == "File or directory deletion"
+    approval_steps = [step for step in linked.trace if step.kind == "approval"]
+    assert [(step.file, step.line) for step in approval_steps] == ([("agent.py", 6)] if guarded else [])
 
 
 def test_deletion_ignores_other_objects_and_unregistered_functions(tmp_path):

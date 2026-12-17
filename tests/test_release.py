@@ -89,6 +89,7 @@ def test_graph_cli_uses_evidence_and_respects_existing_files(tmp_path, capsys):
     for step in (b"support.py:15", b"support.py:16", b"support.py:17", b"support.py:14", b"support.py:11"):
         assert step in dot
     assert b"capability (high)" in dot
+    assert b'label="approval"' not in dot
     assert key not in output.out + output.err + report.read_text() + dot.decode()
     again = tmp_path / "permissions-again.dot"
     assert main(["scan", str(baseline), "--graph", str(again)]) == 1
@@ -97,7 +98,11 @@ def test_graph_cli_uses_evidence_and_respects_existing_files(tmp_path, capsys):
     assert graph.read_bytes() == dot
     guarded = tmp_path / "permission-guarded.dot"
     assert main(["scan", str(DEMO / "guarded"), "--graph", str(guarded)]) == 1
-    assert b"capability (medium)" in guarded.read_bytes()
+    guarded_dot = guarded.read_bytes()
+    assert b"capability (medium)" in guarded_dot
+    assert b'style=solid, color="#1d4ed8", label="data"' in guarded_dot
+    assert b'style=dotted, color="#6d28d9", label="approval"' in guarded_dot
+    assert b'shape=diamond, label="Recognized approval guard (support.py:' in guarded_dot
 
 
 def test_graph_does_not_link_separate_agents(tmp_path):

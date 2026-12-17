@@ -6,7 +6,7 @@
   ],
   "guarded": [
     ["AGT007", "high", "mcp.json", 5, []],
-    ["AGT006", "medium", "support.py", 19, [17, 18, 19, 16, 13]]
+    ["AGT006", "medium", "support.py", 19, [17, 18, 19, 16, 11, 13]]
   ],
   "separate_agents": [
     ["AGT005", "high", "separate_agents.py", 11, []]
