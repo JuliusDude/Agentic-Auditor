@@ -53,7 +53,7 @@ Writing model-provided data to a fixed path does not trigger a path finding. Joi
 
 Prefer fixed destinations and separate query parameters. Model data passed only in `params`, headers or a request body does not trigger the URL rule. The scanner also recognizes narrow fixed HTTP(S) query prefixes with dynamic values encoded by a single-argument `urllib.parse.quote`, `quote_plus` or `urlencode` call. A dynamic host, unencoded substitution or custom encoder still needs review. Redirects and network policy require separate checks.
 
-## AGT005 · Unapproved outbound send
+## AGT005 · Unapproved privileged operation
 
 **High.** Match direct calls and simple aliases of `outbox.send`, `mailer.send`, `smtp.sendmail` and `smtp.send_message` in an expression or return statement, including supported helpers. A name match does not establish the runtime type of the sender.
 
@@ -61,13 +61,15 @@ The supported guard starts the function with `if not approvals.consume(recipient
 
 The review-only preview targets the demo's exact direct send and surrounding parameter names.
 
+The rule also checks `os.remove`, `os.unlink`, `os.rmdir` and `shutil.rmtree` in registered tools and supported helpers, even with a fixed path. The recognized guard consumes approval for the fully qualified API name and exact path before the operation, for example `approvals.consume("os.remove", path)`. It must reject in the same way as the send guard and immediately precede the deletion. Extra deletion options such as `dir_fd` are outside the supported approval shape. The check compares the path expression in source and assumes the approval store enforces the same target at runtime. [Python filesystem operations](https://docs.python.org/3/library/os.html#os.remove) · [Python directory tree deletion](https://docs.python.org/3/library/shutil.html#shutil.rmtree)
+
 ## AGT006 · External content reaches an agent with a risky capability
 
 Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's `invoke` call. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
 
 Retrieval coverage includes explicitly constructed LangChain `VectorStoreRetriever` instances. The scanner traces `.invoke()` and directly awaited `.ainvoke()` results, including document `page_content` accessed by index or joined from a simple comprehension. An unused result produces no linked finding. The rule requires retrieved content to reach a recognized agent with a relevant tool.
 
-Each linked operation inherits its rule's severity. The recognized approval pattern lowers the send path to medium. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
+Each linked operation inherits its rule's severity. A recognized approval pattern lowers the linked privileged operation to medium. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
 
 The scanner recognizes GitHub issue and pull request titles and bodies read through a PyGithub repository obtained with `Github().get_repo(...)`. It supports `get_issue(...)` and `get_pull(...)` through tracked aliases and supported helpers. Analysis runs offline. [PyGithub repository methods](https://pygithub.readthedocs.io/en/latest/github_objects/Repository.html)
 

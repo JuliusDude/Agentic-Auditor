@@ -12,7 +12,7 @@ RULES = {
     "AGT002": "Model-controlled SQL statement",
     "AGT003": "Model-selected file path",
     "AGT004": "Model-controlled HTTP destination",
-    "AGT005": "Unapproved outbound send",
+    "AGT005": "Unapproved privileged operation",
     "AGT006": "External content reaches an agent with a risky capability",
     "AGT007": "Suspected local credential",
 }

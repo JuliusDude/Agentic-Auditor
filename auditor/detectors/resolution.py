@@ -29,6 +29,8 @@ OBJECT_FACTORIES = {
 }
 CLIENT_OBJECTS = set(OBJECT_FACTORIES.values())
 SEND_APIS = {"outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
+DELETE_APIS = {"os.remove", "os.unlink", "os.rmdir", "shutil.rmtree"}
+APPROVAL_APIS = SEND_APIS | DELETE_APIS
 MAX_DEPTH = 4
 
 
@@ -45,7 +47,7 @@ def qualified(node: ast.AST, aliases: dict[str, str]) -> str:
 def alias_for(expr, aliases):
     """Do not infer a client merely from a variable called 'client' or 'session'."""
     name = qualified(expr, aliases)
-    if name in CLIENT_OBJECTS or name in SEND_APIS:
+    if name in CLIENT_OBJECTS or name in APPROVAL_APIS:
         return name
     if isinstance(expr, (ast.Name, ast.Attribute)) and name.startswith(("requests.", "httpx.")):
         return name

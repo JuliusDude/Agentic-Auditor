@@ -5,7 +5,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 import re
 
-from .resolution import MAX_DEPTH, SEND_APIS, alias_for, bind, client_arguments, qualified
+from .resolution import APPROVAL_APIS, MAX_DEPTH, alias_for, bind, client_arguments, qualified
 from .local_methods import local_transforms
 
 
@@ -173,7 +173,7 @@ class Parameters(ast.NodeVisitor):
         self.local = local
         self.values = {name: Value(fixed_map=True) for name in scope.fixed_maps}
         self.matches = []
-        self.sends = []
+        self.approval_calls = []
         self.returns = []
         args = fn.args
         for param in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
@@ -257,8 +257,8 @@ class Parameters(ast.NodeVisitor):
         receiver = self.visit(node.func.value) if isinstance(node.func, ast.Attribute) else UNKNOWN
         args = [self.visit(arg) for arg in node.args]
         kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords}
-        if name in SEND_APIS and name not in self.local:
-            self.sends.append((self.fn, node, name, self.via, self.scope.file))
+        if name in APPROVAL_APIS and name not in self.local:
+            self.approval_calls.append((self.fn, node, name, self.via, self.scope.file))
         helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
         if helper is not None:
             scope, fn = helper
@@ -275,7 +275,7 @@ class Parameters(ast.NodeVisitor):
                 child.aliases.update(client_arguments(fn, node, self.aliases))
                 result = child.run()
                 self.matches.extend(child.matches)
-                self.sends.extend(child.sends)
+                self.approval_calls.extend(child.approval_calls)
                 return result
             if scope is not self.scope:
                 self.warn(node, "unresolved imported helper arguments", self.scope.file)

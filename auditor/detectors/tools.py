@@ -4,12 +4,18 @@ from dataclasses import dataclass
 from ..finding import Finding, Step
 from ..fixes.generator import approval_preview, operation_preview
 from .operations import Parameters, Risk
+from .resolution import DELETE_APIS
 
 
 SEND = Risk(
     "AGT005", "Outbound send",
     "No recognized independent approval check precedes this send.",
     "Require a trusted one-time approval for the exact recipient and body.",
+)
+DELETE = Risk(
+    "AGT005", "File or directory deletion",
+    "No recognized independent approval check covers this deletion.",
+    "Require a trusted one-time approval for the exact deletion operation and path.",
 )
 
 
@@ -28,9 +34,17 @@ class Capability:
 
 
 def approved(fn, body, call, api):
-    """Recognize a fail-closed consumption of the exact same recipient and body."""
-    if (api not in {"outbox.send", "mailer.send"} or len(call.args) != 2 or call.keywords
-            or not all(isinstance(arg, (ast.Name, ast.Constant)) for arg in call.args)):
+    """Recognize a fail-closed check covering the operation and its exact operands."""
+    if api in DELETE_APIS:
+        args = call.args if not call.keywords else [kw.value for kw in call.keywords if kw.arg == "path"]
+        if len(args) != 1 or (call.keywords and (call.args or len(call.keywords) != 1)):
+            return False
+        expected = [ast.Constant(api), *args]
+    elif api in {"outbox.send", "mailer.send"} and len(call.args) == 2 and not call.keywords:
+        expected = call.args
+    else:
+        return False
+    if not all(isinstance(arg, (ast.Name, ast.Constant)) for arg in expected):
         return False
     # The approval store must come from outside the tool's own argument list.
     if any((isinstance(n, ast.arg) and n.arg == "approvals")
@@ -47,22 +61,23 @@ def approved(fn, body, call, api):
         return False
     check = guard.test.operand
     return (isinstance(check, ast.Call) and ast.unparse(check.func) == "approvals.consume"
-            and not check.keywords and len(check.args) == 2
-            and all(ast.dump(a) == ast.dump(b) for a, b in zip(check.args, call.args)))
+            and not check.keywords and len(check.args) == len(expected)
+            and all(ast.dump(a) == ast.dump(b) for a, b in zip(check.args, expected)))
 
 
 def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
                  local: set[str], *, file=None, registration_file=None) -> list[Capability]:
-    """Match parameter-sensitive operations and independently check outbound sends."""
+    """Match parameter-sensitive operations and independently check privileged actions."""
     found = []
     parameters = Parameters(fn, scope, warn, local)
     parameters.run()
     args = {arg.arg for arg in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
-    for owner, call, api, via, operation_file in parameters.sends:
+    for owner, call, api, via, operation_file in parameters.approval_calls:
+        risk = DELETE if api in DELETE_APIS else SEND
         body = owner.body[int(ast.get_docstring(owner) is not None):]
         index = next((i for i, stmt in enumerate(body) if isinstance(stmt, (ast.Expr, ast.Return))
                       and stmt.value is call), None)
-        if index is None:
+        if index is None and risk == SEND:
             warn(call, "unsupported nested send operation", operation_file)
             continue
         demo_shape = (
@@ -71,7 +86,7 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
             and not fn.args.vararg and not fn.args.kwarg
         )
         guarded = index == 1 and approved(owner, body, call, api)
-        found.append(Capability(fn.name, registration, call.lineno, SEND,
+        found.append(Capability(fn.name, registration, call.lineno, risk,
                                 guarded=guarded, preview=demo_shape and index == 0, via=via,
                                 file=operation_file or file, registration_file=registration_file))
     for line, risk, inputs, via, operation_file in parameters.matches:
@@ -87,6 +102,8 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases) 
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
+    elif risk == DELETE:
+        preview = None
     else:
         preview = operation_preview(file, source, line, risk.rule, fn, aliases)
     trace = tuple(Step("parameter", file, n, f"Tool input to {capability.tool}")

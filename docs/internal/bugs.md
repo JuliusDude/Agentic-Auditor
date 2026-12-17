@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Registered filesystem deletions lacked an approval check
+
+- **Fixed** — AGT005 checks four filesystem deletion APIs. A recognized guard binds approval to the API and the exact path. AGT006 retains the capability with medium severity when the guard is present.
+- **Verified** — All 12 focused cases and all 249 tests passed. The focused cases include approval for the wrong target or operation, extra options and unrelated `.remove()` methods. [Privileged operation tests](../../tests/test_privileged_operations.py)
+
 ### Streamlit upload content was missing from agent input traces
 
 - **Fixed** — Content read from a recognized uploader keeps source evidence through decoding and supported helpers. Unused uploads, upload metadata, and local file reads produce no linked upload finding in the fixtures.
