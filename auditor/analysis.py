@@ -7,6 +7,7 @@ from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
 from .finding import Finding
+from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
 AGENT_INVOCATIONS = {"invoke", "ainvoke"}
@@ -24,17 +25,47 @@ class Scope:
     lists: dict = field(default_factory=dict)
     agents: dict[str, list[tools.Capability]] = field(default_factory=dict)
     origins: dict[str, set[flows.Origin]] = field(default_factory=dict)
+    imports: dict[str, ImportBinding] = field(default_factory=dict)
 
     def forget(self, name):
         self.aliases.pop(name, None)
+        self.imports.pop(name, None)
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
 
 
-def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[str]):
+def module_scope(module: Module) -> Scope:
+    """Use the defining module's bindings when inspecting an imported tool."""
+    scope = Scope()
+    for stmt in module.tree.body:
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            aliases = dict(operations.imports(stmt))
+            imports = dict(module.imports(stmt))
+            for name in aliases.keys() | imports.keys():
+                scope.forget(name)
+            scope.aliases.update(aliases)
+            scope.imports.update(imports)
+        elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            scope.forget(stmt.name)
+            scope.functions[stmt.name] = (stmt, False)
+        elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+            for target in stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]:
+                if isinstance(target, ast.Name):
+                    alias = alias_for(stmt.value, scope.aliases)
+                    scope.forget(target.id)
+                    if alias:
+                        scope.aliases[target.id] = alias
+                    if operations.fixed_map(stmt.value):
+                        scope.fixed_maps.add(target.id)
+    return scope
+
+
+def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[str],
+            project: ProjectIndex | None = None):
     factories = {"create_agent", "langchain.agents.create_agent"}
     transforms = local_transforms(tree)
+    module = project.modules[file] if project is not None else Module(file, tree, source)
 
     def warn(node, reason):
         diagnostics.append(f"{file}:{node.lineno}: {reason}")
@@ -54,7 +85,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
     def visit(body, scope, has_store=False):
         for statement in body:
             if isinstance(statement, (ast.Import, ast.ImportFrom)):
-                scope.aliases.update(operations.imports(statement))
+                aliases = dict(operations.imports(statement))
+                imports = dict(module.imports(statement))
+                for name in aliases.keys() | imports.keys():
+                    scope.forget(name)
+                scope.aliases.update(aliases)
+                scope.imports.update(imports)
                 continue
             if isinstance(statement, (ast.With, ast.AsyncWith)) and len(statement.items) == 1:
                 item = statement.items[0]
@@ -69,7 +105,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.functions[statement.name] = (statement, has_store)
                 nested = Scope(aliases=scope.aliases.copy(), fixed_maps=scope.fixed_maps.copy(),
                                functions=scope.functions.copy(), lists=scope.lists.copy(),
-                               agents=scope.agents.copy())
+                               agents=scope.agents.copy(), imports=scope.imports.copy())
                 args = statement.args
                 params = {a.arg for a in args.args + args.posonlyargs + args.kwonlyargs}
                 for param in params:
@@ -102,15 +138,33 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     continue
                 capabilities = []
                 for ref in registration.elts:
-                    if not isinstance(ref, ast.Name) or ref.id not in scope.functions:
-                        warn(ref, "unresolved registered tool")
-                        continue
-                    fn, store = scope.functions[ref.id]
-                    local = {name for name, line in transforms.items() if line < value.lineno}
-                    for cap in tools.inspect_tool(fn, value.lineno, store, scope, warn, local):
+                    owner = module
+                    if isinstance(ref, ast.Name) and ref.id in scope.functions:
+                        fn, store = scope.functions[ref.id]
+                        tool_scope = scope
+                        local = {name for name, line in transforms.items() if line < value.lineno}
+                    else:
+                        try:
+                            resolved = project.resolve(ref, scope.imports) if project is not None else None
+                        except AmbiguousImport as error:
+                            warn(ref, f"ambiguous registered tool module: {error}")
+                            continue
+                        if resolved is None:
+                            warn(ref, "unresolved registered tool")
+                            continue
+                        owner, fn = resolved
+                        store = False
+                        tool_scope = module_scope(owner)
+                        local = set(local_transforms(owner.tree))
+
+                    def tool_warning(node, reason):
+                        diagnostics.append(f"{owner.file}:{node.lineno}: {reason}")
+
+                    for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, tool_warning,
+                                                  local, file=owner.file, registration_file=file):
                         capabilities.append(cap)
                         if not cap.guarded:
-                            yield tools.finding(file, cap, source, fn, scope.aliases)
+                            yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
                 scope.agents[target] = capabilities
                 continue
             call = value.value if isinstance(value, ast.Await) else value

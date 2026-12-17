@@ -4,16 +4,14 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### BUG-002 · Imported tools leave agent analysis incomplete
-
-- **Expected** — A supported tool can be resolved when imported from another scanned local Python module.
-- **Observed** — Registering a local imported function returned status 2 with an unresolved registered tool diagnostic.
-- **Reproduce** — Move a tool into a separate local module, import it, register it with the agent, and scan both modules together.
-- **Start here** — [Registration resolution in analyze](auditor/analysis.py) and the [scan entry point](auditor/scanner.py).
-- **Tracked work** — [Cross-file Python analysis](tracker.md#2-cross-file-python-analysis).
-- **Progress** — The [module index](auditor/project.py) now records local definitions and duplicate module names. Registration still needs to resolve imports through the index.
+- Cross-file helper traversal is tracked in [section 2](tracker.md#2-cross-file-python-analysis).
 
 ## Resolved issues
+
+### BUG-002 · Imported tools leave agent analysis incomplete
+
+- **Fixed** — Supported local imports now resolve registered functions. Ambiguous bindings, unresolved exports, and re-export cycles retain partial-scan diagnostics.
+- **Verified** — All 195 tests passed. [Cross-file registration tests](tests/test_cross_file.py)
 
 ### BUG-001 · Async agent invocation silently drops AGT006
 

@@ -113,9 +113,9 @@ def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capabil
         *(Step("helper", file, line, f"Return from {name}") for line, name in origin.via),
         Step("message", file, origin.message or invocation, "Message content"),
         Step("invoke", file, invocation, f"Input to {agent}"),
-        Step("registration", file, cap.registration, f"{agent} has {cap.tool}"),
-        *(Step("helper", file, line, f"Call to {name}") for line, name in cap.via),
-        Step("operation", file, cap.operation, cap.risk.label),
+        Step("registration", cap.registration_file or file, cap.registration, f"{agent} has {cap.tool}"),
+        *(Step("helper", cap.file or file, line, f"Call to {name}") for line, name in cap.via),
+        Step("operation", cap.file or file, cap.operation, cap.risk.label),
     )
     note = ("A recognized approval guard restricts this action." if cap.guarded
             else f"Review the operation in {cap.risk.rule}.")

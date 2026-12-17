@@ -23,6 +23,8 @@ class Capability:
     guarded: bool = False
     preview: bool = False
     via: tuple[tuple[int, str], ...] = ()
+    file: str | None = None
+    registration_file: str | None = None
 
 
 def approved(fn, body, call, api):
@@ -50,7 +52,7 @@ def approved(fn, body, call, api):
 
 
 def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
-                 local: set[str]) -> list[Capability]:
+                 local: set[str], *, file=None, registration_file=None) -> list[Capability]:
     """Match parameter-sensitive operations and independently check outbound sends."""
     found = []
     parameters = Parameters(fn, scope, warn, local)
@@ -70,9 +72,11 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
         )
         guarded = index == 1 and approved(owner, body, call, api)
         found.append(Capability(fn.name, registration, call.lineno, SEND,
-                                guarded=guarded, preview=demo_shape and index == 0, via=via))
+                                guarded=guarded, preview=demo_shape and index == 0, via=via,
+                                file=file, registration_file=registration_file))
     for line, risk, inputs, via in parameters.matches:
-        found.append(Capability(fn.name, registration, line, risk, inputs, via=via))
+        found.append(Capability(fn.name, registration, line, risk, inputs, via=via,
+                                file=file, registration_file=registration_file))
     return found
 
 

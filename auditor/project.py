@@ -3,7 +3,18 @@
 import ast
 from collections import defaultdict
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import PurePosixPath
+
+
+@dataclass(frozen=True)
+class ImportBinding:
+    module: str
+    member: str | None = None
+
+
+class AmbiguousImport(ValueError):
+    pass
 
 
 @dataclass
@@ -29,6 +40,44 @@ class Module:
         # A common source root is supported alongside the scan root.
         return (name, ".".join(parts[1:])) if len(parts) > 1 and parts[0] == "src" else (name,)
 
+    def imports(self, statement):
+        if isinstance(statement, ast.Import):
+            for item in statement.names:
+                root = item.name.split(".")[0]
+                yield item.asname or root, ImportBinding(item.name if item.asname else root)
+        elif isinstance(statement, ast.ImportFrom):
+            module = statement.module or ""
+            if statement.level:
+                if not self.names:
+                    return
+                package = self.names[-1].split(".")
+                if PurePosixPath(self.file).name != "__init__.py":
+                    package.pop()
+                if len(package) < statement.level:
+                    return
+                prefix = package[:len(package) - statement.level + 1]
+                module = ".".join([*prefix, *([module] if module else [])])
+            for item in statement.names:
+                if item.name != "*":
+                    yield item.asname or item.name, ImportBinding(module, item.name)
+
+    @cached_property
+    def exports(self):
+        """Resolve explicit declarations and avoid stale bindings after reassignment."""
+        names = {}
+        for node in self.tree.body:
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names.update(self.imports(node))
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                names[node.name] = node
+            elif isinstance(node, ast.ClassDef):
+                names.pop(node.name, None)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete)):
+                for target in getattr(node, "targets", [getattr(node, "target", None)]):
+                    if isinstance(target, ast.Name):
+                        names.pop(target.id, None)
+        return names
+
 
 class ProjectIndex:
     def __init__(self):
@@ -40,3 +89,33 @@ class ProjectIndex:
         self.modules[file] = module
         for name in module.names:
             self.by_name[name].append(module)
+
+    def resolve(self, expression, bindings):
+        """Resolve a direct imported function or a function on an imported module."""
+        attributes = []
+        while isinstance(expression, ast.Attribute):
+            attributes.insert(0, expression.attr)
+            expression = expression.value
+        if not isinstance(expression, ast.Name) or expression.id not in bindings:
+            return None
+        binding = bindings[expression.id]
+        parts = [binding.module, *([binding.member] if binding.member else []), *attributes]
+        if len(parts) < 2:
+            return None
+        module, name = ".".join(parts[:-1]), parts[-1]
+        seen = set()
+        while (module, name) not in seen and len(seen) < 32:
+            seen.add((module, name))
+            candidates = self.by_name.get(module, ())
+            if len(candidates) > 1:
+                raise AmbiguousImport(module)
+            if not candidates:
+                return None
+            candidate = candidates[0]
+            symbol = candidate.exports.get(name)
+            if isinstance(symbol, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                return candidate, symbol
+            if not isinstance(symbol, ImportBinding) or symbol.member is None:
+                return None
+            module, name = symbol.module, symbol.member
+        return None

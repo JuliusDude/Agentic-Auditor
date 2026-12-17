@@ -31,7 +31,7 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024) -> ScanResult:
             result.diagnostics.append(f"{file}: unsupported Python input")
     for module in project.modules.values():
         try:
-            findings.update(analyze(module.file, module.tree, module.source, result.diagnostics))
+            findings.update(analyze(module.file, module.tree, module.source, result.diagnostics, project))
         except (RecursionError, ValueError, OverflowError):
             result.diagnostics.append(f"{module.file}: unsupported Python input")
     result.findings = sorted(findings, key=Finding.sort_key)
