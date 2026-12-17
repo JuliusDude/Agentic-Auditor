@@ -106,3 +106,5 @@ AGT006 and AGT007 provide guidance only. The [template tests](../tests/test_fix_
 ## Coverage limits
 
 The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
+
+Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_deep_agent`, OpenAI Agents SDK `Agent` and `Runner` entry points, and Pydantic AI `Agent` produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)

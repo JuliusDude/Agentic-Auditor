@@ -14,7 +14,11 @@ Each scan used the listed example directory as its root and included only the fi
 | [OpenAI Agents SDK basic examples](https://github.com/openai/openai-agents-python/tree/459fa525129d34dbfebe025669888b609bea59de/examples/basic) | 2 | 0.0355 | 0 | The SDK's agent factory and tool registration are unsupported. |
 | [Pydantic AI examples](https://github.com/pydantic/pydantic-ai/tree/ef2eafb989a6b5f310233bbbb016168c2d5af8a5/examples/pydantic_ai_examples) | 2 | 0.0567 | 0 | Pydantic AI tool decorators are unsupported. The reviewed SQL queries use bound parameters. |
 
-One of the five scans emitted an incomplete-scan diagnostic. The other four returned exit 0. Those scopes still contain the manually reviewed limitations listed above.
+In the baseline run, one scope emitted an incomplete-scan diagnostic and four returned exit 0. See the diagnostic recheck below for updated exit codes.
+
+### Coverage diagnostic recheck
+
+Re-running the same 15 files with SDK entry-point diagnostics returned exit 2 for all five scopes. The LangChain MCP diagnostic stayed at `destructive_interrupt.py:59`. New diagnostics point to LangGraph `graph.py:26`, Deep Agents `agent.py:54`, OpenAI `hello_world.py:7` and `:12` and `tools.py:26` and `:34`, and Pydantic AI `bank_support.py:54` and `pydantic_model.py:28`. The labelled findings and misses stayed the same.
 
 ## Per-rule results
 

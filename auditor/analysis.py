@@ -15,6 +15,15 @@ UNSUPPORTED_INVOCATIONS = {
     "batch", "abatch", "batch_as_completed", "abatch_as_completed",
     "stream", "astream", "astream_events", "astream_log",
 }
+UNSUPPORTED_SDK_ENTRY_POINTS = {
+    "langgraph.graph.StateGraph",
+    "deepagents.create_deep_agent",
+    "agents.Agent",
+    "agents.Runner.run",
+    "agents.Runner.run_sync",
+    "agents.Runner.run_streamed",
+    "pydantic_ai.Agent",
+}
 
 
 @dataclass
@@ -53,6 +62,20 @@ class Scope:
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
+
+    def unsupported_sdk_entry_point(self, expr):
+        if isinstance(expr, ast.Subscript):
+            expr = expr.value
+        attributes = []
+        while isinstance(expr, ast.Attribute):
+            attributes.append(expr.attr)
+            expr = expr.value
+        binding = self.imports.get(expr.id) if isinstance(expr, ast.Name) else None
+        if binding is None or (self.project is not None and binding.module in self.project.by_name):
+            return None
+        parts = [binding.module, *([binding.member] if binding.member else []), *reversed(attributes)]
+        symbol = ".".join(parts)
+        return symbol if symbol in UNSUPPORTED_SDK_ENTRY_POINTS else None
 
 
 def module_scope(module: Module, project: ProjectIndex | None) -> Scope:
@@ -95,7 +118,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             if not isinstance(call, ast.Call) or call is handled:
                 continue
             method = call.func
-            if operations.qualified(method, scope.aliases) in factories:
+            sdk = scope.unsupported_sdk_entry_point(method)
+            if sdk is not None:
+                warn(call, f"unsupported agent SDK entry point: {sdk}")
+            elif operations.qualified(method, scope.aliases) in factories:
                 warn(call, "unsupported agent registration")
             elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
                   and method.value.id in scope.agents
@@ -132,6 +158,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 for param in params:
                     nested.forget(param)
                 yield from visit(statement.body, nested, "approvals" in params)
+                continue
+            if isinstance(statement, ast.ClassDef):
+                scope.forget(statement.name)
+                warn_unhandled_calls(statement, scope)
                 continue
             target = None
             if (isinstance(statement, ast.Assign) and len(statement.targets) == 1

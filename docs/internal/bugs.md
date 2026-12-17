@@ -11,13 +11,12 @@ Use this index to find affected code, reproduction notes, and related tracker it
 - **Start here** — The scanner's [agent registration](../../auditor/analysis.py) and [HTTP destination rule](../../auditor/detectors/operations.py). [Per-rule results and source location](../public-repository-evaluation.md#per-rule-results)
 - **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).
 
-### BUG-007 · Unsupported SDK entry points can return status 0
-
-- **Observed** — The LangGraph, Deep Agents, OpenAI Agents SDK, and Pydantic AI scopes returned status 0 despite manually identified coverage gaps. The recognized LangChain example returned status 2 for its runtime MCP tool list.
-- **Start here** — The factory and diagnostic handling in [agent analysis](../../auditor/analysis.py). [Repository results](../public-repository-evaluation.md#repository-results)
-- **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).
-
 ## Resolved issues
+
+### BUG-007 · Known unsupported SDK entry points returned status 0
+
+- **Fixed** — Recognized imported SDK calls emit a file-and-line partial-scan diagnostic. Local lookalikes and imports without a call stay quiet in the controls.
+- **Verified** — The four previously silent pinned scopes now return status 2, and the LangChain MCP scope retains its original diagnostic. All 266 tests passed. [Pinned results](../public-repository-evaluation.md#coverage-diagnostic-recheck) · [Agent analysis](../../auditor/analysis.py)
 
 ### Permission paths omitted the recognized approval location
 

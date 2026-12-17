@@ -87,3 +87,34 @@ def test_unsupported_agent_usage_reports_partial_scan(tmp_path, statement, line,
     assert result.exit_code == 2
     assert result.diagnostics == [f"support.py:{line}: {diagnostic}"]
     assert [finding.rule_id for finding in result.findings] == ["AGT005"]
+
+
+@pytest.mark.parametrize(("source", "symbol"), [
+    ("from langgraph.graph import StateGraph as Graph\ngraph = Graph(State)", "langgraph.graph.StateGraph"),
+    ("import deepagents as sdk\nagent = sdk.create_deep_agent()", "deepagents.create_deep_agent"),
+    ("import agents\nagent = agents.Agent(name='Example')", "agents.Agent"),
+    ("from agents import Runner as R\nresult = R.run_sync(agent, 'review')", "agents.Runner.run_sync"),
+    ("from pydantic_ai import Agent as Bot\nbot = Bot[Deps, str](model)", "pydantic_ai.Agent"),
+])
+def test_unsupported_sdk_entry_points_report_partial_scan(tmp_path, source, symbol):
+    (tmp_path / "agent.py").write_text(source, encoding="utf-8")
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == [f"agent.py:2: unsupported agent SDK entry point: {symbol}"]
+    assert not result.findings
+
+
+@pytest.mark.parametrize("source", [
+    "from pydantic_ai import Agent\nvalue = 1",
+    "import agents\nagents = proxy\nagent = agents.Agent()",
+    "from pydantic_ai import Agent\nclass Agent: pass\nagent = Agent()",
+    "from agents import Agent\nagent = Agent()",
+    "agent = create_agent(model, tools=[])",
+])
+def test_unsupported_sdk_clean_controls(tmp_path, source):
+    (tmp_path / "agent.py").write_text(source, encoding="utf-8")
+    if source.startswith("from agents import"):
+        (tmp_path / "agents.py").write_text("class Agent: pass\n", encoding="utf-8")
+    result = scan(tmp_path)
+    assert result.exit_code == 0
+    assert not result.diagnostics
