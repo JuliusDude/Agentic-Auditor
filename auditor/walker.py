@@ -1,0 +1,54 @@
+"""Bounded, read-only input discovery. Never follow directory junctions."""
+
+import stat
+from pathlib import Path
+from typing import Iterator
+
+from .finding import ScanResult
+
+EXCLUDE = {
+    ".git", ".hg", ".svn", ".venv", "venv", "__pycache__", ".pytest_cache",
+    ".uv-cache", ".mypy_cache", ".tox", "node_modules", "build", "dist",
+}
+
+
+def sources(root: Path, result: ScanResult, limit: int) -> Iterator[tuple[str, str]]:
+    def visit(path: Path):
+        name = path.relative_to(root).as_posix()
+        try:
+            info = path.lstat()
+            if stat.S_ISLNK(info.st_mode) or (
+                getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            ):
+                result.excluded += 1
+                return
+            if stat.S_ISDIR(info.st_mode):
+                if path != root and path.name.lower() in EXCLUDE:
+                    result.excluded += 1
+                    return
+                for child in sorted(path.iterdir(), key=lambda p: p.name):
+                    yield from visit(child)
+                return
+            if not stat.S_ISREG(info.st_mode) or not (
+                path.suffix.lower() == ".py" or path.name.lower() in {".env", "mcp.json"}
+            ):
+                result.excluded += 1
+                return
+            with path.open("rb") as stream:
+                data = stream.read(limit + 1)
+            if len(data) > limit:
+                result.diagnostics.append(f"{name}: exceeds size limit")
+                return
+            text = data.decode("utf-8-sig")
+        except (OSError, UnicodeError, RecursionError):
+            result.diagnostics.append(f"{name}: unable to read input as UTF-8")
+            return
+        result.scanned += 1
+        yield name, text
+
+    if not root.is_dir():
+        result.diagnostics.append("Supply a readable project directory")
+        return
+    yield from visit(root)
+    if not result.scanned:
+        result.diagnostics.append("No supported files were read")

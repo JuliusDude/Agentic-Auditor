@@ -1,0 +1,14 @@
+{
+  "baseline": [
+    ["AGT007", "high", "mcp.json", 5, []],
+    ["AGT005", "high", "support.py", 11, []],
+    ["AGT006", "high", "support.py", 17, [15, 16, 17, 14, 11]]
+  ],
+  "guarded": [
+    ["AGT007", "high", "mcp.json", 5, []],
+    ["AGT006", "medium", "support.py", 19, [17, 18, 19, 16, 13]]
+  ],
+  "separate_agents": [
+    ["AGT005", "high", "separate_agents.py", 11, []]
+  ]
+}

@@ -1,0 +1,23 @@
+[project]
+name = "agentic-auditor"
+version = "0.1.0"
+description = "Offline static checks for Python agents"
+requires-python = ">=3.11"
+dependencies = ["detect-secrets==1.5.0"]
+
+[project.scripts]
+agent-auditor = "auditor.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "langchain>=1,<2"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "auditor"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
