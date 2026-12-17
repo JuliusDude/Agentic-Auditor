@@ -36,6 +36,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verified the scan and gate steps locally on both exit paths.
 - [x] Add clean-install and test jobs for Python 3.11–3.15 across Windows and Linux. Verified the built package and full test suite locally on Windows with Python 3.13.7.
 - [ ] Confirm the first hosted matrix run and inspect the scan artifact on GitHub Actions.
+  - Blocked. Automatic approval review rejected the push to `https://github.com/JuliusDude/Agentic-Auditor.git` on `main` pending explicit confirmation of that destination. The four section 4 commits remained local at the time of the check.
 
 ## 5. Additional sources and privileged operations
 

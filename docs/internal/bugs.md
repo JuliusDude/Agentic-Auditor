@@ -4,6 +4,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
+### Release blocker · Hosted CI verification awaits the first push
+
+- **Observed** — Automatic approval review rejected the push to `https://github.com/JuliusDude/Agentic-Auditor.git` on `main` because it requires explicit confirmation of the destination. The public browser could not read the repository or its Actions page.
+- **Resume** — Obtain destination confirmation, then verify the matrix and SARIF and Markdown artifacts on the hosted workflows. [Release tracker](tracker.md#4-sarif-ci-and-release-coverage)
+
 ### BUG-006 · A search-derived HTTP destination receives no finding
 
 - **Observed** — The pinned Deep Agents research scope returned status 0. The review labelled the HTTP request with an externally supplied search-result URL as an AGT004 candidate.
