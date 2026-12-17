@@ -1,4 +1,7 @@
 from pathlib import Path
+import re
+import subprocess
+import sys
 
 import pytest
 
@@ -103,3 +106,41 @@ def test_cross_file_helper_cycle_uses_shared_depth_limit(tmp_path):
     assert result.exit_code == 2
     assert result.diagnostics == ["b.py:3: helper analysis limit reached"]
     assert [finding.rule_id for finding in result.findings] == ["AGT005"]
+
+
+def test_cli_matches_equivalent_single_and_multi_file_paths(tmp_path):
+    single, split = tmp_path / "single", tmp_path / "split"
+    tool = "def read(name):\n    return load(name)\n"
+    operation = "def load(name):\n    return open(name).read()\n"
+    source = "def page():\n    return requests.get(address).text\n"
+    agent = ("bot = create_agent(model, tools=[read])\n"
+             "bot.invoke({'messages': [{'content': page()}]})\n")
+    write_project(single, {"agent.py": operation + tool + source + agent})
+    write_project(split, {
+        "agent.py": "from tool import read\nfrom page import page\n" + agent,
+        "tool.py": "from operation import load\n" + tool,
+        "operation.py": operation,
+        "page.py": source,
+    })
+
+    def run(root, name):
+        graph = tmp_path / (name + ".dot")
+        result = subprocess.run(
+            [sys.executable, "-m", "auditor.cli", "scan", str(root), "--graph", str(graph)],
+            check=False, capture_output=True, text=True, encoding="utf-8",
+        )
+        assert result.returncode == 1
+        assert not result.stderr
+        return result.stdout, graph.read_bytes()
+
+    single_report, _ = run(single, "single")
+    split_report, split_graph = run(split, "split")
+    assert sorted(re.findall(r"^AGT\d+ +\w+", single_report, re.M)) == [
+        "AGT003  MEDIUM", "AGT006  MEDIUM",
+    ] == sorted(re.findall(r"^AGT\d+ +\w+", split_report, re.M))
+    assert "AGT003  MEDIUM  operation.py:2" in split_report
+    assert "AGT006  MEDIUM  agent.py:4" in split_report
+    for label in ("External page text (page.py:2)", "Call to load (tool.py:3)",
+                  "File read (operation.py:2)"):
+        assert label.encode() in split_graph
+    assert run(split, "split-repeat") == (split_report, split_graph)

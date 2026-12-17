@@ -17,13 +17,13 @@ The model must read [context.md](../context.md), [bugs.md](../bugs.md), and [tra
 
 ## How tool findings work
 
-AGT001–005 require a same-file function in the tool list of a recognized `create_agent` call. The scanner supports list and tuple literals and names bound to those literals. It resolves simple import aliases. A tool decorator alone does not establish registration.
+AGT001–005 require a function in the tool list of a recognized `create_agent` call. The scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Duplicate module names are reported as ambiguous when used.
 
 AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
 
 Selecting a value from a dictionary of fixed literal strings is treated as a constrained choice. A model-controlled fallback to `mapping.get` can still trigger a finding. Review that the mapping is trusted and immutable in practice.
 
-For direct same-file helper calls, the scanner binds positional and named arguments and follows supported operations and returned values. The caller's parameter locations remain in the trace. If an operation occurs inside a helper, the report also identifies the call site and withholds automatic patch suggestions. Message analysis follows simple helper returns separately. It does not assume that returning a constant passes along an external input.
+For direct helper calls, the scanner binds positional and named arguments and follows supported operations and returned values across local modules. The trace retains the caller's parameter locations, the helper call sites, and the operation's file. An operation inside a helper receives review guidance. Message analysis follows simple helper returns and keeps the external source location.
 
 Each tool analysis or message expression allows up to four nested helper calls and 64 expansions. Reaching a limit generates a diagnostic. The supported helper pattern requires an undecorated function with fully supplied arguments, no variadic parameters and no argument unpacking. Unknown helpers generally propagate arguments in tool analysis. Unknown returns in message analysis can break the trace.
 
@@ -91,4 +91,4 @@ AGT006 and AGT007 provide guidance only. The [template tests](../tests/test_fix_
 
 ## Coverage limits
 
-The rules use names and syntax without runtime type resolution. They do not fully model helper behavior, runtime aliases, mutation, loops, branch conditions, asynchronous invocation, cross-file data flow, other SDKs or all possible credential formats. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
+The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
