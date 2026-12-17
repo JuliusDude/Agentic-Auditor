@@ -35,8 +35,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Add severity thresholds and document their exit behavior. Verified clean, below-threshold, threshold, and incomplete scans through a wheel-installed CLI outside the checkout.
 - [x] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verified the scan and gate steps locally on both exit paths.
 - [x] Add clean-install and test jobs for Python 3.11–3.15 across Windows and Linux. Verified the built package and full test suite locally on Windows with Python 3.13.7.
-- [ ] Confirm the first hosted matrix run and inspect the scan artifact on GitHub Actions.
-  - Blocked. Automatic approval review rejected the push to `https://github.com/JuliusDude/Agentic-Auditor.git` on `main` pending explicit confirmation of that destination. The four section 4 commits remained local at the time of the check.
+- [x] Confirm the first hosted matrix run and inspect the scan artifact on GitHub Actions. All ten jobs passed and the uploaded archive contained valid SARIF 2.1.0 JSON and a Markdown report.
 
 ## 5. Additional sources and privileged operations
 
@@ -60,6 +59,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Hosted CI on `b1635b0`. All ten Windows and Linux jobs for Python 3.11–3.15 passed. The hosted scan passed, and its archived SARIF and Markdown reports were downloaded and inspected. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058737) · [Scan run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058877)
 
 - Install matrix. Built and installed a wheel in a fresh Windows Python 3.13.7 environment. All 206 tests passed and the installed CLI produced the expected SARIF findings from outside the checkout.
 

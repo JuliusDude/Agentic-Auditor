@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 implementation is complete. SARIF export, severity thresholds, GitHub Actions report preservation, and the Windows/Linux install matrix are in place. All 206 tests passed in a fresh Windows Python 3.13.7 environment, and the installed CLI worked outside the checkout. Hosted verification is blocked on push authorization for the configured GitHub repository and `main` branch. Resume with the push, then verify the hosted matrix and reports before starting section 5.
+Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`. The hosted scan succeeded and its SARIF and Markdown reports were downloaded and verified. The next item is a retrieval source adapter in section 5.
 
 ## Decisions and limits
 

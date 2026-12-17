@@ -4,11 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Release blocker · Hosted CI verification awaits the first push
-
-- **Observed** — Automatic approval review rejected the push to `https://github.com/JuliusDude/Agentic-Auditor.git` on `main` because it requires explicit confirmation of the destination. The public browser could not read the repository or its Actions page.
-- **Resume** — Obtain destination confirmation, then verify the matrix and SARIF and Markdown artifacts on the hosted workflows. [Release tracker](tracker.md#4-sarif-ci-and-release-coverage)
-
 ### BUG-006 · A search-derived HTTP destination receives no finding
 
 - **Observed** — The pinned Deep Agents research scope returned status 0. The review labelled the HTTP request with an externally supplied search-result URL as an AGT004 candidate.
@@ -23,6 +18,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 - **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).
 
 ## Resolved issues
+
+### Hosted CI verification awaited the first push
+
+- **Resolved** — The destination was confirmed and the five commits were pushed to `main`. All ten matrix jobs and the scan job passed on `b1635b0`. The uploaded archive contained both reports. [Matrix run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058737) · [Scan archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058877/artifacts/17156475314)
 
 ### BUG-011 · Cached builds could mask the code being tested
 
