@@ -1,0 +1,60 @@
+# Agentic Auditor implementation tracker
+
+Work through the unchecked items in order. Items in each milestone are small enough to implement and verify individually. If an item grows, split it here before continuing. Insert new prerequisites above dependent tasks and record any change in priority. Run each item's checks before marking it complete or moving on. See the [implementation workflow](docs/rules.md#implementation-workflow).
+
+## Completed baseline
+
+- [x] Implement offline scanning for Python, `.env`, and `mcp.json` with AGT001–007 and terminal and Markdown reports.
+- [x] Add review-only fix previews for supported AGT001–005 cases and verify the bundled approval replay.
+- [x] Export permission paths from AGT006 findings as Graphviz DOT.
+- [x] Cover asynchronous shell calls, credentials assembled from literal fragments, and the reported access-token pattern.
+- [x] Validate a fresh Windows installation and publish the sample report, graph, and walkthrough. The baseline passed 168 tests and matched 126 existing synthetic labels. [Release validation](docs/release-validation.md)
+
+## 1. Async invocation and coverage gaps
+
+- [ ] Trace external content through `await agent.ainvoke(...)`. Verify that the async and sync support fixtures yield equivalent AGT006 paths.
+- [ ] Resolve a simple assignment alias for a known agent. Verify that rebinding the alias clears its earlier identity and that two agents remain separate.
+- [ ] Report unsupported invocation or registration on a recognized agent with its file and line. Verify that a partial scan returns status 2 and preserves other findings.
+
+## 2. Cross-file Python analysis
+
+- [ ] Index scanned local modules and their top-level functions. Test ordinary packages, duplicate module names, and import cycles.
+- [ ] Resolve absolute and relative imports of registered tools, including aliases. Verify that ambiguous or unresolved tools produce coverage diagnostics.
+- [ ] Follow supported helper calls across local imports with a bounded analysis budget. Verify that helper and operation locations refer to their actual files.
+- [ ] Compare equivalent single-file and multi-file fixtures through the CLI. Verify matching rule IDs and severities, accurate source locations, and stable graph output.
+
+## 3. Evaluation on real repository layouts
+
+- [ ] Select 5–10 authorized open-source Python agent repositories and record each revision, expected layout, and review scope.
+- [ ] Label reviewed finding instances and relevant expected paths. Keep an evaluation subset separate from cases used to adjust detection.
+- [ ] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verify that the totals reproduce from the recorded revisions and labels.
+
+## 4. SARIF, CI, and release coverage
+
+- [ ] Export findings and source traces in SARIF with stable rule identifiers. Validate a sample against the selected SARIF schema.
+- [ ] Add severity thresholds and document their exit behavior. Verify clean, finding, and incomplete scans through the installed CLI.
+- [ ] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verify the workflow on both exit paths.
+- [ ] Add clean-install and test jobs for supported Python versions across Windows and Linux. Verify the built package can run the documented CLI from outside the checkout.
+
+## 5. Additional sources and privileged operations
+
+- [ ] Add one retrieval or RAG source adapter. Verify that retrieved input reaches the intended agent and that unused results produce no linked path.
+- [ ] Add issue and pull request content sources. Verify findings against local fixtures for each supported input.
+- [ ] Add email and uploaded-file sources as separate adapters. Give each adapter fixtures for input that reaches an agent and input that does not.
+- [ ] Add static checks for approval on deletion operations. Verify exact-target approval, missing approval, and approval for a different target.
+- [ ] Add static checks for one other state-changing operation. Verify both guarded and unguarded forms before expanding the list of operations.
+- [ ] Extend graph labels for recognized approval controls. Verify that reported data flow, registered capability, and recognized approval are distinguishable.
+
+## Deferred decisions
+
+Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
+
+- [ ] Choose the next SDK or MCP coverage target after building shared conformance fixtures.
+- [ ] Assess TypeScript and browser extension scope separately.
+- [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
+
+## Verification log
+
+For each task, record the checklist item, the command or manual check, and the result. Leave blocked items unchecked and record what is needed to resume.
+
+- Tracker setup. Verified local links and the workflow anchor. Ran `.venv\Scripts\python -m pytest -q` and all 168 tests passed.
