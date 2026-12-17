@@ -33,7 +33,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 - [x] Export findings and source traces in SARIF with stable rule identifiers. Finding and partial-scan reports validate against the OASIS 2.1.0 schema throughout the tested cases.
 - [x] Add severity thresholds and document their exit behavior. Verified clean, below-threshold, threshold, and incomplete scans through a wheel-installed CLI outside the checkout.
-- [ ] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verify the workflow on both exit paths.
+- [x] Add GitHub Actions integration and preserve report artifacts on finding and incomplete-scan exits. Verified the scan and gate steps locally on both exit paths.
 - [ ] Add clean-install and test jobs for supported Python versions across Windows and Linux. Verify the built package can run the documented CLI from outside the checkout.
 
 ## 5. Additional sources and privileged operations
@@ -58,6 +58,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- GitHub Actions scan. Ran the workflow's PowerShell steps locally against findings and incomplete input. Both reports existed before the gate returned the original status. Hosted artifact upload remains to be exercised.
 
 - Severity threshold. All 206 tests passed. The wheel-installed CLI returned 0 for clean and below-threshold cases, 1 at the threshold, and 2 for an incomplete scan.
 

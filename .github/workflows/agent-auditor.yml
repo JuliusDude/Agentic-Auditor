@@ -1,0 +1,55 @@
+name: Agentic Auditor
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Directory to scan relative to the checkout
+        default: auditor
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked --no-dev
+      - name: Scan source
+        id: scan
+        shell: pwsh
+        env:
+          SCAN_TARGET: ${{ inputs.target || 'auditor' }}
+        run: |
+          New-Item -ItemType Directory -Path scan-reports -Force | Out-Null
+          uv run --locked --no-sync agent-auditor scan --fail-on high --sarif scan-reports/findings.sarif --markdown scan-reports/findings.md -- $env:SCAN_TARGET
+          "status=$LASTEXITCODE" >> $env:GITHUB_OUTPUT
+          exit 0
+      - name: Preserve scan reports
+        if: ${{ always() && steps.scan.outputs.status != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: agent-auditor-reports
+          path: scan-reports/
+          if-no-files-found: error
+      - name: Apply scan status
+        if: ${{ always() && steps.scan.outputs.status != '' }}
+        shell: pwsh
+        env:
+          SCAN_STATUS: ${{ steps.scan.outputs.status }}
+        run: |
+          switch ($env:SCAN_STATUS) {
+            '0' { exit 0 }
+            '1' { Write-Output '::error::Findings met the configured severity threshold.'; exit 1 }
+            '2' { Write-Output '::error::The scan was incomplete.'; exit 2 }
+            default { Write-Output '::error::The scanner exited unexpectedly.'; exit 1 }
+          }

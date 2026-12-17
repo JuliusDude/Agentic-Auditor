@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### BUG-010 · Scan failure could prevent CI report collection
+
+- **Fixed** — The workflow writes the exit status, uploads reports, then applies the scan status.
+- **Verified** — Local execution of the workflow steps preserved SARIF and Markdown for statuses 1 and 2. Hosted upload awaits a GitHub Actions run.
+
 ### BUG-009 · Scan status could not distinguish below-threshold findings
 
 - **Fixed** — `--fail-on` sets the severity threshold for status 1. All findings remain in reports and incomplete scans retain status 2.
