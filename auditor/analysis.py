@@ -7,6 +7,9 @@ from .detectors import flows, tools
 from .finding import Finding
 
 
+AGENT_INVOCATIONS = {"invoke", "ainvoke"}
+
+
 @dataclass
 class Scope:
     functions: dict = field(default_factory=dict)
@@ -57,7 +60,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             elif not isinstance(statement, (ast.Expr, ast.Return)):
                 if any(isinstance(n, ast.Call) and (
                     ast.unparse(n.func) in factories
-                    or (isinstance(n.func, ast.Attribute) and n.func.attr == "invoke"
+                    or (isinstance(n.func, ast.Attribute) and n.func.attr in AGENT_INVOCATIONS
                         and isinstance(n.func.value, ast.Name) and n.func.value.id in scope.agents)
                 ) for n in ast.walk(statement)):
                     warn(statement, "unsupported agent control flow")
@@ -88,15 +91,17 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                             yield tools.finding(file, cap, source)
                 scope.agents[target] = capabilities
                 continue
-            if (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
-                    and value.func.attr == "invoke" and isinstance(value.func.value, ast.Name)):
-                agent = value.func.value.id
-                payload = value.args[0] if value.args else next(
-                    (k.value for k in value.keywords if k.arg == "input"), None)
-                if payload and agent in scope.agents:
+            call = value.value if isinstance(value, ast.Await) else value
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                    and isinstance(call.func.value, ast.Name)):
+                name = call.func.value.id
+                payload = call.args[0] if call.args else next(
+                    (k.value for k in call.keywords if k.arg == "input"), None)
+                method = "invoke" if call is value else "ainvoke"
+                if call.func.attr == method and payload and name in scope.agents:
                     for origin in flows.origins(payload, scope.origins, clients):
-                        for cap in scope.agents[agent]:
-                            yield flows.finding(file, origin, value.lineno, agent, cap)
+                        for cap in scope.agents[name]:
+                            yield flows.finding(file, origin, call.lineno, name, cap)
             if target:
                 scope.forget(target)
                 scope.origins[target] = origins

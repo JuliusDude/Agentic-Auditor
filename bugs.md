@@ -4,14 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### BUG-001 · Async agent invocation silently drops AGT006
-
-- **Expected** — The async support agent reports the same external-content flow as the synchronous fixture.
-- **Observed** — Replacing the demo's synchronous invocation with `await support_agent.ainvoke(...)` left AGT005 present and dropped AGT006 without a diagnostic.
-- **Reproduce** — Copy the bundled support fixture, make its `run` function asynchronous, replace `.invoke()` with `await .ainvoke()`, and scan the copy.
-- **Start here** — [Invocation handling in analyze](auditor/analysis.py) and the [support fixture](demo/victim_agent/support.py).
-- **Tracked work** — [Async invocation and coverage gaps](tracker.md#1-async-invocation-and-coverage-gaps).
-
 ### BUG-002 · Imported tools leave agent analysis incomplete
 
 - **Expected** — A supported tool can be resolved when imported from another scanned local Python module.
@@ -22,4 +14,8 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
-Record the verification evidence here when an issue closes.
+### BUG-001 · Async agent invocation silently drops AGT006
+
+- **Observed** — Replacing the demo's synchronous invocation with `await support_agent.ainvoke(...)` previously retained AGT005 and dropped AGT006 without a diagnostic.
+- **Fixed** — Direct awaited invocation traces the same external input as the synchronous invocation. Tests cover returns, standalone calls, assignments, and a separate agent with no risky tools. [Invocation regression tests](tests/test_agent_invocation.py)
+- **Verified** — All 4 invocation regressions and all 172 working-tree tests passed. The isolated patch also passed all 27 tests against the committed baseline.

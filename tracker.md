@@ -12,7 +12,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 ## 1. Async invocation and coverage gaps
 
-- [ ] Trace external content through `await agent.ainvoke(...)`. Verify that the async and sync support fixtures yield equivalent AGT006 paths.
+- [x] Trace external content through `await agent.ainvoke(...)`. Verified equivalent findings and trace locations for sync and async support fixtures.
 - [ ] Resolve a simple assignment alias for a known agent. Verify that rebinding the alias clears its earlier identity and that two agents remain separate.
 - [ ] Report unsupported invocation or registration on a recognized agent with its file and line. Verify that a partial scan returns status 2 and preserves other findings.
 
@@ -58,3 +58,4 @@ Review these items after the core milestones or when the user prioritizes one. I
 For each task, record the checklist item, the command or manual check, and the result. Leave blocked items unchecked and record what is needed to resume.
 
 - Tracker setup. Verified local links and the workflow anchor. Ran `.venv\Scripts\python -m pytest -q` and all 168 tests passed.
+- Async invocation. All 4 invocation regressions and all 172 working-tree tests passed with `uv run --offline python -m pytest`. The isolated patch also passed all 27 tests against the committed baseline.
