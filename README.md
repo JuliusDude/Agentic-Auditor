@@ -79,4 +79,6 @@ The release scanner matched all 126 existing synthetic labels. The previously mi
 
 Use `agent-auditor scan PATH --sarif findings.sarif` to export findings and their source traces in SARIF 2.1.0. Partial scans include diagnostics in the report.
 
+Use `--fail-on high` to return status 1 for high or critical findings. The default is `low`. The threshold preserves all findings in every report. Incomplete scans still return status 2, even above the severity of all findings.
+
 The contributor workflow, project brief, and implementation tracker are in [internal documentation](docs/internal/AGENTS.md).

@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from auditor.cli import main
 from auditor.finding import Finding, ScanResult, Step
 from auditor.sarif import render_sarif
@@ -47,3 +49,17 @@ def test_cli_writes_sarif_for_findings_and_preserves_existing_report(tmp_path):
     assert {item["ruleId"] for item in run["results"]} == {"AGT005", "AGT006", "AGT007"}
     config = json.loads((fixture / "mcp.json").read_text(encoding="utf-8"))
     assert config["mcpServers"]["synthetic"]["env"]["API_KEY"].encode() not in original
+
+
+@pytest.mark.parametrize(("threshold", "expected"), [("high", 0), ("medium", 1)])
+def test_threshold_changes_status_and_keeps_findings(tmp_path, threshold, expected):
+    (tmp_path / "bot.py").write_text(
+        "def read(name):\n    return open(name).read()\n"
+        "bot = create_agent(model, tools=[read])\n", encoding="utf-8",
+    )
+    report = tmp_path / "report.sarif"
+    args = ["scan", str(tmp_path), "--fail-on", threshold]
+    assert main([*args, "--sarif", str(report)]) == expected
+    assert json.loads(report.read_bytes())["runs"][0]["results"][0]["ruleId"] == "AGT003"
+    (tmp_path / "bad.py").write_text("if (", encoding="utf-8")
+    assert main(args) == 2

@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 
 from .graph import render_graph
+from .finding import SEVERITIES
 from .report import render
 from .sarif import render_sarif
 from .scanner import scan
@@ -20,6 +21,8 @@ def main(argv=None) -> int:
     command.add_argument("--sarif", type=Path, metavar="NEW_SARIF",
                          help="Write SARIF 2.1.0 findings and source traces")
     command.add_argument("--max-bytes", type=int, default=1024 * 1024)
+    command.add_argument("--fail-on", choices=SEVERITIES, default="low",
+                         help="Exit 1 for findings at or above this severity (default: low)")
     args = parser.parse_args(argv)
     if args.max_bytes < 1:
         parser.error("--max-bytes must be positive")
@@ -46,7 +49,7 @@ def main(argv=None) -> int:
         except OSError:
             print("Unable to create SARIF report. Choose a new, writable path.", file=sys.stderr)
             return 2
-    return result.exit_code
+    return result.status(args.fail_on)
 
 
 if __name__ == "__main__":

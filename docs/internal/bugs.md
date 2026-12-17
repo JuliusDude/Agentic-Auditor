@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### BUG-009 · Scan status could not distinguish below-threshold findings
+
+- **Fixed** — `--fail-on` sets the severity threshold for status 1. All findings remain in reports and incomplete scans retain status 2.
+- **Verified** — All 206 tests passed. A wheel-installed CLI passed threshold and incomplete-scan checks from outside the checkout.
+
 ### BUG-008 · Machine-readable reports lacked source traces and scan diagnostics
 
 - **Fixed** — SARIF export emits stable rule IDs, file and line locations, ordered code flows, and diagnostics for partial scans.

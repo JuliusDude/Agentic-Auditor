@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 progress. SARIF 2.1.0 export is implemented and validated. The next unchecked item is severity thresholds. The latest full test run passed 204 tests.
+Section 4 progress. SARIF 2.1.0 export and the severity exit threshold are verified. The next unchecked item is GitHub Actions integration. The latest full test run passed 206 tests.
 
 ## Decisions and limits
 

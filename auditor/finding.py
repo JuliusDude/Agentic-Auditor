@@ -1,6 +1,9 @@
 from dataclasses import dataclass, field
 
 
+SEVERITIES = ("critical", "high", "medium", "low")
+
+
 @dataclass(frozen=True, order=True)
 class Step:
     kind: str
@@ -24,7 +27,7 @@ class Finding:
     verified: bool | None = None
 
     def sort_key(self):
-        rank = ("critical", "high", "medium", "low").index(self.severity)
+        rank = SEVERITIES.index(self.severity)
         return rank, self.file, self.line, self.rule_id, self.trace
 
 
@@ -37,4 +40,10 @@ class ScanResult:
 
     @property
     def exit_code(self) -> int:
-        return 2 if self.diagnostics else int(bool(self.findings))
+        return self.status()
+
+    def status(self, fail_on="low") -> int:
+        if self.diagnostics:
+            return 2
+        threshold = SEVERITIES.index(fail_on)
+        return int(any(SEVERITIES.index(item.severity) <= threshold for item in self.findings))
