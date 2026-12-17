@@ -11,6 +11,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 - **Reproduce** — Move a tool into a separate local module, import it, register it with the agent, and scan both modules together.
 - **Start here** — [Registration resolution in analyze](auditor/analysis.py) and the [scan entry point](auditor/scanner.py).
 - **Tracked work** — [Cross-file Python analysis](tracker.md#2-cross-file-python-analysis).
+- **Progress** — The [module index](auditor/project.py) now records local definitions and duplicate module names. Registration still needs to resolve imports through the index.
 
 ## Resolved issues
 

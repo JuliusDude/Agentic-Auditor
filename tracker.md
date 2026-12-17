@@ -18,7 +18,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 ## 2. Cross-file Python analysis
 
-- [ ] Index scanned local modules and their top-level functions. Test ordinary packages, duplicate module names, and import cycles.
+- [x] Index scanned local modules and their top-level functions. Verified package initializers, source roots, duplicate names, and cycles.
 - [ ] Resolve absolute and relative imports of registered tools, including aliases. Verify that ambiguous or unresolved tools produce coverage diagnostics.
 - [ ] Follow supported helper calls across local imports with a bounded analysis budget. Verify that helper and operation locations refer to their actual files.
 - [ ] Compare equivalent single-file and multi-file fixtures through the CLI. Verify matching rule IDs and severities, accurate source locations, and stable graph output.
@@ -61,3 +61,4 @@ For each task, record the checklist item, the command or manual check, and the r
 - Async invocation. All 4 invocation regressions and all 172 working-tree tests passed with `uv run --offline python -m pytest`. The isolated patch also passed all 27 tests against the committed baseline.
 - Assignment aliases. All 10 invocation regressions and all 178 working-tree tests passed. The isolated patch passed all 33 tests against the committed baseline.
 - Coverage diagnostics. All 15 invocation regressions and all 183 working-tree tests passed. The isolated patch passed all 38 tests against the committed baseline. The evaluator matched all 126 existing labels.
+- Module index. All 186 tests passed with `.venv\Scripts\python -m pytest -q`, including the three new index tests.
