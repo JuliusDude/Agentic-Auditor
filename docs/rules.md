@@ -15,24 +15,80 @@ The model must read [context.md](../context.md), [bugs.md](../bugs.md), and [tra
 7. Check `bugs.md` for existing reports and file pointers before searching broadly. Add newly discovered bugs and update entries when evidence, scope, or status changes. Record the expected and observed behavior, reproduction steps or evidence, affected files or symbols, and the linked tracker item. Keep resolved entries with their verification so the next model can recognize a regression.
 8. After the checks pass, commit each coherent, independently reviewable change before starting the next task. Review the staged diff and include only files or hunks that belong to that change, along with its relevant tests and documentation updates. Use a descriptive Git commit message. Leave a failing or incomplete task unchecked and record its blocker.
 
+## How tool findings work
+
+AGT001–005 require a same-file function in the tool list of a recognized `create_agent` call. The scanner supports list and tuple literals and names bound to those literals. It resolves simple import aliases. A tool decorator alone does not establish registration.
+
+AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
+
+Selecting a value from a dictionary of fixed literal strings is treated as a constrained choice. A model-controlled fallback to `mapping.get` can still trigger a finding. Review that the mapping is trusted and immutable in practice.
+
+For direct same-file helper calls, the scanner binds positional and named arguments and follows supported operations and returned values. The caller's parameter locations remain in the trace. If an operation occurs inside a helper, the report also identifies the call site and withholds automatic patch suggestions. Message analysis follows simple helper returns separately. It does not assume that returning a constant passes along an external input.
+
+Each tool analysis or message expression allows up to four nested helper calls and 64 expansions. Reaching a limit generates a diagnostic. The supported helper pattern requires an undecorated function with fully supplied arguments, no variadic parameters and no argument unpacking. Unknown helpers generally propagate arguments in tool analysis. Unknown returns in message analysis can break the trace.
+
+For name collisions such as a local `execute` or `send` method, the scanner checks for a simple same-module class with a single method that only returns a constant, an argument, its length or a basic string transformation. A direct, unambiguous construction of that class can exclude the call. Delegation, decorators, inheritance and recognized rebindings disable this exclusion. This heuristic assumes ordinary Python built-ins and data types.
+
+## AGT001 · Command or code execution
+
+**High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters.
+
+With a fixed program and a list of arguments, ordinary data arguments alone do not trigger this rule when the shell is disabled. The check cannot establish whether those arguments are valid for the chosen program. Prefer library APIs and enforce explicit argument constraints.
+
+## AGT002 · Dynamic SQL statement
+
+**High.** Check the statement operand of `execute`, `executemany` and `executescript` methods. This covers direct statements and templates constructed with f-strings, `.format`, percent formatting or concatenation. Method names are a heuristic and can match non-SQL APIs.
+
+Keep statement text constant and supply values through driver bindings. A bound parameter tuple or dictionary does not trigger the rule. Map selectable identifiers to a fixed list of approved names.
+
+## AGT003 · Model-selected file path
+
+Check the path argument of `open`, `io.open` and `os.open`, and the receiver of path methods such as `open`, `read_text`, `read_bytes`, `write_text` and `write_bytes`. **Medium** covers reads. **High** covers writes, update modes and unrecognized modes that could permit writing. For `os.open`, only a recognized `os.O_RDONLY` flag is classified as a read.
+
+Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
+
+## AGT004 · Model-controlled HTTP destination
+
+**High.** Check the URL operand of common `requests` and `httpx` calls, including the second argument of `request(method, url)`. Also check `urllib.request.urlopen` and `urlretrieve`. Supported client construction includes `requests.Session()`, `httpx.Client()` and `httpx.AsyncClient()`, with simple import and method aliases, direct assignments, client context managers and recognizable client arguments to helpers.
+
+Prefer fixed destinations and separate query parameters. Model data passed only in `params`, headers or a request body does not trigger the URL rule. The scanner also recognizes narrow fixed HTTP(S) query prefixes with dynamic values encoded by a single-argument `urllib.parse.quote`, `quote_plus` or `urlencode` call. A dynamic host, unencoded substitution or custom encoder still needs review. Redirects and network policy require separate checks.
+
 ## AGT005 · Unapproved outbound send
 
-Look for a same-file function registered in a literal list or tuple passed to `create_agent`, including a list assigned to a local name. Match direct calls to `outbox.send`, `mailer.send`, `smtp.sendmail` and `smtp.send_message` in an expression or return statement. A name match does not establish the runtime type of the sender.
+**High.** Match direct calls and simple aliases of `outbox.send`, `mailer.send`, `smtp.sendmail` and `smtp.send_message` in an expression or return statement, including supported helpers. A name match does not establish the runtime type of the sender.
 
-The supported guard is an immediate rejection when `approvals.consume(recipient, body)` fails, before `outbox.send(recipient, body)`. The demo supplies a trusted single-use store outside the tool. The scanner recognizes its syntax and assumes that contract. Review the store implementation and bindings independently. A model-controlled confirmation flag does not qualify.
+The supported guard starts the function with `if not approvals.consume(recipient, body)` and rejects by returning a constant, returning without a value or raising an exception. The next statement must send the same two names or literals in order through `outbox.send` or `mailer.send`. The scanner assumes that an external binding named `approvals` is a trusted single-use store. It cannot establish that trust from syntax. Review the store and its bindings independently. A tool parameter named `approvals` or a model-controlled confirmation flag does not qualify.
 
-The review-only preview targets the demo's exact direct send and surrounding parameter names. The scanner reparses the proposed text and emits a zero-context unified diff to avoid exposing adjacent source lines. A failed secret scan or a credential finding in the same file suppresses the preview. Review the diff before using it. Only the acceptance test applies it to a copy, using Git's `--unidiff-zero` option.
+The review-only preview targets the demo's exact direct send and surrounding parameter names.
 
-## AGT006 · External content reaches an agent with a send tool
+## AGT006 · External content reaches an agent with a risky capability
 
-Trace `requests.get` input through straight-line assignments, text access, f-strings and message dictionaries into the same agent's `invoke` call. The five trace entries describe the source, message, invocation, registration and send operation. The last two indicate capability. Static analysis cannot determine whether the model requested the action.
+Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's `invoke` call. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
 
-The severity is high for an unguarded send and medium for the recognized approval pattern. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
+Each linked operation inherits its rule's severity. The recognized approval pattern lowers the send path to medium. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
 
 ## AGT007 · Suspected local credential
 
 Use the pinned detect-secrets line processor with verification disabled. Report the file and one-based line once per match location. Omit the matched value. Local presence provides no evidence of commit history or credential validity. The demo's synthetic config deliberately exercises this rule.
 
+Python assignments also receive two syntax checks. The scanner recognizes bounded literal concatenation and literal `.join` expressions assigned to common password, application-key and client-secret names. It also checks an `access_token` assignment for a token-shaped string with mixed letters and digits. The checks use literal syntax and length limits. Runtime values, environment lookups and other token formats remain outside these checks.
+
+## Fix previews
+
+Use `agent-auditor scan PATH --show-fixes`. The scanner emits zero-context unified diffs, checks the revised Python syntax and screens the original and revised file for credentials. It suppresses a preview if either credential check fails or finds a match. It never applies a change. Tests use Git's `--unidiff-zero` option on disposable copies and rescan the result.
+
+The first four templates recognize a tool with one ordinary parameter, a local assignment and one direct return or expression on a single line. The map templates require an existing, nonempty dictionary of literal strings and a lookup of the form `mapping.get(item, item)`. They preserve the existing entries and reject unknown keys with `KeyError`. Decide how to surface that error to users. Review that the existing map is trusted and the named APIs have their usual meanings.
+
+| Rule | Recognized operation | Proposed change and review point |
+| --- | --- | --- |
+| AGT001 | `subprocess.run(commands.get(item, item), shell=True)` | Use `subprocess.run([commands[item]], shell=False)`. Values must be simple executable names without options. Review PATH resolution and shell built-ins. |
+| AGT002 | A local `sqlite3.connect` connection and a simple f-string SELECT with a single quoted string equality | Replace the quoted interpolation with a SQLite `?` placeholder and bind the string as a one-element tuple. Dynamic identifiers, other drivers and conversion flags get guidance only. |
+| AGT003 | `open(files.get(item, item))` | Use `open(files[item])`. Review the existing paths and permissions. Other modes and arbitrary paths get guidance only. |
+| AGT004 | `requests.get` or `httpx.get` with a fallback lookup and fixed HTTPS destinations | Require a known key and disable redirects. Confirm the approved endpoints work without redirects. |
+| AGT005 | The demo outbox call with its existing approval interface | Require a one-time approval for the exact recipient and body. |
+
+AGT006 and AGT007 provide guidance only. The [template tests](../tests/test_fix_previews.py) include before-and-after examples. The [evaluation report](evaluation.md) covers detection quality separately.
+
 ## Coverage limits
 
-The rules use names and syntax, without runtime type resolution. They do not model arbitrary helpers, aliases, mutations, branch conditions, asynchronous invocation, cross-file data flow, other SDKs, or all possible credential formats. Some unsupported registrations and nested sends produce explicit diagnostics. Other unsupported patterns may be silent. The results are review leads, not proof of exploitability or safety.
+The rules use names and syntax without runtime type resolution. They do not fully model helper behavior, runtime aliases, mutation, loops, branch conditions, asynchronous invocation, cross-file data flow, other SDKs or all possible credential formats. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.

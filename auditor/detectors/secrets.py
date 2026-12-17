@@ -1,4 +1,67 @@
+import ast
+import re
+
 from ..finding import Finding
+
+
+ASSEMBLED_NAMES = {"api_key", "auth_key", "client_secret", "password", "passwd"}
+TOKEN_NAMES = {"access_token"}
+MAX_LITERAL = 512
+
+
+def static_string(node: ast.expr, depth: int = 0) -> str | None:
+    """Recognize bounded literal strings, concatenation and literal joins."""
+    if depth >= 8:
+        return None
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value if len(node.value) <= MAX_LITERAL else None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = static_string(node.left, depth + 1)
+        right = static_string(node.right, depth + 1)
+        if left is not None and right is not None and len(left) + len(right) <= MAX_LITERAL:
+            return left + right
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "join" and isinstance(node.func.value, ast.Constant)
+            and isinstance(node.func.value.value, str) and len(node.args) == 1
+            and not node.keywords and isinstance(node.args[0], (ast.List, ast.Tuple))
+            and len(node.args[0].elts) <= 32):
+        separator = static_string(node.func.value)
+        parts = [static_string(part, depth + 1) for part in node.args[0].elts]
+        if separator is None or any(part is None for part in parts):
+            return None
+        length = sum(map(len, parts)) + max(0, len(parts) - 1) * len(separator)
+        return separator.join(parts) if length <= MAX_LITERAL else None
+    return None
+
+
+def python_credential_lines(source: str) -> set[int]:
+    """Return locations only. Never resolve runtime names or invoke target code."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError):
+        # The line scanner still covers malformed Python.
+        return set()
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        else:
+            continue
+        names = {target.id.lower() for target in targets if isinstance(target, ast.Name)}
+        if not names & (ASSEMBLED_NAMES | TOKEN_NAMES):
+            continue
+        value = static_string(node.value)
+        if not value or re.match(r"(?:your|example|placeholder|replace|changeme)(?:[_-]|$)", value, re.I):
+            continue
+        if names & TOKEN_NAMES and re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,512}={0,2}", value):
+            if len(set(value)) >= 8 and re.search("[A-Za-z]", value) and re.search("[0-9]", value):
+                found.add(node.lineno)
+        if names & ASSEMBLED_NAMES and not isinstance(node.value, ast.Constant):
+            if len(set(value)) >= 6 and re.fullmatch(r"[^\s<>\x00-\x1f]{8,512}", value):
+                found.add(node.lineno)
+    return found
 
 
 def detect(file: str, source: str) -> list[Finding]:
@@ -12,11 +75,13 @@ def detect(file: str, source: str) -> list[Finding]:
         matches = _process_line_based_plugins(
             lines=list(enumerate(source.splitlines(), 1)), filename=file,
         )
-        lines = sorted({match.line_number for match in matches})
+        lines = {match.line_number for match in matches}
+    if file.lower().endswith(".py"):
+        lines.update(python_credential_lines(source))
     return [
         Finding("AGT007", file, number, "Possible credential [REDACTED]",
                 "A credential pattern appears in a local file.",
                 "Remove embedded credentials and rotate any exposed values.",
                 confidence="medium")
-        for number in lines
+        for number in sorted(lines)
     ]

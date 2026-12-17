@@ -1,0 +1,112 @@
+"""End-to-end regression checks across rule families, registrations and reports."""
+
+from pathlib import Path
+
+import pytest
+
+from auditor.report import render
+from auditor.scanner import scan
+
+
+MULTI_TOOL = """\
+from langchain.agents import create_agent as build
+from httpx import get as fetch
+
+def calculate(expression):
+    return eval(expression)
+
+def lookup(statement):
+    return cursor.execute(statement)
+
+def read(path):
+    return open(path).read()
+
+def download(url):
+    return fetch(url)
+
+def notify(message):
+    outbox.send(recipient, message)
+
+tools = [calculate, lookup, read, download, notify, notify]
+bot = build(model, tools=tools)
+page = fetch("https://example.invalid/").text
+messages = []
+messages.append({"role": "user", "content": "Ticket: {}".format(page)})
+bot.invoke({"messages": messages})
+"""
+
+
+def test_seven_rules_have_distinct_stable_paths(tmp_path):
+    (tmp_path / "suite.py").write_text(MULTI_TOOL)
+    config = Path(__file__).parents[1] / "demo/victim_agent/mcp.json"
+    (tmp_path / "mcp.json").write_bytes(config.read_bytes())
+    result = scan(tmp_path)
+    assert result.exit_code == 1
+    assert not result.diagnostics
+    direct = [f for f in result.findings if f.rule_id != "AGT006"]
+    assert [(f.rule_id, f.file, f.line, f.severity) for f in direct] == [
+        ("AGT007", "mcp.json", 5, "high"),
+        ("AGT001", "suite.py", 5, "high"),
+        ("AGT002", "suite.py", 8, "high"),
+        ("AGT004", "suite.py", 14, "high"),
+        ("AGT005", "suite.py", 17, "high"),
+        ("AGT003", "suite.py", 11, "medium"),
+    ]
+    paths = [f for f in result.findings if f.rule_id == "AGT006"]
+    assert len(paths) == 5
+    for operation in direct[1:]:
+        path, = [f for f in paths if f.trace[-1].line == operation.line]
+        assert [step.line for step in path.trace] == [21, 23, 24, 20, operation.line]
+        assert path.line == 24 and path.severity == operation.severity
+        assert operation.rule_id in path.explanation
+        assert path.trace[-1].label in operation.evidence
+    assert render(result) == render(scan(tmp_path))
+    assert render(result) in render(result, markdown=True)
+    assert all(f.suggested_fix is None and f.verified is None for f in result.findings)
+
+
+@pytest.mark.parametrize("replacement", [
+    "other = build(model, tools=[])\nother.invoke({'messages': messages})",
+    "messages = []\nbot.invoke({'messages': messages})",
+    "bot.invoke({'messages': [{'content': 'fixed'}]})",
+])
+def test_no_cross_agent_or_stale_message_paths(tmp_path, replacement):
+    source = MULTI_TOOL.replace('bot.invoke({"messages": messages})', replacement)
+    (tmp_path / "case.py").write_text(source)
+    result = scan(tmp_path)
+    assert not result.diagnostics
+    assert sorted(f.rule_id for f in result.findings) == [
+        "AGT001", "AGT002", "AGT003", "AGT004", "AGT005",
+    ]
+
+
+def test_constant_resource_maps_and_unpacked_arguments(tmp_path):
+    source = """\
+FILES = {"summary": "summary.txt"}
+URLS = {"docs": "https://docs.invalid/"}
+def action(key):
+    open(FILES[key])
+    requests.get(URLS[key])
+agent = create_agent(model, tools=[action])
+"""
+    target = tmp_path / "resources.py"
+    target.write_text(source)
+    assert scan(tmp_path).exit_code == 0
+    target.write_text(source.replace("requests.get(URLS[key])", "requests.get(**options)"))
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == ["resources.py:5: unresolved argument unpacking for AGT004"]
+
+
+@pytest.mark.parametrize("name", [".env", "config.py"])
+def test_credential_references_and_synthetic_values(tmp_path, name):
+    target = tmp_path / name
+    target.write_text('API_KEY = os.environ["API_KEY"]' if name.endswith(".py") else "API_KEY=${API_KEY}")
+    assert scan(tmp_path).exit_code == 0
+    synthetic = "zQ7xFg9aX4Hk2nT8sYp3"
+    target.write_text(f'# fixture\nAPI_KEY="{synthetic}"\n')
+    result = scan(tmp_path)
+    finding, = result.findings
+    assert (finding.rule_id, finding.file, finding.line) == ("AGT007", name, 2)
+    assert synthetic not in repr(result)
+    assert synthetic not in render(result, markdown=True, show_fixes=True)

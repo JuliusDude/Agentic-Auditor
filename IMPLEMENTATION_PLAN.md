@@ -99,13 +99,15 @@ These are initial defaults for a narrow set of supported patterns. Each row supp
 
 ## 5. Release checklist
 
-- [ ] Install in a fresh environment and run the documented scan from a path containing spaces. Confirm no target files change and no external requests occur.
-- [ ] Run positive and negative fixtures for every shipped rule. Assert exact IDs, locations, severity, trace order and absence of duplicates. Keep the two-agent counterexample in every regression run.
-- [ ] Test an unreadable file, syntax error, oversized input, unresolved tool list and failed secrets backend. Confirm partial results survive and return status 2. Cover statuses 0 and 1 separately.
-- [ ] Capture stdout, stderr, Markdown and diffs. Search all four for the synthetic secret and fail on any occurrence. Check that terminal escapes and Markdown from scanned content are inert.
-- [ ] Repeat the scan twice and compare outputs byte for byte. Check the reviewed patch against a temporary copy, then test the denied and legitimate actions and inspect residual findings.
-- [ ] Report counts of true positives, false positives and missed labelled cases by rule. A clean fixture suite establishes regression coverage only. Avoid accuracy claims about other repositories.
-- [ ] Deliver a README, rule catalogue, example report, test command, limitations and backup recording. List any deferred rules or templates explicitly.
+The [release validation record](docs/release-validation.md) links the verification results and demo artifacts.
+
+- [x] Install in a fresh environment and run the documented scan from a path containing spaces. Confirm no target files change and no external requests occur.
+- [x] Run positive and negative fixtures for every shipped rule. Assert exact IDs, locations, severity, trace order and absence of duplicates. Keep the two-agent counterexample in every regression run.
+- [x] Test an unreadable file, syntax error, oversized input, unresolved tool list and failed secrets backend. Confirm partial results survive and return status 2. Cover statuses 0 and 1 separately.
+- [x] Capture stdout, stderr, Markdown and diffs. Search all four for the synthetic secret and fail on any occurrence. Check that terminal escapes and Markdown from scanned content are inert.
+- [x] Repeat the scan twice and compare outputs byte for byte. Check the reviewed patch against a temporary copy, then test the denied and legitimate actions and inspect residual findings.
+- [x] Report counts of true positives, false positives and missed labelled cases by rule. A clean fixture suite establishes regression coverage only. Avoid accuracy claims about other repositories.
+- [x] Deliver a README, rule catalogue, example report, test command, limitations and backup recording. List any deferred rules or templates explicitly.
 
 ### Three-minute walkthrough
 
@@ -119,7 +121,7 @@ These are initial defaults for a narrow set of supported patterns. Each row supp
 
 ## 6. After the demo
 
-1. Generate the permission graph from existing traces. Distinguish data movement from tool availability visually.
+1. Completed the permission graph from existing traces. Solid edges show data movement and dashed edges show tool availability. See the [sample graph](docs/demo-permissions.dot).
 2. Expand labelled coverage to cross-file helpers, retrieval, issue and email sources. Add another SDK only after the first adapter passes shared conformance tests.
 3. Add SARIF and CI integration using stable rule IDs and explicit incomplete-scan behavior. Evaluate the scanner on authorized repositories before publishing aggregate results.
 4. Revisit optional LLM suggestions and controlled verification in an isolated test environment with a separate safety review. Keep live execution outside the scanner. Leave broader MCP analysis, TypeScript and the browser extension for separate milestones.

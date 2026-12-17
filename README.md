@@ -1,6 +1,20 @@
 # Agentic Auditor
 
-An offline Python scanner for agent code. This first implementation follows a support ticket from a local page into a LangChain agent and shows which registered tool can send email. The accompanying replay tests a single-use approval check with a scripted model and an in-memory outbox.
+An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to the capabilities of the receiving LangChain agent. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
+
+## Rule coverage
+
+| Rule | What the scanner checks | Default severity |
+| --- | --- | --- |
+| AGT001 | Model input controls a command, executable or evaluated code | High |
+| AGT002 | Tool input reaches the SQL statement | High |
+| AGT003 | Tool input selects a file path | Medium for reads, high for potential writes |
+| AGT004 | Tool input reaches an HTTP request URL | High |
+| AGT005 | Registered send lacks a recognized approval check | High |
+| AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized guarded sends |
+| AGT007 | Possible credential in local code or configuration | High |
+
+AGT001–005 check functions registered with a supported agent in the same file. AGT006 reports each linked operation separately. AGT007 runs independently. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
 ## Run the demo
 
@@ -40,4 +54,23 @@ The CLI prints a report and creates the requested Markdown file only if it does 
 
 The scanner reads regular UTF-8 Python files, `.env` and `mcp.json`. It skips links, junctions and common environment, cache and build directories. The default limit is 1 MiB per file. Override it with `--max-bytes`. It does not run scanned projects, contact model providers, verify credentials online or inspect Git history.
 
-See the [rule limits](docs/rules.md), [expected locations](tests/expected.json) and [implementation plan](IMPLEMENTATION_PLAN.md). The first three rules are implemented. AGT001–004, multi-file analysis and additional fix templates remain future work.
+The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All seven rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
+
+## Generate the agent permission graph
+
+```powershell
+uv run --offline agent-auditor scan demo/victim_agent --graph permissions.dot
+dot -Tsvg permissions.dot -o permissions.svg
+```
+
+The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. The graph draws solid blue edges for data movement and dashed, severity-labelled edges for tool capability. Nodes show source locations, including helper call sites when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
+
+## Evaluate the rules
+
+From the checkout, run the hand-labelled Python examples through the offline scanner.
+
+```powershell
+uv run --offline python -m evaluation.run all
+```
+
+The release scanner matched all 126 existing synthetic labels. The previously missed asynchronous shell call, assembled password and access-token example are now regression cases. The [evaluation report](docs/evaluation.md) preserves the earlier held-out scores and records the release rerun. See the [release checks](docs/release-validation.md) for the verified environment and artifacts.

@@ -1,0 +1,14 @@
+digraph agent_permissions {
+  graph [rankdir=LR, labelloc=t, label="Agent permission graph"];
+  node [shape=box, fontname="sans-serif"];
+  edge [fontname="sans-serif"];
+  n0 [shape=box, label="External page text (support.py:15)"];
+  n1 [shape=box, label="Message content (support.py:16)"];
+  n2 [shape=ellipse, label="Input to support_agent (support.py:17)"];
+  n3 [shape=box, label="support_agent has send_email (support.py:14)"];
+  n4 [shape=box, label="Outbound send (support.py:11)"];
+  n0 -> n1 [style=solid, color="#1d4ed8", label="data"];
+  n1 -> n2 [style=solid, color="#1d4ed8", label="data"];
+  n2 -> n3 [style=dashed, color="#b91c1c", label="capability (high)"];
+  n3 -> n4 [style=dashed, color="#b91c1c", label="capability (high)"];
+}

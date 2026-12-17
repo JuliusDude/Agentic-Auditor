@@ -1,0 +1,379 @@
+"""Track model-visible arguments to sensitive operations inside a registered tool."""
+
+import ast
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, replace
+import re
+
+from .resolution import MAX_DEPTH, SEND_APIS, alias_for, bind, client_arguments, qualified
+
+
+@dataclass(frozen=True)
+class Risk:
+    rule: str
+    label: str
+    explanation: str
+    guidance: str
+    severity: str = "high"
+
+
+COMMAND = Risk(
+    "AGT001", "Command or code execution",
+    "A tool argument can influence command text, the executable or evaluated code.",
+    "Prefer a library API. Otherwise fix the executable, disable the shell and validate arguments.",
+)
+SQL = Risk(
+    "AGT002", "Dynamic SQL statement",
+    "A tool argument reaches the SQL statement itself.",
+    "Keep the statement constant, bind values through the driver and allowlist identifiers.",
+)
+READ = Risk(
+    "AGT003", "File read",
+    "A tool argument influences the path opened for reading.",
+    "Map approved resource names to fixed paths and enforce read permissions.", "medium",
+)
+WRITE = Risk(
+    "AGT003", "File write",
+    "A tool argument influences the path of a potentially writable file.",
+    "Restrict writes to an approved set of destinations outside model control.",
+)
+HTTP = Risk(
+    "AGT004", "HTTP request destination",
+    "A tool argument reaches the request URL.",
+    "Use trusted destinations, pass data separately and review redirects and network policy.",
+)
+
+
+@dataclass(frozen=True)
+class Value:
+    # Retain parameter locations instead of source text in evidence.
+    inputs: frozenset[int] = frozenset()
+    literal: str | bool | None = None
+    program: "Value | None" = None
+    fixed_map: bool = False
+    checked_path: bool = False
+    encoded: bool = False
+    fixed_url: bool = False
+
+
+UNKNOWN = Value()
+
+
+def combine(values: Iterable[Value]) -> Value:
+    return Value(frozenset().union(*(v.inputs for v in values)))
+
+
+def fixed_map(node: ast.AST) -> bool:
+    return (isinstance(node, ast.Dict) and all(k is not None for k in node.keys)
+            and all(isinstance(v, ast.Constant) and isinstance(v.value, str) for v in node.values))
+
+
+def imports(node: ast.AST) -> Iterator[tuple[str, str]]:
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            root = alias.name.split(".")[0]
+            yield alias.asname or root, alias.name if alias.asname else root
+    elif isinstance(node, ast.ImportFrom) and node.module:
+        for alias in node.names:
+            yield alias.asname or alias.name, f"{node.module}.{alias.name}"
+
+
+def path_check(test):
+    if (isinstance(test, ast.Compare) and len(test.ops) == 1
+            and isinstance(test.left, ast.Name) and isinstance(test.ops[0], (ast.In, ast.NotIn))
+            and isinstance(test.comparators[0], (ast.Tuple, ast.List, ast.Set))
+            and test.comparators[0].elts and all(
+                isinstance(v, ast.Constant) and isinstance(v.value, str) and v.value
+                for v in test.comparators[0].elts)):
+        return test.left.id, isinstance(test.ops[0], ast.In)
+    return None, False
+
+
+def query_prefix(text):
+    # No interpolation in the scheme, authority or path. Require the first
+    # substitution to start at a query boundary or after a fixed field name.
+    return isinstance(text, str) and bool(re.fullmatch(
+        r"https?://[A-Za-z0-9.-]+(?::\d+)?(?:/[A-Za-z0-9._~/-]*)?\?(?:[\w.-]+=)?", text))
+
+
+def injected(annotation: ast.expr | None, aliases: dict[str, str]) -> bool:
+    if annotation is None:
+        return False
+    if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+        try:
+            annotation = ast.parse(annotation.value, mode="eval").body
+        except SyntaxError:
+            return False
+    markers = {"ToolRuntime", "InjectedToolArg", "InjectedToolCallId",
+               "InjectedState", "InjectedStore", "RunnableConfig"}
+    return any(qualified(node, aliases).split(".")[-1] in markers
+               for node in ast.walk(annotation) if isinstance(node, (ast.Name, ast.Attribute)))
+
+
+PROCESS = {f"subprocess.{name}" for name in (
+    "run", "Popen", "call", "check_call", "check_output",
+)}
+SHELL = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput"}
+ASYNC_SHELL = {"asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell"}
+CLIENTS = {"requests", "requests.api", "httpx"}
+METHODS = {"get", "post", "put", "delete", "patch", "head", "options", "request", "stream"}
+INTERPRETERS = {"sh", "bash", "zsh", "cmd", "powershell", "pwsh", "python", "python3"}
+
+
+def classify(name: str, receiver: Value, args: list[Value],
+             kwargs: dict[str | None, Value]) -> tuple[Risk, Value] | None:
+    """Select only the sensitive operand. Ignore bound SQL values, bodies and headers."""
+    def argument(index, *keys):
+        if index < len(args):
+            return args[index]
+        return next((kwargs[k] for k in keys if k in kwargs), UNKNOWN)
+
+    module, _, method = name.rpartition(".")
+    if name in SHELL | ASYNC_SHELL or name in {"eval", "exec", "builtins.eval", "builtins.exec"}:
+        return COMMAND, argument(0, "command", "cmd", "source")
+    if name in PROCESS:
+        argv = argument(0, "args")
+        shell = kwargs.get("shell", Value(literal=False))
+        program = argv.program if argv.program is not None and shell.literal is False else argv
+        return COMMAND, combine([program, kwargs.get("executable", UNKNOWN)])
+    if method in {"execute", "executemany", "executescript"} and "." in name:
+        return SQL, argument(0, "sql", "query", "statement", "operation", "sql_script")
+    if method == "open":
+        builtin = name in {"open", "builtins.open", "io.open"}
+        if name == "os.open":
+            risk = READ if argument(1, "flags").literal == "os.O_RDONLY" else WRITE
+            return risk, argument(0, "path")
+        path = argument(0, "file") if builtin else receiver
+        index = int(builtin)
+        mode = argument(index, "mode").literal if len(args) > index or "mode" in kwargs else "r"
+        read = isinstance(mode, str) and not any(flag in mode for flag in "wax+")
+        return READ if read else WRITE, path
+    if method in {"read_text", "read_bytes", "write_text", "write_bytes"}:
+        return READ if method.startswith("read") else WRITE, receiver
+    if module in CLIENTS and method in METHODS:
+        return HTTP, argument(int(method in {"request", "stream"}), "url")
+    if name in {"urllib.request.urlopen", "urllib.request.urlretrieve"}:
+        return HTTP, argument(0, "url")
+    return None
+
+
+class Parameters(ast.NodeVisitor):
+    """Forward propagation with isolated bindings for each helper call."""
+
+    def __init__(self, fn, scope, warn, local, *, bound=None, via=(), budget=None):
+        self.fn = fn
+        self.scope = scope
+        self.aliases = scope.aliases.copy()
+        self.helpers = scope.functions.copy()
+        self.via = via
+        self.budget = budget if budget is not None else [64]
+        self.warn = warn
+        self.local = local
+        self.values = {name: Value(fixed_map=True) for name in scope.fixed_maps}
+        self.matches = []
+        self.sends = []
+        self.returns = []
+        args = fn.args
+        for param in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
+            if param:
+                self.aliases.pop(param.arg, None)
+                self.helpers.pop(param.arg, None)
+                if bound is not None:
+                    self.values[param.arg] = bound[param.arg]
+                else:
+                    self.values[param.arg] = (UNKNOWN if injected(param.annotation, scope.aliases)
+                                              else Value(frozenset({param.lineno})))
+
+    def run(self):
+        for statement in self.fn.body:
+            self.visit(statement)
+            if isinstance(statement, (ast.Return, ast.Raise)):
+                break
+        return self.returns[0] if len(self.returns) == 1 else combine(self.returns)
+
+    def visit_Return(self, node):
+        value = self.visit(node.value) if node.value else UNKNOWN
+        self.returns.append(value)
+        return value
+
+    def visit_JoinedStr(self, node):
+        parts = [self.visit(v) for v in node.values]
+        fixed = bool(parts and query_prefix(parts[0].literal))
+        for expr, value in zip(node.values, parts):
+            if isinstance(expr, ast.FormattedValue):
+                fixed &= value.encoded and expr.conversion == -1 and expr.format_spec is None
+        return replace(combine(parts), fixed_url=fixed)
+
+    def visit_FormattedValue(self, node):
+        value = self.visit(node.value)
+        return combine([value, self.visit(node.format_spec)]) if node.format_spec else value
+
+    def visit_BinOp(self, node):
+        left, right = self.visit(node.left), self.visit(node.right)
+        fixed = isinstance(node.op, ast.Add) and query_prefix(left.literal) and right.encoded
+        return replace(combine([left, right]), fixed_url=fixed)
+
+    def generic_visit(self, node):
+        return combine(self.visit(child) for child in ast.iter_child_nodes(node))
+
+    def visit_Constant(self, node):
+        return Value(literal=node.value) if isinstance(node.value, (str, bool)) else UNKNOWN
+
+    def visit_Name(self, node):
+        return self.values.get(node.id, UNKNOWN)
+
+    def visit_Attribute(self, node):
+        if qualified(node, self.aliases) == "os.O_RDONLY":
+            return Value(literal="os.O_RDONLY")
+        return self.visit(node.value)
+
+    def visit_List(self, node):
+        values = [self.visit(item) for item in node.elts]
+        if not values:
+            return UNKNOWN
+        program = values[0]
+        # A fixed interpreter may still receive model-controlled code as an argument.
+        if len(values) >= 3 and isinstance(program.literal, str):
+            executable = program.literal.replace("\\", "/").split("/")[-1].lower().removesuffix(".exe")
+            if executable in INTERPRETERS and str(values[1].literal).lower() in {"/c", "-c", "-command"}:
+                program = combine([program, values[2]])
+        return Value(combine(values).inputs, program=program)
+
+    visit_Tuple = visit_List
+
+    def visit_Dict(self, node):
+        value = self.generic_visit(node)
+        return Value(value.inputs, fixed_map=fixed_map(node))
+
+    def visit_Subscript(self, node):
+        base, key = self.visit(node.value), self.visit(node.slice)
+        return UNKNOWN if base.fixed_map else combine([base, key])
+
+    def visit_Call(self, node):
+        name = qualified(node.func, self.aliases)
+        receiver = self.visit(node.func.value) if isinstance(node.func, ast.Attribute) else UNKNOWN
+        args = [self.visit(arg) for arg in node.args]
+        kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords}
+        if name in SEND_APIS and name not in self.local:
+            self.sends.append((self.fn, node, name, self.via))
+        if isinstance(node.func, ast.Name) and node.func.id in self.helpers:
+            fn, _ = self.helpers[node.func.id]
+            bound = bind(fn, args, kwargs)
+            if bound is not None and not any(isinstance(a, ast.Starred) for a in node.args):
+                if len(self.via) >= MAX_DEPTH or not self.budget[0]:
+                    self.warn(node, "helper analysis limit reached")
+                    return combine([*args, *kwargs.values()])
+                self.budget[0] -= 1
+                child = Parameters(fn, self.scope, self.warn, self.local, bound=bound,
+                                   via=self.via + ((node.lineno, fn.name),), budget=self.budget)
+                child.aliases.update(client_arguments(fn, node, self.aliases))
+                result = child.run()
+                self.matches.extend(child.matches)
+                self.sends.extend(child.sends)
+                return result
+        if name in {"urllib.parse.quote", "urllib.parse.quote_plus", "urllib.parse.urlencode"}:
+            if len(args) == 1 and not kwargs:
+                return replace(combine(args), encoded=True)
+        if name in {"Path", "pathlib.Path"} and len(args) == 1 and not kwargs:
+            return Value(args[0].inputs, checked_path=args[0].checked_path)
+        match = None if name in self.local else classify(name, receiver, args, kwargs)
+        if match:
+            risk, operand = match
+            if None in kwargs or any(isinstance(arg, ast.Starred) for arg in node.args):
+                self.warn(node, f"unresolved argument unpacking for {risk.rule}")
+            restricted = ((risk in (READ, WRITE) and operand.checked_path)
+                          or (risk == HTTP and operand.fixed_url))
+            if operand.inputs and not restricted:
+                self.matches.append((node.lineno, risk, tuple(sorted(operand.inputs)), self.via))
+            return UNKNOWN
+        if name.endswith(".get") and receiver.fixed_map:
+            return args[1] if len(args) > 1 else UNKNOWN
+        if name == "urllib.request.Request":
+            return args[0] if args else kwargs.get("url", UNKNOWN)
+        return combine([receiver, *args, *kwargs.values()])
+
+    def assign(self, name, expr, value):
+        alias = alias_for(expr, self.aliases)
+        self.aliases.pop(name, None)
+        self.helpers.pop(name, None)
+        if alias:
+            self.aliases[name] = alias
+        self.values[name] = value
+
+    def visit_With(self, node):
+        for item in node.items:
+            value = self.visit(item.context_expr)
+            if isinstance(item.optional_vars, ast.Name):
+                self.assign(item.optional_vars.id, item.context_expr, value)
+        for statement in node.body:
+            self.visit(statement)
+        return UNKNOWN
+
+    visit_AsyncWith = visit_With
+
+    def visit_Assign(self, node):
+        value = self.visit(node.value)
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                self.assign(target.id, node.value, value)
+            elif isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name):
+                name = target.value.id
+                self.values[name] = combine([self.values.get(name, UNKNOWN), value])
+        return UNKNOWN
+
+    def visit_AnnAssign(self, node):
+        if node.value:
+            value = self.visit(node.value)
+            if isinstance(node.target, ast.Name):
+                self.assign(node.target.id, node.value, value)
+        return UNKNOWN
+
+    def visit_If(self, node):
+        # Examine both alternatives from the same starting state. A constant
+        # assignment on one path cannot clear a model input on another.
+        self.visit(node.test)
+        original = self.values.copy()
+        aliases = self.aliases.copy()
+        path, positive = path_check(node.test)
+        if positive and path in original:
+            self.values[path] = replace(original[path], checked_path=True)
+        for statement in node.body:
+            self.visit(statement)
+        left, self.values = self.values, original
+        left_aliases, self.aliases = self.aliases, aliases
+        if not positive and path in original:
+            self.values[path] = replace(original[path], checked_path=True)
+        for statement in node.orelse:
+            self.visit(statement)
+        if isinstance(node.body[-1], (ast.Raise, ast.Return)):
+            return UNKNOWN
+        if node.orelse and isinstance(node.orelse[-1], (ast.Raise, ast.Return)):
+            self.values = left
+            self.aliases = left_aliases
+            return UNKNOWN
+        # An alias used as proof of encoding must agree across both paths.
+        self.aliases = {k: v for k, v in self.aliases.items() if left_aliases.get(k) == v}
+        for name in left.keys() | self.values.keys():
+            a, b = left.get(name, UNKNOWN), self.values.get(name, UNKNOWN)
+            self.values[name] = a if a == b else combine([a, b])
+        return UNKNOWN
+
+    def visit_AugAssign(self, node):
+        value = self.generic_visit(node)
+        if isinstance(node.target, ast.Name):
+            self.values[node.target.id] = value
+        return UNKNOWN
+
+    def visit_Import(self, node):
+        self.aliases.update(imports(node))
+        return UNKNOWN
+
+    visit_ImportFrom = visit_Import
+
+    def visit_FunctionDef(self, node):
+        # Nested definitions have independent parameters and may never be called.
+        return UNKNOWN
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+    visit_ClassDef = visit_FunctionDef
+    visit_Lambda = visit_FunctionDef

@@ -6,7 +6,7 @@ def render(result: ScanResult, *, markdown=False, show_fixes=False) -> str:
     lines = [
         f"{status} | Files scanned: {result.scanned} | Excluded entries: {result.excluded} "
         f"| Findings: {len(result.findings)}",
-        "Coverage: local credentials and direct LangChain send paths (AGT005-007)",
+        "Coverage: registered Python tools, LangChain message flows and local credentials (AGT001-007)",
     ]
     for finding in result.findings:
         lines.extend([
@@ -18,7 +18,7 @@ def render(result: ScanResult, *, markdown=False, show_fixes=False) -> str:
         lines.extend(f"    {step.file}:{step.line}  {step.label}" for step in finding.trace)
         lines.append(f"  Review: {finding.guidance}")
         if show_fixes and finding.suggested_fix:
-            lines.append("  Preview only (requires the demo approval interface)")
+            lines.append("  Preview only. Review the policy and behavior change before applying.")
             lines.extend(finding.suggested_fix.splitlines())
     lines.extend(f"Warning: {message}" for message in result.diagnostics)
     # Escape path/control characters before joining trusted report lines.
