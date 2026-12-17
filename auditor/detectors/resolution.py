@@ -57,7 +57,7 @@ def alias_for(expr, aliases):
     return None
 
 
-def bind(fn, args, kwargs):
+def bind(fn, args, kwargs, *, constant_defaults=None):
     """Map positional and named inputs to a simple local helper signature."""
     params = fn.args
     positional = params.posonlyargs + params.args
@@ -69,7 +69,12 @@ def bind(fn, args, kwargs):
     if bound.keys() & kwargs.keys() or not kwargs.keys() <= named:
         return None
     bound.update(kwargs)
-    # Only inline fully bound calls. Defaults may depend on enclosing state.
+    if constant_defaults is not None:
+        defaulted = zip(positional[len(positional) - len(params.defaults):], params.defaults)
+        for param, expr in (*defaulted, *zip(params.kwonlyargs, params.kw_defaults)):
+            if param.arg not in bound and isinstance(expr, ast.Constant):
+                bound[param.arg] = constant_defaults(expr)
+    # Inline fully resolved calls. Other defaults may depend on enclosing state.
     if len(bound) != len(positional) + len(params.kwonlyargs):
         return None
     return bound
@@ -77,6 +82,6 @@ def bind(fn, args, kwargs):
 
 def client_arguments(fn, call, aliases):
     """Resolve recognized clients and retrievers passed to a helper."""
-    bound = bind(fn, call.args, {kw.arg: kw.value for kw in call.keywords})
+    bound = bind(fn, call.args, {kw.arg: kw.value for kw in call.keywords}, constant_defaults=lambda expr: expr)
     return {param: name for param, expr in (bound or {}).items()
             if (name := alias_for(expr, aliases)) in CLIENT_OBJECTS}

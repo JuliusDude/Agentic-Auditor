@@ -289,7 +289,7 @@ class Parameters(ast.NodeVisitor):
         helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
         if helper is not None:
             scope, fn = helper
-            bound = bind(fn, args, kwargs)
+            bound = bind(fn, args, kwargs, constant_defaults=self.visit_Constant)
             if bound is not None and not any(isinstance(a, ast.Starred) for a in node.args):
                 if len(self.via) >= MAX_DEPTH or not self.budget[0]:
                     self.warn(node, "helper analysis limit reached", self.scope.file)

@@ -18,11 +18,13 @@ In the baseline run, one scope emitted an incomplete-scan diagnostic and four re
 
 ### Coverage diagnostic recheck
 
-Re-running the same 15 files with SDK entry-point diagnostics returned exit 2 for all five scopes. The LangChain MCP diagnostic stayed at `destructive_interrupt.py:59`. New diagnostics point to LangGraph `graph.py:26`, Deep Agents `agent.py:54`, OpenAI `hello_world.py:7` and `:12` and `tools.py:26` and `:34`, and Pydantic AI `bank_support.py:54` and `pydantic_model.py:28`. The labelled findings and misses stayed the same.
+Re-running the same 15 files with SDK entry-point diagnostics returned exit 2 for all five scopes. The LangChain MCP diagnostic stayed at `destructive_interrupt.py:59`. New diagnostics point to LangGraph `graph.py:26`, Deep Agents `agent.py:54`, OpenAI `hello_world.py:7` and `:12` and `tools.py:26` and `:34`, and Pydantic AI `bank_support.py:54` and `pydantic_model.py:28`.
+
+With search-result tracking, the pinned Deep Agents scan reports AGT004 at `research_agent/tools.py:31`. The trace starts at the Tavily search and passes through the helper that fetches the URL. The updated results contain one true positive, nine true negatives, six unsupported observations, zero false positives, and zero misses. All five scopes still report partial coverage.
 
 ## Per-rule results
 
-The confusion matrix includes the ten locations labelled positive or negative. Unsupported observations have a separate column. [Labels and review protocol](../evaluation/real_review.md)
+The baseline confusion matrix includes the ten locations labelled positive or negative. Unsupported observations have a separate column. [Labels and review protocol](../evaluation/real_review.md)
 
 | Rule | True positives | False positives | True negatives | Misses | Unsupported |
 | --- | ---: | ---: | ---: | ---: | ---: |

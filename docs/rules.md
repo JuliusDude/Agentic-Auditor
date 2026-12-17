@@ -25,7 +25,7 @@ Selecting a value from a dictionary of fixed literal strings is treated as a con
 
 For direct helper calls, the scanner binds positional and named arguments and follows supported operations and returned values across local modules. The trace retains the caller's parameter locations, the helper call sites, and the operation's file. An operation inside a helper receives review guidance. Message analysis follows simple helper returns and keeps the external source location.
 
-Each tool analysis or message expression allows up to four nested helper calls and 64 expansions. Reaching a limit generates a diagnostic. The supported helper pattern requires an undecorated function with fully supplied arguments, no variadic parameters and no argument unpacking. Unknown helpers generally propagate arguments in tool analysis. Unknown returns in message analysis can break the trace.
+Each tool analysis or message expression allows up to four nested helper calls and 64 expansions. Reaching a limit generates a diagnostic. The supported helper pattern requires an undecorated function, no variadic parameters and no argument unpacking. Tool analysis can fill omitted parameters with constant defaults. Message analysis requires all arguments to be supplied. Unknown helpers generally propagate arguments in tool analysis. Unknown returns in message analysis can break the trace.
 
 For name collisions such as a local `execute` or `send` method, the scanner checks for a simple same-module class with a single method that only returns a constant, an argument, its length or a basic string transformation. A direct, unambiguous construction of that class can exclude the call. Delegation, decorators, inheritance and recognized rebindings disable this exclusion. This heuristic assumes ordinary Python built-ins and data types.
 
@@ -54,6 +54,8 @@ Writing model-provided data to a fixed path does not trigger a path finding. Joi
 Prefer fixed destinations and separate query parameters. Model data passed only in `params`, headers or a request body does not trigger the URL rule. The scanner also recognizes narrow fixed HTTP(S) query prefixes with dynamic values encoded by a single-argument `urllib.parse.quote`, `quote_plus` or `urlencode` call. A dynamic host, unencoded substitution or custom encoder still needs review. Redirects and network policy require separate checks.
 
 AGT004 also follows a recognized `TavilyClient.search` response from `results` to the `url` field of a result, through supported indexing, loops, and helper arguments. The external search call appears in the trace even when the search query is fixed. Selecting from a literal destination map or sending a result URL only as query data does not trigger this destination check. [Tavily Python SDK](https://docs.tavily.com/sdk/python/reference#tavily-search)
+
+This search destination check also inspects explicit `tools` lists on Deep Agents `create_deep_agent` calls. Those calls retain partial-coverage diagnostics for the broader SDK behavior.
 
 ## AGT005 · Unapproved privileged operation
 

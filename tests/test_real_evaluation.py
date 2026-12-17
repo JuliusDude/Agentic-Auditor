@@ -1,9 +1,10 @@
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
 from auditor.finding import Finding
-from evaluation.real import load_review, score, verify_scope
+from evaluation.real import evaluate, load_review, score, verify_scope
 
 
 def test_labels_point_to_declared_files():
@@ -45,3 +46,16 @@ def test_source_verification_rejects_changed_or_extra_files(tmp_path):
     (tmp_path / "other.py").touch()
     with pytest.raises(ValueError, match="inventory mismatch"):
         verify_scope(tmp_path, repo, [label])
+
+
+def test_pinned_deep_agents_destination_is_reported():
+    cache = Path(__file__).resolve().parents[1] / ".uv-cache" / "real-repos"
+    if not (cache / "deepagents").is_dir():
+        pytest.skip("Pinned source cache is optional; populate it with python -m evaluation.real --fetch")
+    repos, labels = load_review()
+    repo = next(item for item in repos if item["id"] == "deepagents")
+    report, = evaluate(cache, [repo], labels, timings=False)["repositories"]
+    assert next(label["outcome"] for label in report["labels"] if label["id"] == "da-result-url") == "TP"
+    assert report["exit_code"] == 2
+    assert "agent.py:54: unsupported agent SDK entry point: deepagents.create_deep_agent" in report["diagnostics"]
+    assert not report["unadjudicated"]

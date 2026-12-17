@@ -36,20 +36,25 @@ def test_tavily_search_destinations(tmp_path, call, source, found):
         ]
 
 
-def test_indexed_search_url_reaches_a_supported_helper(tmp_path):
+@pytest.mark.parametrize("factory", ["create_agent", "create_deep_agent"])
+def test_indexed_search_url_reaches_a_supported_helper(tmp_path, factory):
     (tmp_path / "agent.py").write_text(
         "import httpx\n"
         "from tavily import TavilyClient\n"
-        "def fetch(url):\n"
+        "def fetch(url, timeout=10.0):\n"
         "    return httpx.get(url)\n"
         "def search():\n"
         "    result = TavilyClient().search('documentation')['results'][0]\n"
         "    fetch(result['url'])\n"
-        "agent = create_agent(model, tools=[search])\n",
+        "from deepagents import create_deep_agent\n"
+        f"agent = {factory}(model, tools=[search])\n",
         encoding="utf-8",
     )
     result = scan(tmp_path)
-    assert not result.diagnostics
+    assert result.diagnostics == (
+        ["agent.py:9: unsupported agent SDK entry point: deepagents.create_deep_agent"]
+        if factory == "create_deep_agent" else []
+    )
     finding, = result.findings
     assert (finding.rule_id, finding.line) == ("AGT004", 4)
     assert [(step.kind, step.line) for step in finding.trace] == [("source", 6), ("helper", 7), ("operation", 4)]

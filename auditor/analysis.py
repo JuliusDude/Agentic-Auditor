@@ -176,16 +176,20 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             if value is None:
                 continue
             sources = flows.Sources(scope, warn)
-            if isinstance(value, ast.Call) and operations.qualified(value.func, scope.aliases) in factories:
-                warn_unhandled_calls(value, scope, handled=value)
+            factory = operations.qualified(value.func, scope.aliases) if isinstance(value, ast.Call) else None
+            deep_entry = (factory == "deepagents.create_deep_agent"
+                          and scope.unsupported_sdk_entry_point(value.func) is not None)
+            if factory in factories or deep_entry:
+                warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
                 registration = next((k.value for k in value.keywords if k.arg == "tools"),
-                                    value.args[1] if len(value.args) > 1 else None)
+                                    value.args[1] if not deep_entry and len(value.args) > 1 else None)
                 if isinstance(registration, ast.Name):
                     registration = scope.lists.get(registration.id)
                 if target:
                     scope.forget(target)
                 if not target or not isinstance(registration, (ast.List, ast.Tuple)):
-                    warn(value, "unresolved agent or tool list")
+                    if not deep_entry:
+                        warn(value, "unresolved agent or tool list")
                     continue
                 capabilities = []
                 registered_functions = []
@@ -212,9 +216,13 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     registered_functions.append((owner, fn, tool_scope))
                     for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                                   local, file=owner.file, registration_file=file):
+                        if deep_entry and not cap.sources:
+                            continue
                         capabilities.append((fn, cap))
                         if not cap.guarded:
                             yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
+                if deep_entry:
+                    continue
                 if capabilities:
                     for owner, fn, tool_scope in registered_functions:
                         origins, line = flows.Sources(tool_scope, warn).tool_result(fn)
