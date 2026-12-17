@@ -10,6 +10,7 @@ from .tools import Capability
 
 RETRIEVED_DOCUMENTS = "Retrieved document content"
 EMAIL_CONTENT = "Parsed email content"
+UPLOADED_CONTENT = "Uploaded file content"
 EMAIL_INPUTS = {
     "email.message_from_bytes": "s",
     "email.message_from_string": "s",
@@ -30,7 +31,7 @@ class Origin:
     file: str | None = None
     message_file: str | None = None
     label: str = "External page text"
-    email_message: bool = False
+    source_object: bool = False
 
 
 class Sources:
@@ -62,17 +63,23 @@ class Sources:
                 return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
             if callee in GITHUB_CONTENT:
                 return {Origin(expr.lineno, file=self.scope.file, label=GITHUB_CONTENT[callee])}
+            if callee == "streamlit.file_uploader":
+                return {Origin(expr.lineno, file=self.scope.file, label=UPLOADED_CONTENT, source_object=True)}
             if callee in EMAIL_INPUTS:
                 raw = expr.args[0] if expr.args else next(
                     (kw.value for kw in expr.keywords if kw.arg == EMAIL_INPUTS[callee]), None)
                 if raw is not None and not isinstance(raw, (ast.Constant, ast.Starred)):
-                    return {Origin(expr.lineno, file=self.scope.file, label=EMAIL_CONTENT, email_message=True)}
+                    return {Origin(expr.lineno, file=self.scope.file, label=EMAIL_CONTENT, source_object=True)}
             if isinstance(expr.func, ast.Attribute):
                 method = expr.func.attr
                 if (method in {"get_body", "get_content", "get_payload"}
                         or (method == "get" and expr.args and is_subject(expr.args[0]))):
-                    return {replace(origin, email_message=method == "get_body")
-                            for origin in trace(expr.func.value) if origin.email_message}
+                    return {replace(origin, source_object=method == "get_body")
+                            for origin in trace(expr.func.value)
+                            if origin.label == EMAIL_CONTENT and origin.source_object}
+                if method in {"read", "getvalue", "decode"}:
+                    return {replace(origin, source_object=False) for origin in trace(expr.func.value)
+                            if origin.label == UPLOADED_CONTENT and origin.source_object == (method != "decode")}
                 if expr.func.attr == "format":
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
                     return set().union(*(trace(part) for part in parts))
@@ -125,8 +132,14 @@ class Sources:
                 local_imports = {k: v for k, v in imports.items() if k != name}
                 return self.origins(expr.elt, local, local_aliases, depth, local_imports)
         if isinstance(expr, ast.Subscript):
-            return {replace(origin, email_message=False) for origin in trace(expr.value)
-                    if not origin.email_message or is_subject(expr.slice)}
+            result = set()
+            for origin in trace(expr.value):
+                if origin.label == EMAIL_CONTENT and origin.source_object:
+                    if is_subject(expr.slice):
+                        result.add(replace(origin, source_object=False))
+                else:
+                    result.add(origin)
+            return result
         if isinstance(expr, ast.Await):
             return trace(expr.value)
         if isinstance(expr, (ast.JoinedStr, ast.FormattedValue, ast.List, ast.Tuple, ast.BinOp)):

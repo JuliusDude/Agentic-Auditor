@@ -205,6 +205,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         warn(call, f"unresolved agent invocation input: {method}")
                     else:
                         for origin in sources.origins(payload):
+                            if origin.label == flows.UPLOADED_CONTENT and origin.source_object:
+                                continue
                             for cap in scope.agents[name]:
                                 yield flows.finding(file, origin, call.lineno, name, cap)
             warn_unhandled_calls(value, scope, handled)

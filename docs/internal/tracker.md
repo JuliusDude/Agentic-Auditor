@@ -43,7 +43,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Trace PyGithub issue titles and bodies into the intended agent. Verified detection and unused-content and metadata controls.
 - [x] Trace PyGithub pull request titles and bodies into the intended agent. Verified cross-file helper evidence, numeric metadata, and content routed to a separate agent without a risky tool.
 - [x] Trace parsed email subject and body content. Verified used and unused content, unrelated headers, fixed literal messages, and cross-file traces.
-- [ ] Trace uploaded-file content. Verify used and unused uploads and ordinary files.
+- [x] Trace Streamlit uploaded-file content. Verified used and unused uploads, indexed uploads, helper decoding, and ordinary files.
 - [ ] Add static checks for approval on deletion operations. Verify exact-target approval, missing approval, and approval for a different target.
 - [ ] Add static checks for one other state-changing operation. Verify both guarded and unguarded forms before expanding the list of operations.
 - [ ] Extend graph labels for recognized approval controls. Verify that reported data flow, registered capability, and recognized approval are distinguishable.
@@ -61,6 +61,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Uploaded files. `uv run --offline python -m pytest -q tests/test_upload_sources.py tests/test_email_sources.py` passed all 16 cases. `uv run --offline python -m pytest -q` passed all 237 tests.
 
 - Email source. `uv run --offline python -m pytest -q tests/test_email_sources.py` passed all eight focused cases. `uv run --offline python -m pytest -q` passed all 229 tests.
 

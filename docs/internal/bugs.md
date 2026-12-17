@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Streamlit upload content was missing from agent input traces
+
+- **Fixed** — Content read from a recognized uploader keeps source evidence through decoding and supported helpers. Unused uploads, upload metadata, and local file reads produce no linked upload finding in the fixtures.
+- **Verified** — Eight upload cases, eight email cases, and all 237 tests passed. [Upload source tests](../../tests/test_upload_sources.py)
+
 ### Parsed email content was missing from agent input traces
 
 - **Fixed** — Recognized standard-library parsers produce AGT006 source evidence for subject and body flows from potentially external input. The source location survives cross-file helpers.

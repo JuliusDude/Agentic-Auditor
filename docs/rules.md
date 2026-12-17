@@ -73,6 +73,8 @@ The scanner recognizes GitHub issue and pull request titles and bodies read thro
 
 The email adapter treats nonliteral input passed to `email.message_from_bytes`, `email.message_from_string`, `BytesParser.parsebytes` or `Parser.parsestr` as potentially external. It follows subject lookups and body extraction through `get_body`, `get_content` and `get_payload`. Use a policy that produces `EmailMessage` for `get_body` and `get_content`. [Python email parser](https://docs.python.org/3/library/email.parser.html)
 
+The upload adapter follows `streamlit.file_uploader` through `read()` and `getvalue()`, including direct indexing into a multiple-file result, bytes decoding and supported helper calls. The source location points to the uploader. The file name and other metadata are outside this adapter's content coverage. [Streamlit file uploader](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader)
+
 ## AGT007 · Suspected local credential
 
 Use the pinned detect-secrets line processor with verification disabled. Report the file and one-based line once per match location. Omit the matched value. Local presence provides no evidence of commit history or credential validity. The demo's synthetic config deliberately exercises this rule.
