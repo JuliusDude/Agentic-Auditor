@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### BUG-012 · Retrieved document content was absent from direct input traces
+
+- **Fixed** — Direct LangChain `VectorStoreRetriever` calls can supply AGT006 source evidence when the retrieved content reaches the intended agent's message.
+- **Verified** — Six focused tests cover source propagation and negative cases. All 212 tests passed and all 126 synthetic labels matched. Tool-result channels remain tracked separately.
+
 ### Hosted CI verification awaited the first push
 
 - **Resolved** — The destination was confirmed and the five commits were pushed to `main`. All ten matrix jobs and the scan job passed on `b1635b0`. The uploaded archive contained both reports. [Matrix run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058737) · [Scan archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058877/artifacts/17156475314)

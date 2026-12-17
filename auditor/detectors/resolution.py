@@ -10,6 +10,11 @@ CLIENTS = {
     "httpx.Client": "httpx",
     "httpx.AsyncClient": "httpx",
 }
+RETRIEVER = "@vector-store-retriever"
+RETRIEVER_CONSTRUCTORS = {
+    "langchain_core.vectorstores.VectorStoreRetriever",
+    "langchain_core.vectorstores.base.VectorStoreRetriever",
+}
 SEND_APIS = {"outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
 MAX_DEPTH = 4
 
@@ -20,14 +25,17 @@ def qualified(node: ast.AST, aliases: dict[str, str]) -> str:
     if isinstance(node, ast.Attribute):
         return f"{qualified(node.value, aliases)}.{node.attr}"
     if isinstance(node, ast.Call):
-        return CLIENTS.get(qualified(node.func, aliases), "")
+        constructor = qualified(node.func, aliases)
+        if constructor in RETRIEVER_CONSTRUCTORS:
+            return RETRIEVER
+        return CLIENTS.get(constructor, "")
     return ""
 
 
 def alias_for(expr, aliases):
     """Do not infer a client merely from a variable called 'client' or 'session'."""
     name = qualified(expr, aliases)
-    if name in {"requests", "httpx"} or name in SEND_APIS:
+    if name in {"requests", "httpx", RETRIEVER} or name in SEND_APIS:
         return name
     if isinstance(expr, (ast.Name, ast.Attribute)) and name.startswith(("requests.", "httpx.")):
         return name
@@ -53,7 +61,7 @@ def bind(fn, args, kwargs):
 
 
 def client_arguments(fn, call, aliases):
-    """Resolve client objects passed by position or keyword at this call site."""
+    """Resolve recognized clients and retrievers passed to a helper."""
     bound = bind(fn, call.args, {kw.arg: kw.value for kw in call.keywords})
     return {param: name for param, expr in (bound or {}).items()
-            if (name := alias_for(expr, aliases)) in {"httpx", "requests"}}
+            if (name := alias_for(expr, aliases)) in {"httpx", "requests", RETRIEVER}}

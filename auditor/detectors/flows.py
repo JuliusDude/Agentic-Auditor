@@ -3,8 +3,11 @@ from dataclasses import dataclass, replace
 
 from ..finding import Finding, Step
 from .operations import imports as python_imports
-from .resolution import MAX_DEPTH, alias_for, bind, client_arguments, qualified
+from .resolution import MAX_DEPTH, RETRIEVER, alias_for, bind, client_arguments, qualified
 from .tools import Capability
+
+
+RETRIEVED_DOCUMENTS = "Retrieved document content"
 
 
 @dataclass(frozen=True)
@@ -14,6 +17,7 @@ class Origin:
     via: tuple[tuple[str | None, int, str], ...] = ()
     file: str | None = None
     message_file: str | None = None
+    label: str = "External page text"
 
 
 class Sources:
@@ -34,15 +38,25 @@ class Sources:
 
         if isinstance(expr, ast.Name):
             return bindings.get(expr.id, set())
+        if (isinstance(expr, ast.Await) and isinstance(expr.value, ast.Call)
+                and qualified(expr.value.func, aliases) == f"{RETRIEVER}.ainvoke"):
+            return {Origin(expr.value.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
         if isinstance(expr, ast.Call):
-            if qualified(expr.func, aliases) in {"requests.get", "httpx.get"}:
+            callee = qualified(expr.func, aliases)
+            if callee in {"requests.get", "httpx.get"}:
                 return {Origin(expr.lineno, file=self.scope.file)}
+            if callee == f"{RETRIEVER}.invoke":
+                return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
             if isinstance(expr.func, ast.Attribute):
                 if expr.func.attr == "format":
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
                     return set().union(*(trace(part) for part in parts))
                 if expr.func.attr == "json":
                     return trace(expr.func.value)
+                if (expr.func.attr == "join" and isinstance(expr.func.value, ast.Constant)
+                        and isinstance(expr.func.value.value, str)
+                        and len(expr.args) == 1 and not expr.keywords):
+                    return trace(expr.args[0])
             helper = self.scope.helper(expr.func, self.scope.functions, imports, self.warn)
             if helper is not None and not (isinstance(expr.func, ast.Name) and expr.func.id in bindings):
                 scope, fn = helper
@@ -73,6 +87,16 @@ class Sources:
             return result
         if isinstance(expr, ast.Attribute) and expr.attr in {"text", "content"}:
             return trace(expr.value)
+        if isinstance(expr, ast.Attribute) and expr.attr == "page_content":
+            return {origin for origin in trace(expr.value) if origin.label == RETRIEVED_DOCUMENTS}
+        if isinstance(expr, (ast.GeneratorExp, ast.ListComp)) and len(expr.generators) == 1:
+            generator = expr.generators[0]
+            if isinstance(generator.target, ast.Name):
+                name = generator.target.id
+                local = {**bindings, name: trace(generator.iter)}
+                local_aliases = {k: v for k, v in aliases.items() if k != name}
+                local_imports = {k: v for k, v in imports.items() if k != name}
+                return self.origins(expr.elt, local, local_aliases, depth, local_imports)
         if isinstance(expr, (ast.Subscript, ast.Await)):
             return trace(expr.value)
         if isinstance(expr, (ast.JoinedStr, ast.FormattedValue, ast.List, ast.Tuple, ast.BinOp)):
@@ -123,7 +147,7 @@ class Sources:
 
 def finding(file: str, origin: Origin, invocation: int, agent: str, cap: Capability) -> Finding:
     trace = (
-        Step("source", origin.file or file, origin.line, "External page text"),
+        Step("source", origin.file or file, origin.line, origin.label),
         *(Step("helper", via_file or file, line, f"Return from {name}")
           for via_file, line, name in origin.via),
         Step("message", origin.message_file or file, origin.message or invocation, "Message content"),

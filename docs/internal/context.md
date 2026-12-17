@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`. The hosted scan succeeded and its SARIF and Markdown reports were downloaded and verified. The next item is a retrieval source adapter in section 5.
+Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`, and the hosted SARIF and Markdown reports were verified. Section 5 has started with a LangChain `VectorStoreRetriever` adapter for direct agent-message flows. The next item is issue and pull request content sources.
 
 ## Decisions and limits
 
@@ -18,4 +18,4 @@ Section 4 is complete. All ten hosted Windows and Linux jobs passed on `b1635b0`
 
 ## Last verified
 
-The latest working-tree test run passed **202 tests** and matched **126 synthetic labels**. The public evaluation recorded one AGT004 miss, six unsupported observations and one partial scan. A fresh install was verified on Windows with CPython 3.13.7 during release validation. [Release validation](../release-validation.md) · [Rule reference](../rules.md)
+The latest local run passed **212 tests** and matched **126 synthetic labels**. The public repository evaluation recorded one AGT004 miss, six unsupported observations and one partial scan. [Release validation](../release-validation.md) · [Rule reference](../rules.md)

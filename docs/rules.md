@@ -65,6 +65,8 @@ The review-only preview targets the demo's exact direct send and surrounding par
 
 Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's `invoke` call. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
 
+Retrieval coverage includes explicitly constructed LangChain `VectorStoreRetriever` instances. The scanner traces `.invoke()` and directly awaited `.ainvoke()` results, including document `page_content` accessed by index or joined from a simple comprehension. An unused result produces no linked finding. The rule requires retrieved content to reach a recognized agent with a relevant tool.
+
 Each linked operation inherits its rule's severity. The recognized approval pattern lowers the send path to medium. The flow remains visible with delimiters or a guard. Removing the tool from the receiving agent breaks the link. [Separate agents](../tests/fixtures/separate_agents.py) illustrate why merely sharing a module is insufficient.
 
 ## AGT007 · Suspected local credential

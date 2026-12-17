@@ -39,7 +39,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 ## 5. Additional sources and privileged operations
 
-- [ ] Add one retrieval or RAG source adapter. Verify that retrieved input reaches the intended agent and that unused results produce no linked path.
+- [x] Add a LangChain `VectorStoreRetriever` source adapter. Verified sync and awaited async retrieval, joined document content, unused results, and separate agent bindings.
 - [ ] Add issue and pull request content sources. Verify findings against local fixtures for each supported input.
 - [ ] Add email and uploaded-file sources as separate adapters. Give each adapter fixtures for input that reaches an agent and input that does not.
 - [ ] Add static checks for approval on deletion operations. Verify exact-target approval, missing approval, and approval for a different target.
@@ -59,6 +59,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Retrieval source. All six focused tests and all 212 tests passed. All 126 existing synthetic labels matched.
 
 - Hosted CI on `b1635b0`. All ten Windows and Linux jobs for Python 3.11–3.15 passed. The hosted scan passed, and its archived SARIF and Markdown reports were downloaded and inspected. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058737) · [Scan run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50140058877)
 
