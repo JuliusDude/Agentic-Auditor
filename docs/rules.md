@@ -4,7 +4,7 @@ The scanner parses Python source without importing it. A complete run means that
 
 ## Implementation workflow
 
-The model must read [context.md](../context.md), [bugs.md](../bugs.md), and [tracker.md](../tracker.md) at the start of a work session or when resuming an interrupted task. The context summarizes the project and where to resume. The issue log points to known problem areas. The tracker records the work order and verification required for each item.
+The model must read [context.md](internal/context.md), [bugs.md](internal/bugs.md), and [tracker.md](internal/tracker.md) at the start of a work session or when resuming an interrupted task. The context summarizes the project and where to resume. The issue log points to known problem areas. The tracker records the work order and verification required for each item.
 
 1. Select the first unchecked item whose prerequisites are complete. Work on one checklist item at a time. Follow any scope or priority change requested by the user and record it in the tracker.
 2. If a problem is too large to implement and verify in one pass, split it into smaller checklist items before writing code. Give each item a clear result and a test or observable completion check.

@@ -74,3 +74,7 @@ uv run --offline python -m evaluation.run all
 ```
 
 The release scanner matched all 126 existing synthetic labels. The previously missed asynchronous shell call, assembled password and access-token example are now regression cases. The [evaluation report](docs/evaluation.md) preserves the earlier held-out scores and records the release rerun. See the [release checks](docs/release-validation.md) for the verified environment and artifacts.
+
+## Contributing
+
+The contributor workflow, project brief, and implementation tracker are in [internal documentation](docs/internal/AGENTS.md).

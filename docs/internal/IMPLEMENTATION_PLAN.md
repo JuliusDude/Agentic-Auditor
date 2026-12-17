@@ -99,7 +99,7 @@ These are initial defaults for a narrow set of supported patterns. Each row supp
 
 ## 5. Release checklist
 
-The [release validation record](docs/release-validation.md) links the verification results and demo artifacts.
+The [release validation record](../release-validation.md) links the verification results and demo artifacts.
 
 - [x] Install in a fresh environment and run the documented scan from a path containing spaces. Confirm no target files change and no external requests occur.
 - [x] Run positive and negative fixtures for every shipped rule. Assert exact IDs, locations, severity, trace order and absence of duplicates. Keep the two-agent counterexample in every regression run.
@@ -121,7 +121,7 @@ The [release validation record](docs/release-validation.md) links the verificati
 
 ## 6. After the demo
 
-1. Completed the permission graph from existing traces. Solid edges show data movement and dashed edges show tool availability. See the [sample graph](docs/demo-permissions.dot).
+1. Completed the permission graph from existing traces. Solid edges show data movement and dashed edges show tool availability. See the [sample graph](../demo-permissions.dot).
 2. Expand labelled coverage to cross-file helpers, retrieval, issue and email sources. Add another SDK only after the first adapter passes shared conformance tests.
 3. Add SARIF and CI integration using stable rule IDs and explicit incomplete-scan behavior. Evaluate the scanner on authorized repositories before publishing aggregate results.
 4. Revisit optional LLM suggestions and controlled verification in an isolated test environment with a separate safety review. Keep live execution outside the scanner. Leave broader MCP analysis, TypeScript and the browser extension for separate milestones.

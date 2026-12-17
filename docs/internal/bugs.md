@@ -8,13 +8,13 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 - **Observed** — The pinned Deep Agents research scope returned status 0. The review labelled the HTTP request with an externally supplied search-result URL as an AGT004 candidate.
 - **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned source cache.
-- **Start here** — The scanner's [agent registration](auditor/analysis.py) and [HTTP destination rule](auditor/detectors/operations.py). [Per-rule results and source location](docs/public-repository-evaluation.md#per-rule-results)
+- **Start here** — The scanner's [agent registration](../../auditor/analysis.py) and [HTTP destination rule](../../auditor/detectors/operations.py). [Per-rule results and source location](../public-repository-evaluation.md#per-rule-results)
 - **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).
 
 ### BUG-007 · Unsupported SDK entry points can return status 0
 
 - **Observed** — The LangGraph, Deep Agents, OpenAI Agents SDK, and Pydantic AI scopes returned status 0 despite manually identified coverage gaps. The recognized LangChain example returned status 2 for its runtime MCP tool list.
-- **Start here** — The factory and diagnostic handling in [agent analysis](auditor/analysis.py). [Repository results](docs/public-repository-evaluation.md#repository-results)
+- **Start here** — The factory and diagnostic handling in [agent analysis](../../auditor/analysis.py). [Repository results](../public-repository-evaluation.md#repository-results)
 - **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).
 
 ## Resolved issues
@@ -22,25 +22,25 @@ Use this index to find affected code, reproduction notes, and related tracker it
 ### BUG-005 · Cross-file helper paths lack evidence locations
 
 - **Fixed** — Imported helper calls use the defining module's bindings and a shared budget. Evidence preserves the files of the source, helper calls, and sensitive operation. Recursive helper chains report partial coverage.
-- **Verified** — Helper regressions passed, followed by CLI parity and stable graph checks. All 199 tests passed. [Cross-file tests](tests/test_cross_file.py)
+- **Verified** — Helper regressions passed, followed by CLI parity and stable graph checks. All 199 tests passed. [Cross-file tests](../../tests/test_cross_file.py)
 
 ### BUG-002 · Imported tools leave agent analysis incomplete
 
 - **Fixed** — Supported local imports now resolve registered functions. Ambiguous bindings, unresolved exports, and re-export cycles retain partial-scan diagnostics.
-- **Verified** — All 195 tests passed. [Cross-file registration tests](tests/test_cross_file.py)
+- **Verified** — All 195 tests passed. [Cross-file registration tests](../../tests/test_cross_file.py)
 
 ### BUG-001 · Async agent invocation silently drops AGT006
 
 - **Observed** — Replacing the demo's synchronous invocation with `await support_agent.ainvoke(...)` previously retained AGT005 and dropped AGT006 without a diagnostic.
-- **Fixed** — Direct awaited invocation traces the same external input as the synchronous invocation. Tests cover returns, standalone calls, assignments, and a separate agent with no risky tools. [Invocation regression tests](tests/test_agent_invocation.py)
+- **Fixed** — Direct awaited invocation traces the same external input as the synchronous invocation. Tests cover returns, standalone calls, assignments, and a separate agent with no risky tools. [Invocation regression tests](../../tests/test_agent_invocation.py)
 - **Verified** — All 4 invocation regressions and all 172 working-tree tests passed. The isolated patch also passed all 27 tests against the committed baseline.
 
 ### BUG-003 · Invoking a simple agent alias loses the registered tools
 
 - **Fixed** — Direct assignment gives the new name the same tool bindings. Later rebinding of either name affects only that name. The registration trace retains the original tool-list location.
-- **Verified** — All 10 invocation regressions and all 178 working-tree tests passed. The isolated patch passed all 33 tests against the committed baseline. [Alias regression tests](tests/test_agent_invocation.py)
+- **Verified** — All 10 invocation regressions and all 178 working-tree tests passed. The isolated patch passed all 33 tests against the committed baseline. [Alias regression tests](../../tests/test_agent_invocation.py)
 
 ### BUG-004 · Recognized unsupported agent calls can appear fully scanned
 
 - **Fixed** — Recognized stream and batch calls, nested invocations and registrations, and unresolved invocation arguments produce file-and-line diagnostics. The scan returns status 2 and retains independent findings.
-- **Verified** — All 15 invocation regressions and all 183 working-tree tests passed. The isolated patch passed all 38 tests against the committed baseline. [Diagnostic regression tests](tests/test_agent_invocation.py)
+- **Verified** — All 15 invocation regressions and all 183 working-tree tests passed. The isolated patch passed all 38 tests against the committed baseline. [Diagnostic regression tests](../../tests/test_agent_invocation.py)

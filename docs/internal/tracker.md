@@ -1,6 +1,6 @@
 # Agentic Auditor implementation tracker
 
-Work through the unchecked items in order. Items in each milestone are small enough to implement and verify individually. If an item grows, split it here before continuing. Insert new prerequisites above dependent tasks and record any change in priority. Run each item's checks before marking it complete or moving on. See the [implementation workflow](docs/rules.md#implementation-workflow).
+Work through the unchecked items in order. Items in each milestone are small enough to implement and verify individually. If an item grows, split it here before continuing. Insert new prerequisites above dependent tasks and record any change in priority. Run each item's checks before marking it complete or moving on. See the [implementation workflow](../rules.md#implementation-workflow).
 
 ## Completed baseline
 
@@ -8,7 +8,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Add review-only fix previews for supported AGT001–005 cases and verify the bundled approval replay.
 - [x] Export permission paths from AGT006 findings as Graphviz DOT.
 - [x] Cover asynchronous shell calls, credentials assembled from literal fragments, and the reported access-token pattern.
-- [x] Validate a fresh Windows installation and publish the sample report, graph, and walkthrough. The baseline passed 168 tests and matched 126 existing synthetic labels. [Release validation](docs/release-validation.md)
+- [x] Validate a fresh Windows installation and publish the sample report, graph, and walkthrough. The baseline passed 168 tests and matched 126 existing synthetic labels. [Release validation](../release-validation.md)
 
 ## 1. Async invocation and coverage gaps
 
@@ -27,7 +27,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 - [x] Select five public MIT-licensed Python agent repositories. Recorded immutable revisions, expected layouts, review scopes, and SHA-256 digests for all 15 selected files.
 - [x] Label reviewed instances and expected paths. Verified 16 rule-and-location labels against pinned source bytes before scoring. Kept the public repository set separate from the synthetic development cases.
-- [x] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verified two identical untimed runs from the pinned files and labels. [Public repository evaluation](docs/public-repository-evaluation.md)
+- [x] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verified two identical untimed runs from the pinned files and labels. [Public repository evaluation](../public-repository-evaluation.md)
 
 ## 4. SARIF, CI, and release coverage
 
@@ -69,6 +69,6 @@ For each task, record the checklist item, the command or manual check, and the r
 - Imported tool registration. All 195 tests passed, including six import forms and three partial-scan cases.
 - Imported helpers. All 198 tests passed, including cross-file source and operation traces and a cross-file cycle bounded by the existing helper limit.
 - Cross-file CLI parity. All 13 cross-file tests and all 199 tests passed. The evaluator matched all 126 existing synthetic labels.
-- Repository selection. Verified the upstream metadata and the exact source-file inventory for each scope. Recorded revisions and file digests in [the repository manifest](evaluation/real_repositories.json).
-- Repository labelling. Verified unique labels, all seven rule IDs, all five repository IDs, and the exact source anchors against the manifest digests. [Review protocol](evaluation/real_review.md)
+- Repository selection. Verified the upstream metadata and the exact source-file inventory for each scope. Recorded revisions and file digests in [the repository manifest](../../evaluation/real_repositories.json).
+- Repository labelling. Verified unique labels, all seven rule IDs, all five repository IDs, and the exact source anchors against the manifest digests. [Review protocol](../../evaluation/real_review.md)
 - Public repository scoring. All 16 labels reproduced across two untimed runs. The sample yielded nine true negatives, zero false positives, one AGT004 miss, six unsupported observations, and one incomplete scan. All 202 regression tests passed and all 126 synthetic labels matched.
