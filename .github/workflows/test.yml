@@ -1,0 +1,36 @@
+name: Test and install
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked --no-install-project
+      - run: uv build --wheel
+      - name: Install built wheel
+        run: |
+          $wheel = Get-ChildItem dist -Filter 'agentic_auditor-*.whl'
+          if (@($wheel).Count -ne 1) { throw 'Expected exactly one built wheel.' }
+          $python = uv run --no-sync python -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv pip install --python $python --no-deps $wheel.FullName
+      - run: uv run --no-sync python -m pytest -q
+      - run: uv run --no-sync python -I tests/check_installed_cli.py

@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### BUG-011 · Cached builds could mask the code being tested
+
+- **Fixed** — The test workflow builds a new wheel and installs it into the selected Python environment before running the suite and installed CLI check.
+- **Verified** — All 206 tests and the out-of-checkout CLI smoke test passed locally with a fresh wheel on Windows Python 3.13.7.
+
 ### BUG-010 · Scan failure could prevent CI report collection
 
 - **Fixed** — The workflow writes the exit status, uploads reports, then applies the scan status.

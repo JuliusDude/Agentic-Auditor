@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Section 4 progress. SARIF export, severity thresholds, and GitHub Actions reporting are implemented. The workflow's scan and gate steps passed locally for statuses 1 and 2. Next is the package install and test matrix.
+Section 4 implementation is complete. SARIF export, severity thresholds, GitHub Actions report preservation, and the Windows/Linux install matrix are in place. All 206 tests passed in a fresh Windows Python 3.13.7 environment, and the installed CLI worked outside the checkout. The first hosted matrix run and artifact inspection remain open in the tracker.
 
 ## Decisions and limits
 
