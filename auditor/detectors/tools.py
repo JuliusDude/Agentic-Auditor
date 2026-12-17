@@ -37,6 +37,7 @@ class Capability:
     via: tuple[tuple[str | None, int, str], ...] = ()
     file: str | None = None
     registration_file: str | None = None
+    sources: tuple[Step, ...] = ()
 
     @property
     def guarded(self):
@@ -102,16 +103,16 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
         found.append(Capability(fn.name, registration, call.lineno, risk,
                                 approval_line=approval_line, preview=demo_shape and index == 0, via=via,
                                 file=operation_file or file, registration_file=registration_file))
-    for line, risk, inputs, via, operation_file in parameters.matches:
+    for line, risk, inputs, sources, via, operation_file in parameters.matches:
         found.append(Capability(fn.name, registration, line, risk, inputs, via=via,
-                                file=operation_file or file, registration_file=registration_file))
+                                file=operation_file or file, registration_file=registration_file, sources=sources))
     return found
 
 
 def finding(file: str, capability: Capability, source: str | None, fn, aliases) -> Finding:
     line = capability.operation
     risk = capability.risk
-    if capability.via:
+    if capability.via or capability.sources:
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
@@ -119,14 +120,15 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases) 
         preview = None
     else:
         preview = operation_preview(file, source, line, risk.rule, fn, aliases)
-    trace = tuple(Step("parameter", file, n, f"Tool input to {capability.tool}")
-                  for n in capability.inputs)
+    trace = capability.sources + tuple(Step("parameter", file, n, f"Tool input to {capability.tool}")
+                                       for n in capability.inputs)
     trace += tuple(Step("helper", via_file or file, n, f"Call to {name}")
                    for via_file, n, name in capability.via)
     if trace:
         trace += (Step("operation", capability.file or file, line, risk.label),)
     return Finding(
         risk.rule, capability.file or file, line, f"Registered tool: {risk.label}",
-        risk.explanation, risk.guidance, severity=risk.severity,
+        ("A URL supplied by an external search result reaches the request destination."
+         if capability.sources else risk.explanation), risk.guidance, severity=risk.severity,
         confidence="medium", trace=trace, suggested_fix=preview,
     )

@@ -5,7 +5,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 import re
 
-from .resolution import APPROVAL_APIS, MAX_DEPTH, alias_for, bind, client_arguments, qualified
+from ..finding import Step
+from .resolution import APPROVAL_APIS, MAX_DEPTH, TAVILY, alias_for, bind, client_arguments, qualified
 from .local_methods import local_transforms
 
 
@@ -55,13 +56,28 @@ class Value:
     checked_path: bool = False
     encoded: bool = False
     fixed_url: bool = False
+    external: frozenset[Step] = frozenset()
+    search: tuple[str, Step] | None = None
 
 
 UNKNOWN = Value()
 
 
 def combine(values: Iterable[Value]) -> Value:
-    return Value(frozenset().union(*(v.inputs for v in values)))
+    values = tuple(values)
+    return Value(frozenset().union(*(v.inputs for v in values)),
+                 external=frozenset().union(*(v.external for v in values)))
+
+
+def search_field(value: Value, key: Value) -> Value | None:
+    if value.search is None:
+        return None
+    part, source = value.search
+    if part == "response" and key.literal == "results":
+        return Value(search=("results", source))
+    if part == "result" and key.literal == "url":
+        return Value(external=frozenset({source}))
+    return UNKNOWN
 
 
 def fixed_map(node: ast.AST) -> bool:
@@ -250,6 +266,12 @@ class Parameters(ast.NodeVisitor):
 
     def visit_Subscript(self, node):
         base, key = self.visit(node.value), self.visit(node.slice)
+        if base.search is not None and base.search[0] == "results" and isinstance(node.slice, ast.Constant):
+            if type(node.slice.value) is int:
+                return Value(search=("result", base.search[1]))
+        field = search_field(base, key)
+        if field is not None:
+            return field
         return UNKNOWN if base.fixed_map else combine([base, key])
 
     def visit_Call(self, node):
@@ -257,6 +279,11 @@ class Parameters(ast.NodeVisitor):
         receiver = self.visit(node.func.value) if isinstance(node.func, ast.Attribute) else UNKNOWN
         args = [self.visit(arg) for arg in node.args]
         kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords}
+        if name == f"{TAVILY}.search":
+            source = Step("source", self.scope.file, node.lineno, "Tavily search result URL")
+            return Value(search=("response", source))
+        if name.endswith(".get") and args and receiver.search is not None:
+            return search_field(receiver, args[0])
         if name in APPROVAL_APIS and name not in self.local:
             self.approval_calls.append((self.fn, node, name, self.via, self.scope.file))
         helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
@@ -289,10 +316,10 @@ class Parameters(ast.NodeVisitor):
             risk, operand = match
             if None in kwargs or any(isinstance(arg, ast.Starred) for arg in node.args):
                 self.warn(node, f"unresolved argument unpacking for {risk.rule}", self.scope.file)
-            restricted = ((risk in (READ, WRITE) and operand.checked_path)
-                          or (risk == HTTP and operand.fixed_url))
-            if operand.inputs and not restricted:
-                self.matches.append((node.lineno, risk, tuple(sorted(operand.inputs)), self.via,
+            restricted = ((risk in (READ, WRITE) and operand.checked_path) or (risk == HTTP and operand.fixed_url))
+            external = operand.external if risk == HTTP else frozenset()
+            if (operand.inputs or external) and not restricted:
+                self.matches.append((node.lineno, risk, tuple(sorted(operand.inputs)), tuple(sorted(external)), self.via,
                                      self.scope.file))
             return UNKNOWN
         if name.endswith(".get") and receiver.fixed_map:
@@ -320,6 +347,27 @@ class Parameters(ast.NodeVisitor):
         return UNKNOWN
 
     visit_AsyncWith = visit_With
+
+    def visit_For(self, node):
+        iterable = self.visit(node.iter)
+        values, aliases, imports, helpers = (self.values.copy(), self.aliases.copy(),
+                                             self.imports.copy(), self.helpers.copy())
+        if isinstance(node.target, ast.Name) and iterable.search is not None and iterable.search[0] == "results":
+            item = Value(search=("result", iterable.search[1]))
+            self.assign(node.target.id, None, item)
+        else:
+            self.visit(node.target)
+        for stmt in node.body:
+            self.visit(stmt)
+        for name in self.values.keys() | values.keys():
+            before, after = values.get(name, UNKNOWN), self.values.get(name, UNKNOWN)
+            self.values[name] = before if before == after else combine([before, after])
+        self.aliases = {name: value for name, value in self.aliases.items() if aliases.get(name) == value}
+        self.imports = {name: value for name, value in self.imports.items() if imports.get(name) == value}
+        self.helpers = {name: value for name, value in self.helpers.items() if helpers.get(name) == value}
+        for stmt in node.orelse:
+            self.visit(stmt)
+        return UNKNOWN
 
     def visit_Assign(self, node):
         value = self.visit(node.value)

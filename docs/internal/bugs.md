@@ -7,6 +7,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 ### BUG-006 · A search-derived HTTP destination receives no finding
 
 - **Observed** — The pinned Deep Agents research scope returned status 0. The review labelled the HTTP request with an externally supplied search-result URL as an AGT004 candidate.
+- **Progress** — Recognized Tavily result URLs now reach AGT004 in supported registered tools. The pinned scope still needs inspection of a Deep Agents registration and a defaulted helper. [Local search destination tests](../../tests/test_search_destinations.py)
 - **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned source cache.
 - **Start here** — The scanner's [agent registration](../../auditor/analysis.py) and [HTTP destination rule](../../auditor/detectors/operations.py). [Per-rule results and source location](../public-repository-evaluation.md#per-rule-results)
 - **Tracked work** — [Additional sources and privileged operations](tracker.md#5-additional-sources-and-privileged-operations).

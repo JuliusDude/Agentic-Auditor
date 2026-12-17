@@ -53,6 +53,8 @@ Writing model-provided data to a fixed path does not trigger a path finding. Joi
 
 Prefer fixed destinations and separate query parameters. Model data passed only in `params`, headers or a request body does not trigger the URL rule. The scanner also recognizes narrow fixed HTTP(S) query prefixes with dynamic values encoded by a single-argument `urllib.parse.quote`, `quote_plus` or `urlencode` call. A dynamic host, unencoded substitution or custom encoder still needs review. Redirects and network policy require separate checks.
 
+AGT004 also follows a recognized `TavilyClient.search` response from `results` to the `url` field of a result, through supported indexing, loops, and helper arguments. The external search call appears in the trace even when the search query is fixed. Selecting from a literal destination map or sending a result URL only as query data does not trigger this destination check. [Tavily Python SDK](https://docs.tavily.com/sdk/python/reference#tavily-search)
+
 ## AGT005 · Unapproved privileged operation
 
 **High.** Match direct calls and simple aliases of `outbox.send`, `mailer.send`, `smtp.sendmail` and `smtp.send_message` in an expression or return statement, including supported helpers. A name match does not establish the runtime type of the sender.

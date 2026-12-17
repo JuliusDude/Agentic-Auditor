@@ -49,7 +49,8 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Extend graph labels for recognized approval controls. Verified distinct data, capability, and approval edges and the guard source location.
 - [x] Report known unsupported agent SDK entry points as coverage diagnostics. Verified LangGraph, Deep Agents, OpenAI Agents SDK, and Pydantic AI in the pinned scopes and clean controls for imports, local lookalikes, and supported LangChain use.
 - [x] Trace external content returned by a supported tool separately from direct message input. Verified same-agent registration, unused responses, and distinct result and message traces.
-- [ ] Evaluate indirect HTTP destinations derived from externally supplied search results. Add a pinned regression for the review case and fixtures for constrained destinations.
+- [x] Track Tavily result URLs to HTTP destinations in supported registered tools. Verified result loops and indexing, unrelated fields, and constrained destinations.
+- [ ] Verify the pinned Deep Agents destination case through its registered search tool and defaulted helper. Keep partial-coverage diagnostics for the remaining SDK behavior.
 - [ ] Support explicitly configured nested package source roots. Verify that a shared module in a nested workspace resolves without guessing among duplicate names.
 
 ## Deferred decisions
@@ -61,6 +62,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Search destinations. `uv run --offline python -m pytest -q tests/test_search_destinations.py tests/test_tracking.py tests/test_cross_file.py` passed all 56 cases. The full suite passed all 283 tests.
 
 - Tool results. The focused run across tool-result, graph, operation, and integration tests passed all 140 cases. `uv run --offline python -m pytest -q` passed all 274 tests and `uv run --offline python -m evaluation.run` matched all 126 labels.
 
