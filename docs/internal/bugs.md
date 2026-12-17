@@ -79,12 +79,12 @@ Use this index to find affected code, reproduction notes, and related tracker it
 ### BUG-011 · Cached builds could mask the code being tested
 
 - **Fixed** — The test workflow builds a new wheel and installs it into the selected Python environment before running the suite and installed CLI check.
-- **Verified** — All 206 tests and the out-of-checkout CLI smoke test passed locally with a fresh wheel on Windows Python 3.13.7.
+- **Verified** — All 206 tests and the out-of-checkout CLI smoke test passed locally with a fresh wheel on Windows Python 3.13.7. The section 5 matrix also built and installed a new wheel, ran pytest, and passed the installed CLI smoke test on all ten hosted Windows and Ubuntu jobs. [Section 5 matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687)
 
 ### BUG-010 · Scan failure could prevent CI report collection
 
 - **Fixed** — The workflow writes the exit status, uploads reports, then applies the scan status.
-- **Verified** — Local execution of the workflow steps preserved SARIF and Markdown for statuses 1 and 2. Hosted upload awaits a GitHub Actions run.
+- **Verified** — Local execution of the workflow steps preserved SARIF and Markdown for statuses 1 and 2. On `2e100b6`, the hosted clean scan passed its report upload and exit gate. The downloaded archive matched GitHub's digest and contained inspected SARIF 2.1.0 and Markdown reports. [Section 5 scan](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
 
 ### BUG-009 · Scan status could not distinguish below-threshold findings
 

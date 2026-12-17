@@ -52,6 +52,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Track Tavily result URLs to HTTP destinations in supported registered tools. Verified result loops and indexing, unrelated fields, and constrained destinations.
 - [x] Verify the pinned Deep Agents destination case through its registered search tool and defaulted helper. Verified AGT004 at the labelled HTTP call with the SDK partial diagnostic retained.
 - [x] Support explicitly configured nested package source roots. Verified shared-package resolution and relative re-exports, duplicate names, and invalid path handling through the scanner and CLI.
+- [x] Push section 5 to `main` and verify the hosted test matrix and scan reports on `2e100b6`.
 
 ## Deferred decisions
 
@@ -62,6 +63,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- Section 5 hosted verification on `2e100b6`. GitHub Actions reported ten successful Ubuntu and Windows jobs for Python 3.11–3.15, each with a wheel build, wheel install, pytest run, and installed CLI smoke test. The scan, report upload, and exit gate passed. The downloaded archive matched the SHA-256 digest in GitHub's artifact metadata and contained `findings.sarif` and `findings.md`. SARIF 2.1.0 listed AGT001–007 with a successful invocation and no results. The Markdown report recorded a complete scan of 20 files and zero findings. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687) · [Scan run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
 
 - Nested source roots. `uv run --offline python -m pytest -q tests/test_project.py tests/test_cross_file.py tests/test_real_evaluation.py` passed all 25 cases. The full suite passed 290 tests and `uv run --offline python -m evaluation.run` matched all 126 synthetic labels.
 
