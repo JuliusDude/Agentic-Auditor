@@ -45,7 +45,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Trace parsed email subject and body content. Verified used and unused content, unrelated headers, fixed literal messages, and cross-file traces.
 - [x] Trace Streamlit uploaded-file content. Verified used and unused uploads, indexed uploads, helper decoding, and ordinary files.
 - [x] Add static approval checks for `os.remove`, `os.unlink`, `os.rmdir`, and `shutil.rmtree`. Verified exact-target approval, missing approval, and approval for a different target or action.
-- [ ] Add static checks for one other state-changing operation. Verify both guarded and unguarded forms before expanding the list of operations.
+- [x] Check approval on `os.replace`. Verified guarded and unguarded calls, swapped operands, and keyword binding.
 - [ ] Extend graph labels for recognized approval controls. Verify that reported data flow, registered capability, and recognized approval are distinguishable.
 - [ ] Report known unsupported agent SDK entry points as coverage diagnostics. Use the pinned public scopes to verify the diagnostic and clean controls.
 - [ ] Evaluate support for tool-result content from external retrieval separately from direct message inputs. Verify the new source boundary with local fixtures.
@@ -61,6 +61,8 @@ Review these items after the core milestones or when the user prioritizes one. I
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- File replacement approval. `uv run --offline python -m pytest -q tests/test_privileged_operations.py` passed all 19 cases. `uv run --offline python -m pytest -q` passed all 256 tests.
 
 - Deletion approval. `uv run --offline python -m pytest -q tests/test_privileged_operations.py` passed all 12 cases. `uv run --offline python -m pytest -q` passed all 249 tests.
 

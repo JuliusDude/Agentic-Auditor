@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from ..finding import Finding, Step
 from ..fixes.generator import approval_preview, operation_preview
 from .operations import Parameters, Risk
-from .resolution import DELETE_APIS
+from .resolution import DELETE_APIS, REPLACE_API
 
 
 SEND = Risk(
@@ -17,6 +17,12 @@ DELETE = Risk(
     "No recognized independent approval check covers this deletion.",
     "Require a trusted one-time approval for the exact deletion operation and path.",
 )
+REPLACE = Risk(
+    "AGT005", "File or directory replacement",
+    "No recognized independent approval check covers this replacement.",
+    "Require a trusted one-time approval for the exact source and destination paths.",
+)
+FILESYSTEM_APPROVALS = {**dict.fromkeys(DELETE_APIS, (DELETE, ("path",))), REPLACE_API: (REPLACE, ("src", "dst"))}
 
 
 @dataclass(frozen=True)
@@ -35,11 +41,14 @@ class Capability:
 
 def approved(fn, body, call, api):
     """Recognize a fail-closed check covering the operation and its exact operands."""
-    if api in DELETE_APIS:
-        args = call.args if not call.keywords else [kw.value for kw in call.keywords if kw.arg == "path"]
-        if len(args) != 1 or (call.keywords and (call.args or len(call.keywords) != 1)):
+    if api in FILESYSTEM_APPROVALS:
+        _, parameters = FILESYSTEM_APPROVALS[api]
+        remaining = parameters[len(call.args):]
+        keywords = {kw.arg: kw.value for kw in call.keywords}
+        if (len(call.args) > len(parameters) or len(keywords) != len(call.keywords)
+                or keywords.keys() != set(remaining)):
             return False
-        expected = [ast.Constant(api), *args]
+        expected = [ast.Constant(api), *call.args, *(keywords[key] for key in remaining)]
     elif api in {"outbox.send", "mailer.send"} and len(call.args) == 2 and not call.keywords:
         expected = call.args
     else:
@@ -73,7 +82,7 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
     parameters.run()
     args = {arg.arg for arg in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
     for owner, call, api, via, operation_file in parameters.approval_calls:
-        risk = DELETE if api in DELETE_APIS else SEND
+        risk = FILESYSTEM_APPROVALS[api][0] if api in FILESYSTEM_APPROVALS else SEND
         body = owner.body[int(ast.get_docstring(owner) is not None):]
         index = next((i for i, stmt in enumerate(body) if isinstance(stmt, (ast.Expr, ast.Return))
                       and stmt.value is call), None)
@@ -102,7 +111,7 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases) 
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
-    elif risk == DELETE:
+    elif risk in {DELETE, REPLACE}:
         preview = None
     else:
         preview = operation_preview(file, source, line, risk.rule, fn, aliases)

@@ -19,6 +19,11 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Registered file replacement lacked an approval check
+
+- **Fixed** — AGT005 recognizes `os.replace` and requires approval for the ordered source and destination paths.
+- **Verified** — All 19 privileged operation checks and all 256 tests passed. Swapped paths, partial approval, and unapproved directory descriptors retain the finding. [Privileged operation tests](../../tests/test_privileged_operations.py)
+
 ### Registered filesystem deletions lacked an approval check
 
 - **Fixed** — AGT005 checks four filesystem deletion APIs. A recognized guard binds approval to the API and the exact path. AGT006 retains the capability with medium severity when the guard is present.

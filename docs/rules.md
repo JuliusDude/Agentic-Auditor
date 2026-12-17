@@ -63,6 +63,8 @@ The review-only preview targets the demo's exact direct send and surrounding par
 
 The rule also checks `os.remove`, `os.unlink`, `os.rmdir` and `shutil.rmtree` in registered tools and supported helpers, even with a fixed path. The recognized guard consumes approval for the fully qualified API name and exact path before the operation, for example `approvals.consume("os.remove", path)`. It must reject in the same way as the send guard and immediately precede the deletion. Extra deletion options such as `dir_fd` are outside the supported approval shape. The check compares the path expression in source and assumes the approval store enforces the same target at runtime. [Python filesystem operations](https://docs.python.org/3/library/os.html#os.remove) · [Python directory tree deletion](https://docs.python.org/3/library/shutil.html#shutil.rmtree)
 
+For `os.replace`, the guard must call `approvals.consume("os.replace", src, dst)` with both paths in source-to-destination order. The operation may pass `src` and `dst` positionally or by keyword. Additional options such as directory descriptors leave the finding high. [Python replacement API](https://docs.python.org/3/library/os.html#os.replace)
+
 ## AGT006 · External content reaches an agent with a risky capability
 
 Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's `invoke` call. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.

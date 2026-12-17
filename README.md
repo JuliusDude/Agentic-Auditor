@@ -10,7 +10,7 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT002 | Tool input reaches the SQL statement | High |
 | AGT003 | Tool input selects a file path | Medium for reads, high for potential writes |
 | AGT004 | Tool input reaches an HTTP request URL | High |
-| AGT005 | Registered send or deletion lacks a recognized approval check | High |
+| AGT005 | Registered send, deletion, or replacement lacks a recognized approval check | High |
 | AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized guarded sends |
 | AGT007 | Possible credential in local code or configuration | High |
 

@@ -30,7 +30,8 @@ OBJECT_FACTORIES = {
 CLIENT_OBJECTS = set(OBJECT_FACTORIES.values())
 SEND_APIS = {"outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
 DELETE_APIS = {"os.remove", "os.unlink", "os.rmdir", "shutil.rmtree"}
-APPROVAL_APIS = SEND_APIS | DELETE_APIS
+REPLACE_API = "os.replace"
+APPROVAL_APIS = SEND_APIS | DELETE_APIS | {REPLACE_API}
 MAX_DEPTH = 4
 
 

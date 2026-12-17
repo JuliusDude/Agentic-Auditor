@@ -57,3 +57,29 @@ def test_deletion_ignores_other_objects_and_unregistered_functions(tmp_path):
     result = scan(tmp_path)
     assert not result.diagnostics
     assert not result.findings
+
+
+@pytest.mark.parametrize(("operation", "approval", "guarded"), [
+    ("replace(src, dst)", None, False),
+    ("replace(src, dst)", "'os.replace', src, dst", True),
+    ("replace(dst=dst, src=src)", "'os.replace', src, dst", True),
+    ("replace(src, dst=dst)", "'os.replace', src, dst", True),
+    ("replace(src, dst)", "'os.replace', dst, src", False),
+    ("replace(src, dst)", "'os.replace', src", False),
+    ("replace(src, dst, dst_dir_fd=descriptor)", "'os.replace', src, dst", False),
+])
+def test_replacement_approval(tmp_path, operation, approval, guarded):
+    before = f"    if not approvals.consume({approval}):\n        raise PermissionError\n" if approval else ""
+    (tmp_path / "agent.py").write_text(
+        "from os import replace\n"
+        "def replace_file(src, dst, descriptor):\n"
+        f"{before}"
+        f"    return {operation}\n"
+        "agent = create_agent(model, tools=[replace_file])\n",
+        encoding="utf-8",
+    )
+    result = scan(tmp_path)
+    assert not result.diagnostics
+    assert [item.rule_id for item in result.findings] == ([] if guarded else ["AGT005"])
+    if not guarded:
+        assert result.findings[0].evidence == "Registered tool: File or directory replacement"
