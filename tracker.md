@@ -25,7 +25,7 @@ Work through the unchecked items in order. Items in each milestone are small eno
 
 ## 3. Evaluation on real repository layouts
 
-- [ ] Select 5–10 authorized open-source Python agent repositories and record each revision, expected layout, and review scope.
+- [x] Select five public MIT-licensed Python agent repositories. Recorded immutable revisions, expected layouts, review scopes, and SHA-256 digests for all 15 selected files.
 - [ ] Label reviewed finding instances and relevant expected paths. Keep an evaluation subset separate from cases used to adjust detection.
 - [ ] Run the scanner and publish per-rule false positives, misses, unsupported paths, incomplete scans, and scan times. Verify that the totals reproduce from the recorded revisions and labels.
 
@@ -65,3 +65,4 @@ For each task, record the checklist item, the command or manual check, and the r
 - Imported tool registration. All 195 tests passed, including six import forms and three partial-scan cases.
 - Imported helpers. All 198 tests passed, including cross-file source and operation traces and a cross-file cycle bounded by the existing helper limit.
 - Cross-file CLI parity. All 13 cross-file tests and all 199 tests passed. The evaluator matched all 126 existing synthetic labels.
+- Repository selection. Verified the upstream metadata and the exact source-file inventory for each scope. Recorded revisions and file digests in [the repository manifest](evaluation/real_repositories.json).

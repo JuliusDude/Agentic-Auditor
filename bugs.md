@@ -4,7 +4,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-No open bugs are currently recorded here. See the [tracker](tracker.md) for remaining features.
+Open coverage gaps from public repositories will be recorded here after the labelled evaluation. The selected revisions and scopes are in [the evaluation manifest](evaluation/real_repositories.json).
 
 ## Resolved issues
 

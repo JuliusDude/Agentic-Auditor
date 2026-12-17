@@ -1,0 +1,67 @@
+[
+  {
+    "id": "langchain",
+    "repo": "langchain-ai/langchain",
+    "revision": "aec2da59d76f20c20f295cbef4340d095f370dd2",
+    "license": "MIT",
+    "scope": "libs/langchain_v1/examples/mcp",
+    "layout": "LangChain MCP agent with metadata-driven approval and a local server helper.",
+    "files": {
+      "_servers.py": "f9befa3b522d88daaf2228e43c4f253b38460c62a7e2e803ad66adb99c1ec075",
+      "destructive_interrupt.py": "7d66124629cbb9b317bb42f514d9745392a57b7bb5f5053bd389a1c7ea872894"
+    }
+  },
+  {
+    "id": "langgraph",
+    "repo": "langchain-ai/langgraph",
+    "revision": "4748a0f968a89d49985f1a5fdada93897e687afe",
+    "license": "MIT",
+    "scope": "libs/cli/uv-examples/monorepo",
+    "layout": "LangGraph package and shared library in separate src roots inside a uv workspace.",
+    "files": {
+      "apps/agent/src/agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "apps/agent/src/agent/graph.py": "b639b5fb709759b882291571b225687fade52715cd9a07121866e845cf749d55",
+      "libs/shared/src/shared/__init__.py": "11662542948df6f1ccd2b0be519a3b9b3c43f2f75c6ef0b90d1909ebe65a07c2",
+      "libs/shared/src/shared/utils.py": "224d086ce806cd42f7a3bfac0a6eef56ccde51129065109053b0105f6e428770"
+    }
+  },
+  {
+    "id": "deepagents",
+    "repo": "langchain-ai/deepagents",
+    "revision": "6521ce86f44d140e1037f1f5eabad7efa6342ebf",
+    "license": "MIT",
+    "scope": "examples/deep_research",
+    "layout": "Deep Agents entry point and separate research_agent tool and prompt package.",
+    "files": {
+      "agent.py": "81bdb86ebf41b002069bee3ea0eb8c29e486caf03bd5139a902e5db864dbc4ed",
+      "research_agent/__init__.py": "e2e720b9bd1195f08b8c32d370c3e74990f8804ba46d8aaad5c413fef7004307",
+      "research_agent/prompts.py": "3c828da7d23a1c25181370549a881154293845b9be9b047d47ae24d59d336ce4",
+      "research_agent/tools.py": "04f0e873ac841bcaab796e8701a7e7524b87c2ea507027e7ca23517bbe26769f",
+      "utils.py": "f2364da48eb6e15af9a528fe937e9b39fa1d6dd91184adebe33ddd677332409a"
+    }
+  },
+  {
+    "id": "openai-agents-python",
+    "repo": "openai/openai-agents-python",
+    "revision": "459fa525129d34dbfebe025669888b609bea59de",
+    "license": "MIT",
+    "scope": "examples/basic",
+    "layout": "OpenAI Agents SDK examples with a function tool and a basic runner.",
+    "files": {
+      "hello_world.py": "a5a0f5f47a0d79c18df3ed8790e5c5fba022f3628a7544cdd90e10270b0cf7c6",
+      "tools.py": "d254af5b829ee2bc0a595207ac3d07434043398aff9397011d23d870ca3cc1d5"
+    }
+  },
+  {
+    "id": "pydantic-ai",
+    "repo": "pydantic/pydantic-ai",
+    "revision": "ef2eafb989a6b5f310233bbbb016168c2d5af8a5",
+    "license": "MIT",
+    "scope": "examples/pydantic_ai_examples",
+    "layout": "Pydantic AI support agent with SQLite bindings and a separate model-configuration example.",
+    "files": {
+      "bank_support.py": "5dfa474cdf8cce3a40c51ade3bb3c4da339f45ba7167f73a68c659afee8d99cf",
+      "pydantic_model.py": "81c9883ac041b295595fde755ef5374f1ab68ce5b1670719e47e9a28ba6a8d3b"
+    }
+  }
+]
