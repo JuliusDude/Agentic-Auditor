@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Release run at 46f1a22 passed 373 tests and matched all 126 synthetic labels across the 28, 42 and 56 case splits. Next, compare the expanded evaluation with section 7.
+Two untimed runs at edef4d4 matched. The release snapshot supports 20 of 33 observations versus 14 at baseline. Only OpenAI, samples and smolagents changed. All classifications matched the frozen review. Next, publish per-rule metrics.
 
 ## Decisions and limits
 

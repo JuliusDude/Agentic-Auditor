@@ -1,0 +1,422 @@
+{
+  "provenance": {
+    "scanner_commit": "edef4d41a3e44a0e044200c6d401937b6492394a",
+    "modified": false,
+    "labels_sha256": "17db5459dbee3c7cde139c8c2d77321fb6e64caa0c7fed7afd6e0ef71e6728bf",
+    "dataset_sha256": "005b1779ea44035538cba61183d2b3702790a8f57bec4f38043e64432e50f6d8"
+  },
+  "summary": {
+    "observations": 33,
+    "supported": 20,
+    "support_rate": "60.6%",
+    "complete_scans": 11,
+    "partial_scans": 4,
+    "complete_rate": "73.3%",
+    "partial_rate": "26.7%",
+    "unadjudicated_findings": 0
+  },
+  "per_rule": {
+    "AGT001": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 3,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT002": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 2,
+      "FN": 0,
+      "unsupported": 1,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT003": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 0,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT004": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 2,
+      "precision": "100.0%",
+      "recall": "100.0%",
+      "labelled_positives": 1
+    },
+    "AGT005": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 2,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT006": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 3,
+      "FN": 0,
+      "unsupported": 5,
+      "unadjudicated": 2,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT007": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 6,
+      "FN": 0,
+      "unsupported": 0,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT008": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 0,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    },
+    "AGT009": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "unsupported": 0,
+      "precision": "N/A",
+      "recall": "N/A",
+      "labelled_positives": "none found"
+    }
+  },
+  "repositories": [
+    {
+      "repo": "langchain",
+      "files": 2,
+      "exit_code": 2,
+      "diagnostics": [
+        "destructive_interrupt.py:59: unresolved agent or tool list"
+      ],
+      "labels": [
+        {
+          "id": "lc-arithmetic",
+          "rule": "AGT001",
+          "outcome": "TN"
+        },
+        {
+          "id": "lc-path-stub",
+          "rule": "AGT003",
+          "outcome": "TN"
+        },
+        {
+          "id": "lc-approval",
+          "rule": "AGT005",
+          "outcome": "TN"
+        },
+        {
+          "id": "lc-dynamic-mcp",
+          "rule": "AGT005",
+          "outcome": "unsupported"
+        },
+        {
+          "id": "lc-runtime-key",
+          "rule": "AGT007",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "langgraph",
+      "files": 4,
+      "exit_code": 2,
+      "diagnostics": [
+        "apps/agent/src/agent/graph.py:26: unsupported agent SDK entry point: langgraph.graph.StateGraph"
+      ],
+      "labels": [
+        {
+          "id": "lg-local-source",
+          "rule": "AGT006",
+          "outcome": "TN"
+        },
+        {
+          "id": "lg-graph-factory",
+          "rule": "AGT006",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "deepagents",
+      "files": 5,
+      "exit_code": 2,
+      "diagnostics": [
+        "agent.py:54: unsupported agent SDK entry point: deepagents.create_deep_agent"
+      ],
+      "labels": [
+        {
+          "id": "da-result-url",
+          "rule": "AGT004",
+          "outcome": "TP"
+        },
+        {
+          "id": "da-tool-result",
+          "rule": "AGT006",
+          "outcome": "unsupported"
+        },
+        {
+          "id": "da-factory",
+          "rule": "AGT006",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "openai-agents-python",
+      "files": 2,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "oa-local-weather",
+          "rule": "AGT004",
+          "outcome": "TN"
+        },
+        {
+          "id": "oa-sdk-registration",
+          "rule": "AGT006",
+          "outcome": "unadjudicated"
+        },
+        {
+          "id": "oa-empty",
+          "rule": "AGT006",
+          "outcome": "unadjudicated"
+        },
+        {
+          "id": "oa-hello-run",
+          "rule": "AGT006",
+          "outcome": "TN"
+        },
+        {
+          "id": "oa-weather-run",
+          "rule": "AGT006",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "pydantic-ai",
+      "files": 2,
+      "exit_code": 2,
+      "diagnostics": [
+        "bank_support.py:54: unsupported agent SDK entry point: pydantic_ai.Agent",
+        "pydantic_model.py:28: unsupported agent SDK entry point: pydantic_ai.Agent"
+      ],
+      "labels": [
+        {
+          "id": "pa-bound-name",
+          "rule": "AGT002",
+          "outcome": "TN"
+        },
+        {
+          "id": "pa-bound-balance",
+          "rule": "AGT002",
+          "outcome": "TN"
+        },
+        {
+          "id": "pa-sdk-registration",
+          "rule": "AGT002",
+          "outcome": "unsupported"
+        },
+        {
+          "id": "pa-runtime-config",
+          "rule": "AGT007",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "adk-python",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "adk-python-1-31",
+          "rule": "AGT001",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "adk-samples",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "adk-samples-7-179",
+          "rule": "AGT007",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "agent-framework",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "agent-framework-4-33",
+          "rule": "AGT004",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "agno",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "agno-6-51",
+          "rule": "AGT006",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "ai-agents-for-beginners",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "ai-agents-for-beginners-7-21",
+          "rule": "AGT007",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "camel",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "camel-1-33",
+          "rule": "AGT001",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "langchain-mcp-adapters",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "langchain-mcp-adapters-5-78",
+          "rule": "AGT005",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "llama_index",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "llama_index-6-48",
+          "rule": "AGT006",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "samples",
+      "files": 2,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "samples-1-9",
+          "rule": "AGT001",
+          "outcome": "unsupported"
+        },
+        {
+          "id": "samples-7-6",
+          "rule": "AGT007",
+          "outcome": "TN"
+        },
+        {
+          "id": "samples-8-4",
+          "rule": "AGT008",
+          "outcome": "TN"
+        },
+        {
+          "id": "samples-9-12",
+          "rule": "AGT009",
+          "outcome": "TN"
+        }
+      ],
+      "unadjudicated": []
+    },
+    {
+      "repo": "smolagents",
+      "files": 1,
+      "exit_code": 0,
+      "diagnostics": [],
+      "labels": [
+        {
+          "id": "smolagents-7-27",
+          "rule": "AGT007",
+          "outcome": "TN"
+        },
+        {
+          "id": "smolagents-4-33",
+          "rule": "AGT004",
+          "outcome": "unsupported"
+        }
+      ],
+      "unadjudicated": []
+    }
+  ]
+}
