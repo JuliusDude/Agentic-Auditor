@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Detect explicit broad shell permissions in MCP server configurations. Focused checks passed and the full suite recorded 337 passed. Next, recognize unrestricted filesystem roots.
+Flag MCP filesystem volume roots across Windows and Unix. Focused checks passed and the full suite recorded 349 passed. Next, inspect credential fields and argument values.
 
 ## Decisions and limits
 

@@ -1,6 +1,8 @@
 """Static checks for recognized MCP configurations. Never launch a server."""
 
 import json
+import ntpath
+import posixpath
 from pathlib import PureWindowsPath
 import re
 
@@ -57,6 +59,20 @@ def broad_shell(program, args):
     return mode == "allow_all"
 
 
+def filesystem_root(path):
+    if path.startswith("/") and posixpath.normpath(path) in {"/", "//"}:
+        return True
+    normalized = PureWindowsPath(ntpath.normpath(path))
+    return bool(normalized.root and normalized == PureWindowsPath(normalized.anchor))
+
+
+def broad_filesystem(program, options):
+    package = "@modelcontextprotocol/server-filesystem"
+    if program not in {"mcp-server-filesystem", package} and not program.startswith(package + "@"):
+        return False
+    return any(filesystem_root(arg.removeprefix("--read-only-dir=")) for arg in options)
+
+
 def detect(file, source):
     document = json.loads(source, object_pairs_hook=unique_object)
     if not isinstance(document, dict):
@@ -80,3 +96,7 @@ def detect(file, source):
                               "The terminal server allows commands by default.",
                               "Require confirmation or allow only specific commands.",
                               severity="critical")
+            if broad_filesystem(program, options):
+                yield Finding("AGT009", file, line, "Broad MCP filesystem access",
+                              "The filesystem server includes an entire filesystem or share root.",
+                              "Expose only the directories required by this agent.")

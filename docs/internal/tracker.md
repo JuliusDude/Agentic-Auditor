@@ -89,7 +89,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 ## 9. MCP configuration rules
 
 - [x] 9.1 Add AGT008 (critical): MCP server exposing unrestricted shell execution. Distinguish a configured shell launcher from an exposed shell capability. Document that detection relies on recognized server commands and arguments.
-- [ ] 9.2 Add AGT009 (high): MCP server exposing unrestricted filesystem access. Recognize restricted roots and handle Windows and Unix paths.
+- [x] 9.2 Add AGT009 (high): MCP server exposing unrestricted filesystem access. Recognize restricted roots and handle Windows and Unix paths.
 - [ ] 9.3 Extend AGT007 to credentials in server `env` and `args`, separating environment references from embedded values. Verify no duplicate finding for the same line.
 - [ ] 9.3a Reproduce the tutorial placeholder false positive with synthetic controls. Verify real-looking synthetic values remain detected and compare the three alerts with the frozen baseline.
 - [ ] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 9.2 Flag MCP filesystem volume roots across Windows and Unix. Focused checks passed and the full suite recorded 349 passed.
 
 - 9.1 Detect explicit broad shell permissions in MCP server configurations. Focused checks passed and the full suite recorded 337 passed.
 

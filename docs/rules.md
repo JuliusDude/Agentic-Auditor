@@ -128,3 +128,8 @@ Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_
 ## AGT008 · Broad MCP shell access (critical)
 
 The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
+
+
+## AGT009 · Broad MCP filesystem access (high)
+
+The [filesystem server](https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md) can expose entire volumes. The check recognizes `mcp-server-filesystem` and `npx [-y] @modelcontextprotocol/server-filesystem` including version suffixes. A Unix root, drive root or UNC share root in the arguments warrants review even when read-only. Narrow directories, unresolved variables and omitted roots provide insufficient evidence. The scanner does lexical path normalization without following links or querying client roots.
