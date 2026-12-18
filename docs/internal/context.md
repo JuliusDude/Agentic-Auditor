@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-All 306 tests passed. Preserved one positive and nine negatives. The other six sites describe coverage gaps without enough evidence for binary labels. Next, anchor four OpenAI coverage observations.
+Verified both pinned OpenAI digests and four AGT006 anchors, including two literal-input negative controls. Five evaluation tests passed. Next, pin additional public example scopes.
 
 ## Decisions and limits
 
