@@ -70,3 +70,18 @@ def test_one_credential_alert_per_physical_line(tmp_path):
                                 "args": ["--token", "abc123"], "disabled": True}}}
     (tmp_path / "mcp.json").write_text(json.dumps(data))
     assert [(f.rule_id, f.line) for f in scan(tmp_path).findings] == [("AGT007", 1)]
+
+
+@pytest.mark.parametrize("malformed, expected", [
+    ('{\n"mcpServers": }', "mcp.json:2: invalid MCP JSON"),
+    ('{"servers": {}, "servers": {}}', "mcp.json: invalid or ambiguous MCP JSON"),
+    ('{"value": NaN}', "mcp.json: invalid or ambiguous MCP JSON"),
+    ('[]', "mcp.json: invalid or ambiguous MCP JSON"),
+])
+def test_invalid_mcp_retains_other_findings(tmp_path, malformed, expected):
+    (tmp_path / "mcp.json").write_text(malformed)
+    (tmp_path / "tool.py").write_text("def read(x): return open(x)\nbot = create_agent(model, tools=[read])")
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == [expected]
+    assert [f.rule_id for f in result.findings] == ["AGT003"]

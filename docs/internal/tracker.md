@@ -92,7 +92,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [x] 9.2 Add AGT009 (high): MCP server exposing unrestricted filesystem access. Recognize restricted roots and handle Windows and Unix paths.
 - [x] 9.3 Extend AGT007 to credentials in server `env` and `args`, separating environment references from embedded values. Verify no duplicate finding for the same line.
 - [x] 9.3a Reproduce the tutorial placeholder false positive with synthetic controls. Verify real-looking synthetic values remain detected and compare the three alerts with the frozen baseline.
-- [ ] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
+- [x] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
 - [ ] 9.5 Check that no credential value appears in terminal, Markdown, SARIF or DOT output.
 - [ ] 9.6 Update the hardcoded AGT001-007 coverage text in `auditor/report.py`, the CLI reporting, `docs/rules.md` and SARIF rule metadata.
 - [ ] 9.7 Add positive, negative and ambiguous fixtures. Extend evaluation and SARIF tests for AGT008 and AGT009, validate OASIS 2.1.0 and compare with baseline allowing documented AGT007 changes.
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 9.4 Report malformed and ambiguous MCP JSON as partial scans. Focused checks passed and the full suite recorded 365 passed.
 
 - 9.3a Exclude exact Python tutorial placeholders while retaining other credentials. Focused checks passed and the full suite recorded 361 passed with 126 synthetic matches.
 

@@ -1,4 +1,5 @@
 import ast
+from json import JSONDecodeError
 from collections.abc import Iterable
 from pathlib import Path, PureWindowsPath
 
@@ -31,8 +32,10 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
         if Path(file).name.lower() == "mcp.json":
             try:
                 findings.update(mcp.detect(file, text))
+            except JSONDecodeError as error:
+                result.diagnostics.append(f"{file}:{error.lineno}: invalid MCP JSON")
             except (ValueError, RecursionError):
-                result.diagnostics.append(f"{file}: invalid MCP configuration")
+                result.diagnostics.append(f"{file}: invalid or ambiguous MCP JSON")
         if not file.lower().endswith(".py"):
             continue
         try:

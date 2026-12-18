@@ -10,6 +10,10 @@ from ..finding import Finding
 from .secrets import credential_finding
 
 
+def invalid_constant(value):
+    raise ValueError("non-JSON numeric constant")
+
+
 def unique_object(pairs):
     result = dict(pairs)
     if len(result) != len(pairs):
@@ -111,9 +115,9 @@ def credentials(server):
 
 
 def detect(file, source):
-    document = json.loads(source, object_pairs_hook=unique_object)
+    document = json.loads(source, object_pairs_hook=unique_object, parse_constant=invalid_constant)
     if not isinstance(document, dict):
-        return
+        raise ValueError("expected an MCP object")
     lines = dict(locations(document, string_lines(source)))
     for section in ("mcpServers", "servers"):
         servers = document.get(section)

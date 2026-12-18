@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Exclude exact Python tutorial placeholders while retaining other credentials. Focused checks passed and the full suite recorded 361 passed with 126 synthetic matches. Next, check malformed JSON diagnostics.
+Report malformed and ambiguous MCP JSON as partial scans. Focused checks passed and the full suite recorded 365 passed. Next, verify credential redaction across report formats.
 
 ## Decisions and limits
 
