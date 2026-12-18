@@ -4,10 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### AGT007 flags tutorial placeholders
-
-Run `python -m evaluation.real --omit-timing` with the pinned cache. The [baseline](../../evaluation/baseline-section-7.json) records a false positive at smolagents multiple_tools.py line 27 and two additional alerts at lines 67 and 98 on placeholder-like values. Keep the latter outside the original scoring set. Review line-based detection in auditor/detectors/secrets.py and verify explicit placeholders stay quiet while synthetic credentials remain masked. See [9.3a](tracker.md#9-mcp-configuration-rules).
-
 ### Framework-specific tool registration and graph execution remain partial
 
 - **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. The reviewed Deep Agents subagent tool-result path remains unsupported.
@@ -15,6 +11,10 @@ Run `python -m evaluation.real --omit-timing` with the pinned cache. The [baseli
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues
+
+### AGT007 flagged tutorial placeholders
+
+The frozen smolagents case at multiple_tools.py line 27 is now a true negative. Two additional alerts at lines 67 and 98 cleared in both evaluation runs. Section 9.3a covers mixed lines and longer values in tests/test_rule_integration.py.
 
 ### Backend failure changed MCP coverage
 

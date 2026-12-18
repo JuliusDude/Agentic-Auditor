@@ -7,6 +7,9 @@ from ..finding import Finding
 ASSEMBLED_NAMES = {"api_key", "auth_key", "client_secret", "password", "passwd"}
 TOKEN_NAMES = {"access_token"}
 MAX_LITERAL = 512
+TUTORIAL_LITERAL = re.compile(
+    r"""(["'])your_(?:api_key|access_token|password|client_secret)\1""", re.I
+)
 
 
 def static_string(node: ast.expr, depth: int = 0) -> str | None:
@@ -70,10 +73,13 @@ def detect(file: str, source: str) -> list[Finding]:
     from detect_secrets.core.scan import _process_line_based_plugins
     from detect_secrets.settings import default_settings
 
+    # Mask only a whole placeholder literal. A second value on the same
+    # physical line must still reach the line-based plugins.
+    screened = TUTORIAL_LITERAL.sub("''", source) if file.lower().endswith(".py") else source
     with default_settings() as settings:
         settings.disable_filters("detect_secrets.filters.common.is_ignored_due_to_verification_policies")
         matches = _process_line_based_plugins(
-            lines=list(enumerate(source.splitlines(), 1)), filename=file,
+            lines=list(enumerate(screened.splitlines(), 1)), filename=file,
         )
         lines = {match.line_number for match in matches}
     if file.lower().endswith(".py"):

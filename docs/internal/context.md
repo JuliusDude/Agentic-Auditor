@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Detect embedded MCP credentials and deduplicate AGT007 by line. Focused checks passed and the full suite recorded 357 passed. Next, correct tutorial placeholder detection.
+Exclude exact Python tutorial placeholders while retaining other credentials. Focused checks passed and the full suite recorded 361 passed with 126 synthetic matches. Next, check malformed JSON diagnostics.
 
 ## Decisions and limits
 

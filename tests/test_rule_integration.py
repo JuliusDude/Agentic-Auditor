@@ -110,3 +110,16 @@ def test_credential_references_and_synthetic_values(tmp_path, name):
     assert (finding.rule_id, finding.file, finding.line) == ("AGT007", name, 2)
     assert synthetic not in repr(result)
     assert synthetic not in render(result, markdown=True, show_fixes=True)
+
+
+@pytest.mark.parametrize("value, expected", [
+    ('api_key = "your_api_key"  # tutorial', 0),
+    ("api_key = 'YOUR_API_KEY'", 0),
+    ('api_key = "your_api_key_aB3z9Y2qK8sN"', 1),
+    ('api_key = "your_api_key"; password = "aB3z9Y2qK8sN"', 1),
+])
+def test_exact_tutorial_placeholders_only(tmp_path, value, expected):
+    (tmp_path / "demo.py").write_text(value)
+    result = scan(tmp_path)
+    assert result.exit_code == expected
+    assert len(result.findings) == expected
