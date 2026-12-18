@@ -1,4 +1,9 @@
 from .finding import ScanResult
+from .sarif import RULES
+
+
+COVERAGE = ("Python tools, LangChain and OpenAI agent flows, credentials and MCP configurations "
+            f"({min(RULES)}-{max(RULES)})")
 
 
 def render(result: ScanResult, *, markdown=False, show_fixes=False) -> str:
@@ -6,7 +11,7 @@ def render(result: ScanResult, *, markdown=False, show_fixes=False) -> str:
     lines = [
         f"{status} | Files scanned: {result.scanned} | Excluded entries: {result.excluded} "
         f"| Findings: {len(result.findings)}",
-        "Coverage: registered Python tools, LangChain message flows and local credentials (AGT001-007)",
+        f"Coverage: {COVERAGE}",
     ]
     for finding in result.findings:
         lines.extend([

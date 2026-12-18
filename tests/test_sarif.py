@@ -23,7 +23,7 @@ def test_sarif_preserves_relative_trace_locations_and_partial_status():
     assert "raw evidence" not in output and "raw patch" not in output
     run, = json.loads(output)["runs"]
     assert [rule["id"] for rule in run["tool"]["driver"]["rules"]] == [
-        f"AGT{i:03d}" for i in range(1, 8)
+        f"AGT{i:03d}" for i in range(1, 10)
     ]
     item, = run["results"]
     assert item["ruleId"] == "AGT006" and item["level"] == "warning"

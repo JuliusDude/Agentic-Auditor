@@ -71,7 +71,7 @@ For `os.replace`, the guard must call `approvals.consume("os.replace", src, dst)
 
 ## AGT006 · External content reaches an agent with a risky capability
 
-Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's `invoke` call. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
+Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's LangChain invocation or OpenAI Runner input. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
 
 Retrieval coverage includes explicitly constructed LangChain `VectorStoreRetriever` instances. The scanner traces `.invoke()` and directly awaited `.ainvoke()` results, including document `page_content` accessed by index or joined from a simple comprehension. An unused result produces no linked finding. The rule requires retrieved content to reach a recognized agent with a relevant tool.
 
@@ -93,6 +93,17 @@ Use the pinned detect-secrets line processor with verification disabled. Report 
 
 Python assignments also receive two syntax checks. The scanner recognizes bounded literal concatenation and literal `.join` expressions assigned to common password, application-key and client-secret names. It also checks an `access_token` assignment for a token-shaped string with mixed letters and digits. The checks use literal syntax and length limits. Runtime values, environment lookups and other token formats remain outside these checks.
 
+In MCP server configurations, AGT007 checks credential names in `env`, paired or inline argument values and Authorization headers, including credentials in disabled configurations. Pure variable references are excluded from the structural check. Reports deduplicate by physical line. Malformed JSON and duplicate keys produce partial status 2. The Python line check masks exact quoted tutorial placeholders such as `your_api_key`.
+
+cess (critical)
+
+The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
+
+
+## AGT009 · Broad MCP filesystem access (high)
+
+The [filesystem server](https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md) can expose entire volumes. The check recognizes `mcp-server-filesystem` and `npx [-y] @modelcontextprotocol/server-filesystem` including version suffixes. A Unix root, drive root or UNC share root in the arguments warrants review even when read-only. Narrow directories, unresolved variables and omitted roots provide insufficient evidence. The scanner does lexical path normalization without following links or querying client roots.
+
 ## Fix previews
 
 Use `agent-auditor scan PATH --show-fixes`. The scanner emits zero-context unified diffs, checks the revised Python syntax and screens the original and revised file for credentials. It suppresses a preview if either credential check fails or finds a match. It never applies a change. Tests use Git's `--unidiff-zero` option on disposable copies and rescan the result.
@@ -107,7 +118,7 @@ The first four templates recognize a tool with one ordinary parameter, a local a
 | AGT004 | `requests.get` or `httpx.get` with a fallback lookup and fixed HTTPS destinations | Require a known key and disable redirects. Confirm the approved endpoints work without redirects. |
 | AGT005 | The demo outbox call with its existing approval interface | Require a one-time approval for the exact recipient and body. |
 
-AGT006 and AGT007 provide guidance only. The [template tests](../tests/test_fix_previews.py) include before-and-after examples. The [evaluation report](evaluation.md) covers detection quality separately.
+AGT006 through AGT009 provide guidance only. The [template tests](../tests/test_fix_previews.py) include before-and-after examples. The [evaluation report](evaluation.md) covers detection quality separately.
 
 ## OpenAI Agents SDK syntax
 
@@ -123,13 +134,3 @@ The static adapter targets [openai-agents 0.4.2](https://pypi.org/project/openai
 The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
 
 Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and Pydantic AI `Agent` produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)
-
-
-## AGT008 · Broad MCP shell access (critical)
-
-The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
-
-
-## AGT009 · Broad MCP filesystem access (high)
-
-The [filesystem server](https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md) can expose entire volumes. The check recognizes `mcp-server-filesystem` and `npx [-y] @modelcontextprotocol/server-filesystem` including version suffixes. A Unix root, drive root or UNC share root in the arguments warrants review even when read-only. Narrow directories, unresolved variables and omitted roots provide insufficient evidence. The scanner does lexical path normalization without following links or querying client roots.

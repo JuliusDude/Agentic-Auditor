@@ -4,7 +4,7 @@ import sys
 
 from .graph import render_graph
 from .finding import SEVERITIES
-from .report import render
+from .report import COVERAGE, render
 from .sarif import render_sarif
 from .scanner import scan
 
@@ -12,7 +12,7 @@ from .scanner import scan
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="agent-auditor")
     commands = parser.add_subparsers(required=True)
-    command = commands.add_parser("scan", help="Analyze a local directory without running it")
+    command = commands.add_parser("scan", description=COVERAGE, help="Analyze a local directory without running it")
     command.add_argument("path", type=Path)
     command.add_argument("--show-fixes", action="store_true")
     command.add_argument("--markdown", type=Path, metavar="NEW_REPORT")

@@ -15,6 +15,8 @@ RULES = {
     "AGT005": "Unapproved privileged operation",
     "AGT006": "External content reaches an agent with a risky capability",
     "AGT007": "Suspected local credential",
+    "AGT008": "Broad MCP shell access",
+    "AGT009": "Broad MCP filesystem access",
 }
 LEVELS = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
 

@@ -1,6 +1,6 @@
 # Agentic Auditor
 
-An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to the capabilities of the receiving LangChain agent. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
+An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to the capabilities of the receiving LangChain or OpenAI agent. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
 
 ## Rule coverage
 
@@ -13,8 +13,10 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT005 | Registered send, deletion, or replacement lacks a recognized approval check | High |
 | AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized approval guards |
 | AGT007 | Possible credential in local code or configuration | High |
+| AGT008 | MCP terminal server explicitly permits commands by default | Critical |
+| AGT009 | MCP filesystem server exposes a volume or share root | High |
 
-AGT001–005 check functions registered with a supported agent, including tools imported from local modules. AGT006 reports each linked operation separately. AGT007 runs independently. See the [rule reference](docs/rules.md) for supported APIs and limitations.
+AGT001–005 check functions registered with a supported agent, including tools imported from local modules. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
 ## Run the demo
 
@@ -56,7 +58,7 @@ The scanner reads regular UTF-8 Python files, `.env` and `mcp.json`. It skips li
 
 For a monorepo, declare import roots relative to the scan directory, for example `agent-auditor scan . --source-root apps/agent/src --source-root libs/shared/src`. If two configured roots provide the same imported module, the scanner reports an ambiguous import and returns status 2.
 
-The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All seven rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
+The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All nine rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
 
 ## Generate the agent permission graph
 

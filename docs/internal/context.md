@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Check MCP redaction across CLI, Markdown, SARIF and permission graphs. Focused checks passed and the full suite recorded 367 passed. Next, update the CLI, report coverage and SARIF registry.
+Publish nine-rule coverage in CLI help, reports and SARIF metadata. Focused checks passed and the full suite recorded 367 passed. Next, validate nine-rule exports and compare public results.
 
 ## Decisions and limits
 
