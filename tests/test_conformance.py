@@ -87,3 +87,24 @@ def check_case(root, case, files):
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
 def test_langchain(tmp_path, case):
     check_case(tmp_path, case, langchain(case))
+
+
+@pytest.mark.parametrize("entry", [
+    "agents.Agent", "pydantic_ai.Agent", "langgraph.graph.StateGraph",
+    "deepagents.create_deep_agent",
+])
+def test_partial_sdk_retains_independent_findings(tmp_path, entry):
+    module, symbol = entry.rsplit(".", 1)
+    case = Scenario(entry, ("register", "import", "unsupported"), (READ,), 2,
+                    f"unsupported agent SDK entry point: {entry}")
+    files = langchain(CASES[0])
+    lines = files["agent.py"].splitlines()
+    lines[4:] = [f"    from {module} import {symbol}", f"    other = {symbol}()"]
+    files["agent.py"] = "\n".join(lines)
+    check_case(tmp_path, case, files)
+
+
+def test_silent_success_fails_partial_contract(tmp_path):
+    case = Scenario("silent", (), (), 2, "unsupported registration")
+    with pytest.raises(AssertionError):
+        check_case(tmp_path, case, {"agent.py": "pass\n"})
