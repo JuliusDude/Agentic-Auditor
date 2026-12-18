@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Checked the frozen inventory and confirmed AGT004 is the only rule with a labelled positive. Labels are pinned at 9a2daab. Next, implement supported-only metrics and provenance.
+Nine evaluation tests and all 310 tests passed. Accuracy excludes unsupported and unadjudicated cases. Reports include scan rates, review digests and Git provenance. Next, run and preserve the expanded baseline twice.
 
 ## Decisions and limits
 

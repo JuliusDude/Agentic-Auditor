@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from auditor.finding import Finding
-from evaluation.real import evaluate, load_review, score, validate_labels, verify_scope
+from evaluation.real import evaluate, load_review, metrics, provenance, score, validate_labels, verify_scope
 
 
 def test_labels_point_to_declared_files():
@@ -79,3 +79,27 @@ def test_duplicate_location_or_identifier_rejected(change):
     repos, labels = load_review()
     with pytest.raises(ValueError, match="Duplicate"):
         validate_labels(repos, [*labels, dict(labels[0], **change)])
+
+
+def test_rates_exclude_unsupported_and_undefined_denominators():
+    counts = {"AGT004": {"TP": 2, "FP": 2, "FN": 1, "unsupported": 1},
+              "AGT007": {"TP": 0, "FP": 0, "FN": 0}}
+    labels = [{"rule": "AGT004", "support": support, "expect": "positive"}
+              for support in ("supported", "supported", "supported", "unsupported")]
+    reports = [{"exit_code": 1, "unadjudicated": []}, {"exit_code": 2, "unadjudicated": [{}]}]
+    summary = metrics(counts, labels, reports)
+    assert counts["AGT004"]["precision"] == "50.0%"
+    assert counts["AGT004"]["recall"] == "66.7%"
+    assert counts["AGT007"]["precision"] == counts["AGT007"]["recall"] == "N/A"
+    assert counts["AGT007"]["labelled_positives"] == "none found"
+    assert summary["support_rate"] == "75.0%"
+    assert summary["complete_rate"] == summary["partial_rate"] == "50.0%"
+    assert summary["unadjudicated_findings"] == 1
+
+
+def test_provenance_changes_with_review_inputs():
+    repos, labels = load_review()
+    before = provenance(repos, labels)
+    assert before == provenance(repos, labels)
+    assert before["labels_sha256"] != provenance(repos, labels[:-1])["labels_sha256"]
+    assert before["dataset_sha256"] != provenance(repos[:-1], labels)["dataset_sha256"]

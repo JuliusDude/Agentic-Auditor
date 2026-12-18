@@ -72,7 +72,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [x] 7.3 Pin 10 to 15 additional permissively licensed Python agent example repositories by revision, scope and SHA-256 in evaluation/real_repositories.json. Include public MCP configurations where available.
 - [x] 7.4 Label reviewed locations before running the scanner, in a separate commit from scanner results. Include AGT005 and AGT006 wherever suitable examples exist, with at least two real positives each for AGT001-004 and AGT007 where they exist. Verify unique labels and source anchors, with duplicate-label validation.
 - [x] 7.5 Freeze labels, source pins and methodology in Git before scoring. Report missing positives as "none found" within the reviewed scope. Keep the original baseline for subsequent comparisons.
-- [ ] 7.6 Extend `evaluation/real.py` to report per-rule precision and recall, supported-observation percentage, complete versus partial scan percentage and unadjudicated findings, with undefined metrics shown as N/A.
+- [x] 7.6 Extend `evaluation/real.py` to report per-rule precision and recall, supported-observation percentage, complete versus partial scan percentage and unadjudicated findings, with undefined metrics shown as N/A.
 - [ ] 7.7 Save two identical untimed baseline runs with scanner commit and dataset digest. Preserve provenance for every subsequent benchmark.
 
 ## 8. OpenAI Agents SDK adapter
@@ -121,6 +121,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 7.6 Nine evaluation tests and all 310 tests passed. Accuracy excludes unsupported and unadjudicated cases. Reports include scan rates, review digests and Git provenance.
 
 - 7.5 Checked the frozen inventory and confirmed AGT004 is the only rule with a labelled positive. Labels are pinned at 9a2daab.
 

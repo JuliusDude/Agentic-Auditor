@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+import subprocess
 from pathlib import Path
 from time import perf_counter
 from urllib.parse import quote
@@ -32,7 +33,7 @@ def validate_labels(repos, labels):
         if item["id"] in identifiers or key in locations:
             raise ValueError(f"Duplicate review label: {item['id']}")
         if (item["file"] not in files.get(item["repo"], {})
-                or not item["anchor"].strip() or item["line"] < 1
+                or item["rule"] not in RULES or not item["anchor"].strip() or item["line"] < 1
                 or item["expect"] not in {"positive", "negative", "unadjudicated"}
                 or item["support"] not in {"supported", "unsupported"}):
             raise ValueError(f"Invalid review label: {item['id']}")
@@ -95,7 +96,50 @@ def score(labels, findings):
     return reviews, unmatched
 
 
+def rate(numerator, denominator):
+    return f"{numerator / denominator:.1%}" if denominator else "N/A"
+
+
+def provenance(repos, labels):
+    def digest(data):
+        encoded = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+        return sha256(encoded).hexdigest()
+
+    try:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=HERE, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        changed = subprocess.check_output(
+            ["git", "status", "--porcelain", "--", "../auditor", "real.py"], cwd=HERE, text=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        revision, changed = "unavailable", None
+    return {"scanner_commit": revision, "modified": bool(changed) if changed is not None else None,
+            "labels_sha256": digest(labels), "dataset_sha256": digest([repos, labels])}
+
+
+def metrics(counts, labels, reports):
+    for rule, row in counts.items():
+        row["precision"] = rate(row["TP"], row["TP"] + row["FP"])
+        row["recall"] = rate(row["TP"], row["TP"] + row["FN"])
+        positives = sum(item["rule"] == rule and item["expect"] == "positive" for item in labels)
+        row["labelled_positives"] = positives or "none found"
+    supported = sum(item["support"] == "supported" for item in labels)
+    partial = sum(report["exit_code"] == 2 for report in reports)
+    return {
+        "observations": len(labels), "supported": supported,
+        "support_rate": rate(supported, len(labels)),
+        "complete_scans": len(reports) - partial, "partial_scans": partial,
+        "complete_rate": rate(len(reports) - partial, len(reports)),
+        "partial_rate": rate(partial, len(reports)),
+        "unadjudicated_findings": sum(len(report["unadjudicated"]) for report in reports),
+    }
+
+
 def evaluate(cache, repos, labels, *, timings=True):
+    selected_ids = {repo["id"] for repo in repos}
+    labels = [item for item in labels if item["repo"] in selected_ids]
+    validate_labels(repos, labels)
     reports = []
     counts = {rule: Counter({key: 0 for key in ("TP", "FP", "TN", "FN", "unsupported")})
               for rule in RULES}
@@ -117,7 +161,8 @@ def evaluate(cache, repos, labels, *, timings=True):
         if timings:
             report["scan_seconds"] = round(elapsed, 4)
         reports.append(report)
-    return {"per_rule": counts, "repositories": reports}
+    return {"provenance": provenance(repos, labels), "summary": metrics(counts, labels, reports),
+            "per_rule": counts, "repositories": reports}
 
 
 def main():
@@ -126,8 +171,8 @@ def main():
     parser.add_argument("--fetch", action="store_true", help="Download missing pinned source files")
     parser.add_argument("--omit-timing", action="store_true", help="Omit timing for stable output comparisons")
     args = parser.parse_args()
-    repos, labels = load_review()
     try:
+        repos, labels = load_review()
         if args.fetch:
             fetch_sources(args.cache, repos)
         results = evaluate(args.cache, repos, labels, timings=not args.omit_timing)
