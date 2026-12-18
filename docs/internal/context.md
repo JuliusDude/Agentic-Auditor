@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Eight patch and replay tests passed. Demo deliveries were 1, 0 and 1. AGT005 cleared and the guarded scan retained medium AGT006 and high AGT007. Next, calculate remediation rates.
+Recounted 28 initial findings on 21 inputs. Six previews applied, cleared their targets and passed all six approved-input scenarios. Per-rule denominators match the fixture recount. Next, run release regressions and synthetic labels.
 
 ## Decisions and limits
 

@@ -116,3 +116,23 @@ Reserve another unseen evaluation set before tuning on the fresh results above.
 The AGT005 preview succeeds when the applied patch matches the reviewed guarded demo, removes the unapproved send finding and preserves one delivery under exact approval. The in-memory outbox recorded one unapproved delivery before the patch, zero after it and one with approval. Changed recipients, changed bodies and reused approvals were rejected. The guarded scan retains AGT006 at medium because the input still reaches an agent with a guarded tool. AGT007 remains high for the synthetic credential. Both residuals are required by the [expected scan results](../tests/expected.json).
 
 Reproduce with `python -m demo.replay` and `python -m pytest -q tests/test_scan.py::test_baseline_and_reviewed_patch tests/test_replay.py`. The patch test checks exact file equality before the bundled guarded implementation is used for behavioural verification.
+
+
+### Per-rule remediation rates
+
+The [fixture suite](../tests/test_fix_previews.py) supplies five eligible cases, ten manual-guidance cases and five credential-bearing variants. The unguarded demo adds three findings. These 21 inputs yield 28 findings, including the five credentials in the variants. Each row counts initial findings once. The backend failure simulation and post-patch rescans are excluded from the initial count.
+
+| Rule | Previews / reviewed | Applied / previews | Resolved / applied | Behaviour passed / attempted |
+| --- | ---: | ---: | ---: | ---: |
+| AGT001 | 1/4 (25%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+| AGT002 | 1/5 (20%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+| AGT003 | 1/5 (20%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+| AGT004 | 2/6 (33.3%) | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
+| AGT005 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+| AGT006 | 0/1 (0%) | N/A | N/A | N/A |
+| AGT007 | 0/6 (0%) | N/A | N/A | N/A |
+| AGT008 | N/A | N/A | N/A | N/A |
+| AGT009 | N/A | N/A | N/A | N/A |
+| Total | 6/28 (21.4%) | 6/6 (100%) | 6/6 (100%) | 6/6 (100%) |
+
+A behaviour check counts one approved-input scenario per patch. Checks use test doubles for process, file and HTTP calls, an in-memory SQLite database and the bundled outbox. N/A indicates a zero denominator. The sample deliberately includes suppressed previews. These rates describe the reviewed fixtures only.
