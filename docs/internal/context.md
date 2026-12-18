@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Two untimed runs at edef4d4 matched. The release snapshot supports 20 of 33 observations versus 14 at baseline. Only OpenAI, samples and smolagents changed. All classifications matched the frozen review. Next, publish per-rule metrics.
+Published all nine detection rows and linked remediation rates. Verified the 33 observations reconcile with the release snapshot. Next, verify the clean wheel installations and hosted workflows.
 
 ## Decisions and limits
 

@@ -1,5 +1,23 @@
 # Public repository evaluation
 
+## Section 11 release results
+
+The [release snapshot](../evaluation/release-section-11.json) at `edef4d4` reproduced the section 9 counts in two untimed runs. [Remediation rates](evaluation.md#per-rule-remediation-rates) use a separate set of reviewed patches.
+
+| Rule | TP | FP | TN | FN | Unsupported | Unadjudicated | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AGT001 | 0 | 0 | 1 | 0 | 3 | 0 | N/A | N/A |
+| AGT002 | 0 | 0 | 2 | 0 | 1 | 0 | N/A | N/A |
+| AGT003 | 0 | 0 | 1 | 0 | 0 | 0 | N/A | N/A |
+| AGT004 | 1 | 0 | 1 | 0 | 2 | 0 | 100.0% | 100.0% |
+| AGT005 | 0 | 0 | 1 | 0 | 2 | 0 | N/A | N/A |
+| AGT006 | 0 | 0 | 3 | 0 | 5 | 2 | N/A | N/A |
+| AGT007 | 0 | 0 | 6 | 0 | 0 | 0 | N/A | N/A |
+| AGT008 | 0 | 0 | 1 | 0 | 0 | 0 | N/A | N/A |
+| AGT009 | 0 | 0 | 1 | 0 | 0 | 0 | N/A | N/A |
+
+Of 33 observations across 15 selected repository scopes, 18 have supported binary labels. Two further supported registrations have no security classification. The remaining 13 are unsupported. Only one positive was reviewed, so the AGT004 rates describe that single example. N/A indicates a zero denominator. Eleven scopes completed, up from ten at the [frozen baseline](../evaluation/baseline-section-7.json). Four remain partial.
+
 ## Section 7 baseline
 
 Two untimed runs of scanner commit `3f29e75` produced identical [results](../evaluation/baseline-section-7.json). The [review protocol](../evaluation/real_review.md) describes 15 pinned scopes, 26 files and 33 observations. Ten additional scopes were labelled before scanning. Ten scans completed and five reported partial coverage. The scanner supported 14 of 33 observations (42.4%). A successful exit can still omit framework-specific behaviour.
