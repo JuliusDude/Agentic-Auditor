@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Pinned the source syntax contract to openai-agents 0.4.2 and checked both Runner signatures and decorator forms. Next, verify decorator recognition.
+Recognize pinned and aliased OpenAI tool decorators. Focused checks passed and the full suite recorded 315 passed. Next, bind decorated tools to individual agents.
 
 ## Decisions and limits
 

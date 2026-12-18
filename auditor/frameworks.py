@@ -50,3 +50,14 @@ class LangChain:
 
 
 LANGCHAIN: Adapter = LangChain()
+
+
+class OpenAI:
+    def is_tool_decorator(self, decorator, aliases):
+        target = decorator.func if isinstance(decorator, ast.Call) else decorator
+        return qualified(target, aliases) in {
+            "agents.function_tool", "agents.tool.function_tool", "agents.decorators.tool",
+        }
+
+
+OPENAI = OpenAI()
