@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from auditor.finding import Finding
-from evaluation.real import evaluate, load_review, score, verify_scope
+from evaluation.real import evaluate, load_review, score, validate_labels, verify_scope
 
 
 def test_labels_point_to_declared_files():
@@ -72,3 +72,10 @@ def test_support_is_independent_of_classification():
     assert entry["expect"] == "positive"
     entry["expect"] = "unadjudicated"
     assert score([entry], [])[0][0]["outcome"] == "unadjudicated"
+
+
+@pytest.mark.parametrize("change", [{"id": "other"}, {"line": 100}])
+def test_duplicate_location_or_identifier_rejected(change):
+    repos, labels = load_review()
+    with pytest.raises(ValueError, match="Duplicate"):
+        validate_labels(repos, [*labels, dict(labels[0], **change)])

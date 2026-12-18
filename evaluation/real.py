@@ -13,13 +13,31 @@ from auditor.scanner import scan
 
 
 HERE = Path(__file__).parent
-RULES = [f"AGT{number:03}" for number in range(1, 8)]
+RULES = [f"AGT{number:03}" for number in range(1, 10)]
 
 
 def load_review():
     repos = json.loads((HERE / "real_repositories.json").read_text(encoding="utf-8"))
     labels = json.loads((HERE / "real_labels.json").read_text(encoding="utf-8"))
+    validate_labels(repos, labels)
     return repos, labels
+
+
+def validate_labels(repos, labels):
+    files = {repo["id"]: repo["files"] for repo in repos}
+    identifiers = set()
+    locations = set()
+    for item in labels:
+        key = (item["repo"], item["rule"], item["file"], item["line"])
+        if item["id"] in identifiers or key in locations:
+            raise ValueError(f"Duplicate review label: {item['id']}")
+        if (item["file"] not in files.get(item["repo"], {})
+                or not item["anchor"].strip() or item["line"] < 1
+                or item["expect"] not in {"positive", "negative", "unadjudicated"}
+                or item["support"] not in {"supported", "unsupported"}):
+            raise ValueError(f"Invalid review label: {item['id']}")
+        identifiers.add(item["id"])
+        locations.add(key)
 
 
 def checked_source(data, digest, path):

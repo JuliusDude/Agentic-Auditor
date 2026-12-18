@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified digests for 11 new files from ten MIT or Apache-2.0 repositories, including one MCP configuration. The existing five evaluation tests and all 306 tests passed without scanning the added scopes. Next, review and commit blind controls before scoring.
+Verified 33 unique anchored observations across 26 files. Seven evaluation tests and all 308 tests passed. Reserved AGT008 and AGT009 for unsupported MCP controls. Next, freeze methodology and labels before scanning.
 
 ## Decisions and limits
 
