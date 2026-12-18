@@ -12,6 +12,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Conformance fixture omitted AGT003 evidence
+
+The first LangChain run showed parameter and operation steps for imported reads. Corrected the expected trace in tests/test_conformance.py and verified all six cases in section 6.2.
+
 ### Nested workspace packages could not be declared as import roots
 
 - **Fixed** — The repeatable `--source-root` option indexes additional packages inside the scan directory. Imports with duplicate candidates receive a partial-scan diagnostic.

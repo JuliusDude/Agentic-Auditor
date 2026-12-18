@@ -22,7 +22,7 @@ class Scenario:
     diagnostic: str = ""
 
 
-READ = Expected("AGT003", "tools.py", 3, ())
+READ = Expected("AGT003", "tools.py", 3, ("parameter", "operation"))
 FLOW = Expected("AGT006", "agent.py", 6, ("source", "message", "invoke", "registration", "operation"))
 CASES = (
     Scenario("imported-alias", ("register", "other", "send"), (READ, FLOW), 1),
@@ -41,4 +41,49 @@ def test_contract():
         assert case.status == (2 if case.diagnostic else int(bool(case.findings)))
         for finding in case.findings:
             assert finding.rule and finding.file and finding.line > 0
-            assert bool(finding.trace) == (finding.rule == "AGT006")
+            assert finding.trace[-1] == "operation"
+
+
+def langchain(case):
+    actions = {
+        "register": "bot = build(model, tools=[lookup])",
+        "other": "other = build(model, tools=[])",
+        "reset": "bot = build(model, tools=[])",
+        "send": "bot.invoke(message)",
+        "await": "await bot.ainvoke(message)",
+        "send-other": "other.invoke(message)",
+        "list": "choices = []",
+        "append": "choices.append(lookup)",
+        "register-list": "bot = build(model, tools=choices)",
+    }
+    lines = [
+        "from langchain.agents import create_agent as build",
+        "from tools import read as lookup",
+        "async def main():",
+        *["    " + actions[action] for action in case.actions],
+    ]
+    for index, line in enumerate(lines):
+        if "(message)" in line:
+            lines[index] = line.replace("message", "{'messages': [{'content': requests.get(url).text}]}")
+    return {
+        "agent.py": "\n".join(lines) + "\n",
+        "tools.py": "@tool\ndef read(name):\n    return open(name).read()\n",
+    }
+
+
+def check_case(root, case, files):
+    from auditor.scanner import scan
+
+    for name, source in files.items():
+        (root / name).write_text(source, encoding="utf8")
+    result = scan(root)
+    assert result.exit_code == case.status, result.diagnostics
+    assert result.diagnostics == ([f"agent.py:6: {case.diagnostic}"] if case.diagnostic else [])
+    actual = [Expected(f.rule_id, f.file, f.line, tuple(s.kind for s in f.trace))
+              for f in result.findings]
+    assert sorted(actual, key=lambda f: f.rule) == list(case.findings)
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
+def test_langchain(tmp_path, case):
+    check_case(tmp_path, case, langchain(case))

@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Six framework-neutral scenarios passed the contract check and all 291 tests passed. Next, render the scenarios for LangChain.
+LangChain passed all six scenarios, 297 tests and 126 synthetic labels. Next, verify unsupported SDK diagnostics.
 
 ## Decisions and limits
 
