@@ -47,3 +47,36 @@ bot = agents.Agent(name='bot', tools=[read])
     result = scan(tmp_path)
     assert result.exit_code == 2
     assert result.diagnostics == ["bot.py:4: unsupported OpenAI tool decorator"]
+
+
+def test_openai_cross_file_evidence_matches_local_helpers(tmp_path):
+    operation = "def load(name):\n    return open(name).read()\n"
+    source = "def page():\n    return requests.get(url).text\n"
+    tool = "import agents as sdk\n@sdk.function_tool\ndef read(name):\n    return load(name)\n"
+    runner = ("from agents import Agent, Runner\nbot = Agent(name='A', tools=[read])\n"
+              "Runner.run_sync(bot, input=page())\n")
+    single = tmp_path / "single"
+    single.mkdir()
+    (single / "bot.py").write_text(operation + source + tool + runner)
+    multiple = tmp_path / "multi"
+    multiple.mkdir()
+    (multiple / "storage.py").write_text(operation)
+    (multiple / "source.py").write_text(source)
+    (multiple / "tools.py").write_text("from storage import load\n" + tool)
+    (multiple / "bot.py").write_text("from tools import read\nfrom source import page\n" + runner)
+
+    def evidence(root):
+        result = scan(root)
+        assert not result.diagnostics
+        return {f.rule_id: (f.severity, [step.kind for step in f.trace]) for f in result.findings}
+
+    assert evidence(single) == evidence(multiple)
+    result = scan(multiple)
+    findings = {f.rule_id: f for f in result.findings}
+    assert set(findings) == {"AGT003", "AGT006"}
+    assert [(s.kind, s.file, s.line) for s in findings["AGT006"].trace] == [
+        ("source", "source.py", 2), ("helper", "bot.py", 5),
+        ("message", "bot.py", 5), ("invoke", "bot.py", 5),
+        ("registration", "bot.py", 4), ("helper", "tools.py", 5),
+        ("operation", "storage.py", 2),
+    ]

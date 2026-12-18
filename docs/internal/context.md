@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Trace OpenAI Runner input through the shared framework contracts. Focused checks passed and the full suite recorded 323 passed. Next, compare single and multi-file evidence.
+Verify equivalent OpenAI evidence through imported tools and helpers. Focused checks passed and the full suite recorded 324 passed. Next, exercise partial SDK paths.
 
 ## Decisions and limits
 
