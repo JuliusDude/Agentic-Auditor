@@ -126,7 +126,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 14. Live replay
 
-- [ ] 14.1 Capture a local model decision and replay it with an in-memory outbox. Verify approval counts.
+- [x] 14.1 Capture a local model draft and replay it with an in-memory outbox. Verify approval counts.
 - [ ] 14.2 Render and verify a short clip from the recorded run.
 
 ## Deferred decisions
@@ -138,6 +138,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 14.1 One complete SmolLM2 draft was replayed with outbox counts 1, 0, 1 and 0. All 380 tests and 126 synthetic labels passed. The harness controls tool selection.
 
 - 13.2 Two public evaluations agreed. Nested calls and dependency methods keep Pydantic partial. Support remains 20 of 33.
 

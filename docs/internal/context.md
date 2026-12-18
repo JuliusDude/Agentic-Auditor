@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Two public evaluations agreed. Nested calls and dependency methods keep Pydantic partial. Support remains 20 of 33. Next, record the local model replay.
+One complete SmolLM2 draft was replayed with outbox counts 1, 0, 1 and 0. All 380 tests and 126 synthetic labels passed. The harness controls tool selection. Next, render the captured transcript.
 
 ## Decisions and limits
 
