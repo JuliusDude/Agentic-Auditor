@@ -62,3 +62,20 @@ The first command downloads missing source files from the pinned public revision
 ## Section 8 recheck
 
 Two untimed runs at `2a383bd` with dataset digest `24cf5158a2e8ee678e60db2844285e565d6f467f92d6e7392c754b8cdb03ec1b` matched. Only the OpenAI scope changed. Both registrations and both Runner calls now have conformance coverage. The two literal prompts scored as true negatives. The registration observations remain outside accuracy calculations. Support rose from 14 to 18 of 33, with 11 complete and four partial scans. Only support fields changed in the frozen labels.
+
+
+## Section 9 recheck
+
+Two untimed runs of scanner `fcd9d21` matched byte for byte. The dataset SHA-256 is `005b1779ea44035538cba61183d2b3702790a8f57bec4f38043e64432e50f6d8`. All classifications, locations and source pins match section 7. Six support flags changed across sections 8 and 9.
+
+| Measure | Section 7 | Section 9 |
+| --- | ---: | ---: |
+| Supported observations | 14/33 | 20/33 |
+| Complete scopes | 10/15 | 11/15 |
+| True positives | 1 | 1 |
+| True negatives | 12 | 17 |
+| False positives | 1 | 0 |
+| Misses | 0 | 0 |
+| Alerts outside reviewed labels | 2 | 0 |
+
+The two newly supported MCP controls launch specific Python scripts. Both scored as true negatives. The tutorial placeholder at line 27 also scored as a true negative. Lines 67 and 98 produced no further alerts and remain outside the labelled set. Two supported OpenAI registration observations remain unadjudicated. The other 13 unsupported observations are excluded from accuracy calculations. The only labelled positive remains AGT004. AGT008 and AGT009 have synthetic positive tests and public negative controls.

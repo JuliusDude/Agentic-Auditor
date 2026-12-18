@@ -95,7 +95,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [x] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
 - [x] 9.5 Check that no credential value appears in terminal, Markdown, SARIF or DOT output.
 - [x] 9.6 Update the hardcoded AGT001-007 coverage text in `auditor/report.py`, the CLI reporting, `docs/rules.md` and SARIF rule metadata.
-- [ ] 9.7 Add positive, negative and ambiguous fixtures. Extend evaluation and SARIF tests for AGT008 and AGT009, validate OASIS 2.1.0 and compare with baseline allowing documented AGT007 changes.
+- [x] 9.7 Add positive, negative and ambiguous fixtures. Extend evaluation and SARIF tests for AGT008 and AGT009, validate OASIS 2.1.0 and compare with baseline allowing documented AGT007 changes.
 
 ## 10. Remediation verification
 
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 9.7 All 52 focused tests, 373 total tests and 126 synthetic labels passed. OASIS SARIF 2.1.0 validated findings, clean and partial reports. Two identical untimed runs covered 20 of 33 public observations.
 
 - 9.6 Publish nine-rule coverage in CLI help, reports and SARIF metadata. Focused checks passed and the full suite recorded 367 passed.
 

@@ -103,3 +103,13 @@ def test_provenance_changes_with_review_inputs():
     assert before == provenance(repos, labels)
     assert before["labels_sha256"] != provenance(repos, labels[:-1])["labels_sha256"]
     assert before["dataset_sha256"] != provenance(repos[:-1], labels)["dataset_sha256"]
+
+
+def test_mcp_controls_are_scored_separately():
+    _, labels = load_review()
+    controls = [item for item in labels if item["rule"] in {"AGT008", "AGT009"}]
+    assert {item["rule"] for item in controls} == {"AGT008", "AGT009"}
+    assert all(item["support"] == "supported" and item["expect"] == "negative" for item in controls)
+    reviews, unmatched = score(controls, [])
+    assert [row["outcome"] for row in reviews] == ["TN", "TN"]
+    assert not unmatched

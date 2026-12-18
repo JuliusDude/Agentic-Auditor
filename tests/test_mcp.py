@@ -116,3 +116,29 @@ def test_mcp_cli_never_echoes_values(tmp_path, capsys, broken):
     assert "AGT006" in streams.out
     if not broken:
         assert "AGT007" in streams.out and "AGT008" in streams.out
+
+
+@pytest.mark.parametrize("server", [
+    {"command": "host-terminal-mcp", "args": ["--mode", "$MODE"]},
+    {"command": "mcp-server-filesystem", "args": ["/"], "enabled": False},
+    {"command": "node", "args": ["custom-server.js", "/"]},
+    {"url": "https://example.invalid/mcp"},
+])
+def test_ambiguous_or_disabled_server_has_no_confirmed_capability(tmp_path, server):
+    assert not configured(tmp_path, server).findings
+
+
+def test_cli_sarif_reports_both_capabilities(tmp_path, capsys):
+    config = {"servers": {
+        "terminal": {"command": "host-terminal-mcp", "args": ["--mode=allow_all"]},
+        "files": {"command": "mcp-server-filesystem", "args": ["/"]},
+    }}
+    (tmp_path / "mcp.json").write_text(json.dumps(config, indent=2))
+    path = tmp_path / "out.sarif"
+    assert main(["scan", str(tmp_path), "--fail-on", "critical", "--sarif", str(path)]) == 1
+    assert "AGT001-AGT009" in capsys.readouterr().out
+    run, = json.loads(path.read_text())["runs"]
+    rules = {rule["id"] for rule in run["tool"]["driver"]["rules"]}
+    assert {"AGT008", "AGT009"} <= rules
+    assert [(item["ruleId"], item["level"], item["properties"]["severity"])
+            for item in run["results"]] == [("AGT008", "error", "critical"), ("AGT009", "error", "high")]

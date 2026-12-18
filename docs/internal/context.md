@@ -1,10 +1,10 @@
 # Agentic Auditor project context
 
-Agentic Auditor is an offline Python scanner for supported agent patterns. It detects AGT001–007, produces terminal and Markdown reports, offers review-only diffs for supported AGT001–005 cases, and exports reported AGT006 paths as Graphviz DOT. The bundled support-agent replay uses a scripted model and an in-memory outbox.
+Agentic Auditor is an offline Python scanner for supported agent patterns. It detects AGT001–009, produces terminal and Markdown reports, offers review-only diffs for supported AGT001–005 cases, and exports reported AGT006 paths as Graphviz DOT. The bundled support-agent replay uses a scripted model and an in-memory outbox.
 
 ## Where to resume
 
-Publish nine-rule coverage in CLI help, reports and SARIF metadata. Focused checks passed and the full suite recorded 367 passed. Next, validate nine-rule exports and compare public results.
+All 52 focused tests, 373 total tests and 126 synthetic labels passed. OASIS SARIF 2.1.0 validated findings, clean and partial reports. Two identical untimed runs covered 20 of 33 public observations. Next, begin 10.1 with behaviour checks for AGT001–004.
 
 ## Decisions and limits
 
@@ -16,4 +16,4 @@ Publish nine-rule coverage in CLI help, reports and SARIF metadata. Focused chec
 
 Section 5 was pushed to GitHub `main` at `2e100b6`. All ten hosted Windows and Ubuntu jobs for Python 3.11–3.15 passed. The uploaded SARIF and Markdown reports both recorded a complete scan with zero findings. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
 
-The latest local run passed **330 tests** and matched **126 synthetic labels**. The [section 7 baseline](../../evaluation/baseline-section-7.json) includes 14 supported and 19 unsupported observations. One positive, 12 negatives and one false positive were scored. Two additional alerts await review. Ten scans completed and five were partial. Only AGT004 has a labelled positive. Preserve the frozen labels when comparing future changes.
+All 373 local tests and 126 synthetic labels passed. The [section 9 recheck](../public-repository-evaluation.md#section-9-recheck) covers 20 of 33 observations. Eleven scopes completed and four were partial. Only AGT004 has a labelled positive. Keep the [section 7 baseline](../../evaluation/baseline-section-7.json) and original classifications frozen. AGT008 and AGT009 inspect recognized MCP command lines. Runtime tool discovery remains partial.
