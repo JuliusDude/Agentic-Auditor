@@ -123,3 +123,8 @@ The static adapter targets [openai-agents 0.4.2](https://pypi.org/project/openai
 The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
 
 Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and Pydantic AI `Agent` produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)
+
+
+## AGT008 · Broad MCP shell access (critical)
+
+The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.

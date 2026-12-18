@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verify four OpenAI anchors and 18 supported public observations. Focused checks passed and the full suite recorded 330 passed with 126 synthetic matches. Next, implement MCP shell capability recognition.
+Detect explicit broad shell permissions in MCP server configurations. Focused checks passed and the full suite recorded 337 passed. Next, recognize unrestricted filesystem roots.
 
 ## Decisions and limits
 
