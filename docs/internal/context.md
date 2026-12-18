@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verify approved inputs for five reviewed AGT001 through AGT004 patches. Focused checks passed and the full suite recorded 373 passed. Next, verify targeted AGT005 resolution and residual findings.
+Eight patch and replay tests passed. Demo deliveries were 1, 0 and 1. AGT005 cleared and the guarded scan retained medium AGT006 and high AGT007. Next, calculate remediation rates.
 
 ## Decisions and limits
 

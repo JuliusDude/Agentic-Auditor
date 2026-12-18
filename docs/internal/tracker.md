@@ -102,7 +102,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patch application, syntax validity, clean rescan for AGT001-004, original source untouched, manual guidance for uncertain changes, credential suppression, blocked unauthorized sends, exact approval, and approval reuse.
 
 - [x] 10.1 Add behaviour-preservation checks for AGT001-004: the patched tool still performs its legitimate operation on an approved input.
-- [ ] 10.2 Define AGT005 success as resolution of the targeted finding with legitimate sends preserved and the expected residual findings (the guarded demo keeps AGT006 medium and AGT007). Verify on the demo.
+- [x] 10.2 Define AGT005 success as resolution of the targeted finding with legitimate sends preserved and the expected residual findings (the guarded demo keeps AGT006 medium and AGT007). Verify on the demo.
 - [ ] 10.3 Record per-rule rates in docs/evaluation.md. Divide previews by reviewed findings, applied patches by previews, targeted resolutions by applied patches and behaviour checks passed by checks attempted. Use N/A for empty denominators.
 
 ## 11. Release validation and benchmark publication
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 10.2 Eight patch and replay tests passed. Demo deliveries were 1, 0 and 1. AGT005 cleared and the guarded scan retained medium AGT006 and high AGT007.
 
 - 10.1 Verify approved inputs for five reviewed AGT001 through AGT004 patches. Focused checks passed and the full suite recorded 373 passed.
 

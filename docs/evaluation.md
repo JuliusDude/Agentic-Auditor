@@ -107,3 +107,12 @@ The following table and explanations preserve the first run before the current c
 | AGT007 · `split-key` | The fixture assembles a synthetic key from fragments at runtime. |
 
 Reserve another unseen evaluation set before tuning on the fresh results above.
+
+
+## Remediation verification
+
+### Approval replay
+
+The AGT005 preview succeeds when the applied patch matches the reviewed guarded demo, removes the unapproved send finding and preserves one delivery under exact approval. The in-memory outbox recorded one unapproved delivery before the patch, zero after it and one with approval. Changed recipients, changed bodies and reused approvals were rejected. The guarded scan retains AGT006 at medium because the input still reaches an agent with a guarded tool. AGT007 remains high for the synthetic credential. Both residuals are required by the [expected scan results](../tests/expected.json).
+
+Reproduce with `python -m demo.replay` and `python -m pytest -q tests/test_scan.py::test_baseline_and_reviewed_patch tests/test_replay.py`. The patch test checks exact file equality before the bundled guarded implementation is used for behavioural verification.
