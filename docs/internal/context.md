@@ -4,16 +4,16 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verify offline OpenAI analysis with the SDK absent and imports blocked. Focused checks passed and the full suite recorded 330 passed. Next, compare SDK support against the frozen baseline.
+Verify four OpenAI anchors and 18 supported public observations. Focused checks passed and the full suite recorded 330 passed with 126 synthetic matches. Next, implement MCP shell capability recognition.
 
 ## Decisions and limits
 
 - Scans analyze source offline and avoid importing or running the target project.
-- Supported analysis covers recognized LangChain factories, local Python modules, and bounded helper calls. The OpenAI adapter is scheduled for section 8.
+- Supported analysis covers recognized LangChain factories, local Python modules, and bounded helper calls. The OpenAI adapter recognizes explicit decorated tools and direct Runner calls.
 - The DOT graph comes from reported AGT006 paths and distinguishes data movement, available tool capabilities, and recognized approval controls.
 
 ## Last verified
 
 Section 5 was pushed to GitHub `main` at `2e100b6`. All ten hosted Windows and Ubuntu jobs for Python 3.11–3.15 passed. The uploaded SARIF and Markdown reports both recorded a complete scan with zero findings. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
 
-The latest local run passed **310 tests** and matched **126 synthetic labels**. The [section 7 baseline](../../evaluation/baseline-section-7.json) includes 14 supported and 19 unsupported observations. One positive, 12 negatives and one false positive were scored. Two additional alerts await review. Ten scans completed and five were partial. Only AGT004 has a labelled positive. Preserve the frozen labels when comparing future changes.
+The latest local run passed **330 tests** and matched **126 synthetic labels**. The [section 7 baseline](../../evaluation/baseline-section-7.json) includes 14 supported and 19 unsupported observations. One positive, 12 negatives and one false positive were scored. Two additional alerts await review. Ten scans completed and five were partial. Only AGT004 has a labelled positive. Preserve the frozen labels when comparing future changes.

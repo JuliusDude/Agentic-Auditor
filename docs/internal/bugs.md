@@ -10,11 +10,15 @@ Run `python -m evaluation.real --omit-timing` with the pinned cache. The [baseli
 
 ### Framework-specific tool registration and graph execution remain partial
 
-- **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. OpenAI coverage anchors are hello_world.py lines 7 and 12 and tools.py lines 26 and 34. The pinned tools example uses agents.decorators.tool. The reviewed Deep Agents subagent tool-result path remains unsupported.
+- **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. The reviewed Deep Agents subagent tool-result path remains unsupported.
 - **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#coverage-diagnostic-recheck)
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues
+
+### OpenAI registration and invocation coverage
+
+Section 8.7 verified hello_world.py lines 7 and 12 and tools.py lines 26 and 34. Both pinned files scan completely. See auditor/frameworks.py and tests/test_openai.py.
 
 ### Public labels conflated coverage and classification
 

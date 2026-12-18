@@ -84,7 +84,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [x] 8.4 Preserve cross-file evidence through imported tools and helpers. Verify matching rules and traces across single-file and multi-file fixtures.
 - [x] 8.5 Keep partial diagnostics for handoffs, streaming and dynamic tool lists. Verify status 2 with existing findings retained.
 - [x] 8.6 Confirm the adapter does not import or run the target SDK. Verify by scanning with the SDK uninstalled.
-- [ ] 8.7 Re-run the public evaluation. Verify against the section 7 baseline that unsupported locations become correctly labelled supported ones rather than going silent, and that the original 290 tests and 126 labels still pass.
+- [x] 8.7 Re-run the public evaluation. Verify against the section 7 baseline that unsupported locations become correctly labelled supported ones rather than going silent, and that the original 290 tests and 126 labels still pass.
 
 ## 9. MCP configuration rules
 
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 8.7 Verify four OpenAI anchors and 18 supported public observations. Focused checks passed and the full suite recorded 330 passed with 126 synthetic matches.
 
 - 8.6 Verify offline OpenAI analysis with the SDK absent and imports blocked. Focused checks passed and the full suite recorded 330 passed.
 

@@ -57,3 +57,8 @@ uv run --offline python -m evaluation.real --omit-timing
 ```
 
 The first command downloads missing source files from the pinned public revisions and requires network access for that step. The evaluator verifies the exact file inventory, digests, and label anchors before calling the scanner. Repeated untimed runs produced identical counts, outcomes, and diagnostics. [Evaluator](../evaluation/real.py)
+
+
+## Section 8 recheck
+
+Two untimed runs at `2a383bd` with dataset digest `24cf5158a2e8ee678e60db2844285e565d6f467f92d6e7392c754b8cdb03ec1b` matched. Only the OpenAI scope changed. Both registrations and both Runner calls now have conformance coverage. The two literal prompts scored as true negatives. The registration observations remain outside accuracy calculations. Support rose from 14 to 18 of 33, with 11 complete and four partial scans. Only support fields changed in the frozen labels.
