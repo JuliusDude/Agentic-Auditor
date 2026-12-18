@@ -1,4 +1,4 @@
-"""Conservative same-file analysis of straight-line LangChain agent setup."""
+"""Static analysis of straight-line agent setup and registered capabilities."""
 
 import ast
 from dataclasses import dataclass, field
@@ -7,7 +7,7 @@ from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
 from .finding import Finding
-from .frameworks import LANGCHAIN
+from .frameworks import LANGCHAIN, OPENAI
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
@@ -23,12 +23,18 @@ UNSUPPORTED_SDK_ENTRY_POINTS = {
 
 
 @dataclass
+class AgentBinding:
+    adapter: object
+    capabilities: list[tools.Capability]
+
+
+@dataclass
 class Scope:
     aliases: dict[str, str] = field(default_factory=dict)
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
-    agents: dict[str, list[tools.Capability]] = field(default_factory=dict)
+    agents: dict[str, AgentBinding] = field(default_factory=dict)
     origins: dict[str, set[flows.Origin]] = field(default_factory=dict)
     imports: dict[str, ImportBinding] = field(default_factory=dict)
     module: Module | None = None
@@ -174,12 +180,14 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             factory = operations.qualified(value.func, scope.aliases) if isinstance(value, ast.Call) else None
             deep_entry = (factory == "deepagents.create_deep_agent"
                           and scope.unsupported_sdk_entry_point(value.func) is not None)
-            if LANGCHAIN.is_factory(factory) or deep_entry:
+            sdk = scope.unsupported_sdk_entry_point(value.func) if isinstance(value, ast.Call) else None
+            adapter = OPENAI if OPENAI.is_factory(sdk) else LANGCHAIN
+            if adapter is OPENAI or LANGCHAIN.is_factory(factory) or deep_entry:
                 warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
                 if deep_entry:
                     registration = next((k.value for k in value.keywords if k.arg == "tools"), None)
                 else:
-                    registration = LANGCHAIN.registration(value)
+                    registration = adapter.registration(value)
                 if isinstance(registration, ast.Name):
                     registration = scope.lists.get(registration.id)
                 if target:
@@ -210,6 +218,11 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         tool_scope = module_scope(owner, project)
                         local = set(local_transforms(owner.tree))
 
+                    if adapter is OPENAI:
+                        decorators = fn.decorator_list
+                        if len(decorators) != 1 or not adapter.is_tool_decorator(decorators[0], tool_scope.aliases):
+                            warn(ref, "unsupported OpenAI tool decorator")
+                            continue
                     registered_functions.append((owner, fn, tool_scope))
                     for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                                   local, file=owner.file, registration_file=file):
@@ -228,7 +241,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                                 for consumer, cap in capabilities:
                                     if consumer is not fn:
                                         yield flows.result_finding(owner.file, line, origin, target, fn.name, cap)
-                scope.agents[target] = [cap for _, cap in capabilities]
+                scope.agents[target] = AgentBinding(adapter, [cap for _, cap in capabilities])
                 continue
             call = value.value if isinstance(value, ast.Await) else value
             handled = None
@@ -241,7 +254,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     # A mutated list is no longer a supported literal tool registration.
                     scope.lists[name] = None
             invocation = LANGCHAIN.invocation(call, call is not value) if isinstance(call, ast.Call) else None
-            if invocation and invocation[0] in scope.agents:
+            if (invocation and invocation[0] in scope.agents
+                    and scope.agents[invocation[0]].adapter is LANGCHAIN):
                 name, payload = invocation
                 handled = call
                 if (payload is None or any(isinstance(arg, ast.Starred) for arg in call.args)
@@ -250,7 +264,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 else:
                     for origin in sources.origins(payload):
                         if origin.is_content:
-                            for cap in scope.agents[name]:
+                            for cap in scope.agents[name].capabilities:
                                 yield flows.finding(file, origin, call.lineno, name, cap)
             warn_unhandled_calls(value, scope, handled)
             if target:

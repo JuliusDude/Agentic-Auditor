@@ -92,7 +92,7 @@ def test_unsupported_agent_usage_reports_partial_scan(tmp_path, statement, line,
 @pytest.mark.parametrize(("source", "symbol"), [
     ("from langgraph.graph import StateGraph as Graph\ngraph = Graph(State)", "langgraph.graph.StateGraph"),
     ("import deepagents as sdk\nagent = sdk.create_deep_agent()", "deepagents.create_deep_agent"),
-    ("import agents\nagent = agents.Agent(name='Example')", "agents.Agent"),
+    ("import agents\nagent = agents.Runner.run_streamed(bot, prompt)", "agents.Runner.run_streamed"),
     ("from agents import Runner as R\nresult = R.run_sync(agent, 'review')", "agents.Runner.run_sync"),
     ("from pydantic_ai import Agent as Bot\nbot = Bot[Deps, str](model)", "pydantic_ai.Agent"),
 ])

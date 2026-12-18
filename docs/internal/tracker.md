@@ -79,7 +79,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 
 - [x] 8.1 Pin the SDK version and record supported registration and invocation forms in `docs/rules.md`.
 - [x] 8.1a Check the pinned agents.decorators.tool form alongside function_tool. Require explicit diagnostics for any unsupported form.
-- [ ] 8.2 Recognize `@function_tool`, including imported and aliased decorators, and explicit tool ownership by agent. Check that section 6 ownership cases pass.
+- [x] 8.2 Recognize `@function_tool`, including imported and aliased decorators, and explicit tool ownership by agent. Check that section 6 ownership cases pass.
 - [ ] 8.3 Recognize `Runner.run` and `Runner.run_sync` as invocations. Check that external content reaches privileged tools and that multiple agents keep isolated permissions.
 - [ ] 8.4 Preserve cross-file evidence through imported tools and helpers. Verify matching rules and traces across single-file and multi-file fixtures.
 - [ ] 8.5 Keep partial diagnostics for handoffs, streaming and dynamic tool lists. Verify status 2 with existing findings retained.
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 8.2 Bind explicit OpenAI tool lists to their owning agents. Focused checks passed and the full suite recorded 317 passed.
 
 - 8.1a Recognize pinned and aliased OpenAI tool decorators. Focused checks passed and the full suite recorded 315 passed.
 

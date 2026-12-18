@@ -53,6 +53,14 @@ LANGCHAIN: Adapter = LangChain()
 
 
 class OpenAI:
+    def is_factory(self, symbol):
+        return symbol == "agents.Agent"
+
+    def registration(self, call):
+        if call.args or any(keyword.arg is None for keyword in call.keywords):
+            return None
+        return next((kw.value for kw in call.keywords if kw.arg == "tools"), ast.List(elts=[]))
+
     def is_tool_decorator(self, decorator, aliases):
         target = decorator.func if isinstance(decorator, ast.Call) else decorator
         return qualified(target, aliases) in {

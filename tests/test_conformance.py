@@ -90,7 +90,7 @@ def test_langchain(tmp_path, case):
 
 
 @pytest.mark.parametrize("entry", [
-    "agents.Agent", "pydantic_ai.Agent", "langgraph.graph.StateGraph",
+    "pydantic_ai.Agent", "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
 ])
 def test_partial_sdk_retains_independent_findings(tmp_path, entry):
