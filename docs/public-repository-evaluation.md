@@ -97,3 +97,18 @@ Two untimed runs of scanner `fcd9d21` matched byte for byte. The dataset SHA-256
 | Alerts outside reviewed labels | 2 | 0 |
 
 The two newly supported MCP controls launch specific Python scripts. Both scored as true negatives. The tutorial placeholder at line 27 also scored as a true negative. Lines 67 and 98 produced no further alerts and remain outside the labelled set. Two supported OpenAI registration observations remain unadjudicated. The other 13 unsupported observations are excluded from accuracy calculations. The only labelled positive remains AGT004. AGT008 and AGT009 have synthetic positive tests and public negative controls.
+
+## Historical tool positives
+
+The [manifest](../evaluation/historical.json) was committed at `fe98e4f` before the first scan. These are implementation files from [LangChain Community 0.0.27](https://pypi.org/project/langchain-community/0.0.27/) and [CrewAI Tools 0.4.8](https://pypi.org/project/crewai-tools/0.4.8/). A positive labels an input-controlled operation for review. Exposure depends on deployment and registration. The LangChain HTTP selection was informed by a [published advisory](https://github.com/advisories/GHSA-h5gc-rm8j-5gpr). Treat this purposive sample separately from blind accuracy estimates.
+
+| Source | Rule | Reviewed capability | Exact matches |
+| --- | --- | --- | --- |
+| LangChain ShellTool | AGT001 | Command passed to a process wrapper | 0/1 |
+| LangChain QuerySQLDataBaseTool | AGT002 | Statement passed to a database wrapper | 0/1 |
+| LangChain RequestsGetTool | AGT004 | Caller-selected GET destination | 0/1 |
+| CrewAI ScrapeWebsiteTool | AGT004 | Caller-selected website | 0/1 |
+
+Two offline runs returned zero findings and no diagnostics. All four positives are outside current registration coverage. None count as true negatives. The original 33 observations and their scores remain separate.
+
+To reproduce, download each named wheel from PyPI, verify its SHA-256, and copy only the manifest entries into one empty directory per release, preserving paths. Verify each file digest and source anchor, then run `agent-auditor scan DIRECTORY` independently. Match rule, file and line. The packages need no installation or execution.

@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified four historical tool labels against two wheel digests before scoring. The LangChain HTTP case was selected using an advisory. Next, score the separate sample.
+Both offline runs matched zero of four historical positives. Standalone tool classes lack recognized registration. Next, bind Pydantic instance tools.
 
 ## Decisions and limits
 

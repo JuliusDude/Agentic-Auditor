@@ -117,7 +117,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 ## 12. Historical agent tool positives
 
 - [x] 12.1 Pin public historical distributions and commit source labels before scanning. Keep advisory-informed cases separate.
-- [ ] 12.2 Check file and archive digests and report matched locations separately from unsupported tool classes.
+- [x] 12.2 Check file and archive digests and report matched locations separately from unsupported tool classes.
 
 ## 13. Pydantic AI
 
@@ -138,6 +138,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 12.2 Both offline runs matched zero of four historical positives. Standalone tool classes lack recognized registration.
 
 - 12.1 Verified four historical tool labels against two wheel digests before scoring. The LangChain HTTP case was selected using an advisory.
 
