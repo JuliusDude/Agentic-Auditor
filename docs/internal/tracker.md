@@ -111,7 +111,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 11.2 Re-run the expanded public evaluation and compare with the section 7 baseline.
 - [x] 11.3 Publish per-rule detection and remediation metrics.
 - [x] 11.4 Verify clean installation across the supported Python versions and the hosted GitHub Actions workflows.
-- [ ] 11.5 Validate the uploaded SARIF and Markdown artifacts.
+- [x] 11.5 Validate the uploaded SARIF and Markdown artifacts.
 - [ ] 11.6 Update the README, rule catalogue, architecture notes and pitch material with verified results only.
 
 ## Deferred decisions
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 11.5 Verified archive 17196411943 against its SHA-256, checked SARIF against OASIS 2.1.0 with nine descriptors, and confirmed Markdown reported 22 scanned files and zero findings.
 
 - 11.4 GitHub Actions at f83fccc passed all ten clean wheel builds, installations, pytest and installed CLI checks on Windows and Ubuntu with Python 3.11–3.15 (run 50228015820). Scan, upload and exit gate passed in run 50228015767.
 
