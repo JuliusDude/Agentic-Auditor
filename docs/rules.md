@@ -109,6 +109,15 @@ The first four templates recognize a tool with one ordinary parameter, a local a
 
 AGT006 and AGT007 provide guidance only. The [template tests](../tests/test_fix_previews.py) include before-and-after examples. The [evaluation report](evaluation.md) covers detection quality separately.
 
+## OpenAI Agents SDK syntax
+
+The static adapter targets [openai-agents 0.4.2](https://pypi.org/project/openai-agents/0.4.2/). The scanner reads Python syntax offline. The SDK is optional and the scanner never loads a target module.
+
+- Assign `Agent(name=..., tools=[lookup])` to a name. Tools can be omitted, supplied as a literal list or tuple, or bound through a simple list name.
+- Use `@function_tool` or `@function_tool(...)` from `agents`. The pinned tutorial also uses `agents.decorators.tool`. Explicit imports, aliases and locally imported tool functions are supported.
+- Use `await Runner.run(agent, input)` or `Runner.run_sync(agent, input)`. Both accept `starting_agent=` and `input=` in the static model.
+- Handoffs, streamed runs, unknown decorators on registered tools and dynamic lists require partial diagnostics. See the [pinned examples](https://github.com/openai/openai-agents-python/tree/459fa525129d34dbfebe025669888b609bea59de/examples/basic).
+
 ## Coverage limits
 
 The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.

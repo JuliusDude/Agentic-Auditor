@@ -77,7 +77,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 
 ## 8. OpenAI Agents SDK adapter
 
-- [ ] 8.1 Pin the SDK version and record supported registration and invocation forms in `docs/rules.md`.
+- [x] 8.1 Pin the SDK version and record supported registration and invocation forms in `docs/rules.md`.
 - [ ] 8.1a Check the pinned agents.decorators.tool form alongside function_tool. Require explicit diagnostics for any unsupported form.
 - [ ] 8.2 Recognize `@function_tool`, including imported and aliased decorators, and explicit tool ownership by agent. Check that section 6 ownership cases pass.
 - [ ] 8.3 Recognize `Runner.run` and `Runner.run_sync` as invocations. Check that external content reaches privileged tools and that multiple agents keep isolated permissions.
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 8.1 Pinned the source syntax contract to openai-agents 0.4.2 and checked both Runner signatures and decorator forms.
 
 - 7.7 Two untimed runs at 3f29e75 matched byte for byte. The frozen baseline covers 33 observations across 15 scopes.
 

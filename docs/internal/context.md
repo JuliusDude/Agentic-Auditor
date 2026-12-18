@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Two untimed runs at 3f29e75 matched byte for byte. The frozen baseline covers 33 observations across 15 scopes. Next, start 8.1 with the OpenAI SDK version and supported forms.
+Pinned the source syntax contract to openai-agents 0.4.2 and checked both Runner signatures and decorator forms. Next, verify decorator recognition.
 
 ## Decisions and limits
 
