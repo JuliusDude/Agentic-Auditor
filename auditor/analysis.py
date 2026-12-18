@@ -184,6 +184,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             adapter = OPENAI if OPENAI.is_factory(sdk) else LANGCHAIN
             if adapter is OPENAI or LANGCHAIN.is_factory(factory) or deep_entry:
                 warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
+                if adapter is OPENAI:
+                    for kw in value.keywords:
+                        if kw.arg == "handoffs" and not (
+                            isinstance(kw.value, (ast.List, ast.Tuple)) and not kw.value.elts
+                        ):
+                            warn(kw, "unsupported OpenAI handoffs")
                 if deep_entry:
                     registration = next((k.value for k in value.keywords if k.arg == "tools"), None)
                 else:
@@ -248,9 +254,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
                     and isinstance(call.func.value, ast.Name)):
                 name = call.func.value.id
-                if call is value and call.func.attr == "append" and name in scope.lists and call.args:
-                    added = sources.origins(call.args[0])
-                    scope.origins[name] = scope.origins.get(name, set()) | added
+                if call is value and name in scope.lists and call.func.attr in {
+                    "append", "extend", "insert", "pop", "remove", "clear",
+                }:
+                    if call.func.attr == "append" and call.args:
+                        added = sources.origins(call.args[0])
+                        scope.origins[name] = scope.origins.get(name, set()) | added
                     # A mutated list is no longer a supported literal tool registration.
                     scope.lists[name] = None
             invocation = None

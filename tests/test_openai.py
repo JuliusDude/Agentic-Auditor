@@ -80,3 +80,23 @@ def test_openai_cross_file_evidence_matches_local_helpers(tmp_path):
         ("registration", "bot.py", 4), ("helper", "tools.py", 5),
         ("operation", "storage.py", 2),
     ]
+
+
+@pytest.mark.parametrize("extra, reason", [
+    ("other = Agent(name='b', handoffs=[bot])", "unsupported OpenAI handoffs"),
+    ("Runner.run_streamed(bot, 'hello')", "agents.Runner.run_streamed"),
+    ("other = Agent(name='b', tools=fetch())", "unresolved agent or tool list"),
+    ("items = []\nitems.extend(dynamic)\nother = Agent(name='b', tools=items)",
+     "unresolved agent or tool list"),
+    ("other = Agent(name='b', tools=[*dynamic])", "unresolved registered tool"),
+])
+def test_partial_retains_known_capabilities(tmp_path, extra, reason):
+    (tmp_path / "bot.py").write_text("""from agents import Agent, Runner, function_tool
+@function_tool
+def read(path): return open(path)
+bot = Agent(name='a', tools=[read])
+""" + extra)
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert any(reason in diagnostic for diagnostic in result.diagnostics)
+    assert [f.rule_id for f in result.findings] == ["AGT003"]
