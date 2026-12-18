@@ -69,7 +69,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 
 - [x] 7.1 Separate positive, negative and unadjudicated classifications from supported and unsupported status. Preserve the ten classified observations and review the six coverage observations independently. Exclude unadjudicated and unsupported cases from accuracy metrics.
 - [x] 7.2 Anchor OpenAI registration and invocation coverage at hello_world.py lines 7 and 12 and tools.py lines 26 and 34. Check support or explicit diagnostics at each location.
-- [ ] 7.3 Pin 10 to 15 additional permissively licensed Python agent example repositories by revision, scope and SHA-256 in evaluation/real_repositories.json. Include public MCP configurations where available.
+- [x] 7.3 Pin 10 to 15 additional permissively licensed Python agent example repositories by revision, scope and SHA-256 in evaluation/real_repositories.json. Include public MCP configurations where available.
 - [ ] 7.4 Label reviewed locations before running the scanner, in a separate commit from scanner results. Include AGT005 and AGT006 wherever suitable examples exist, with at least two real positives each for AGT001-004 and AGT007 where they exist. Verify unique labels and source anchors, with duplicate-label validation.
 - [ ] 7.5 Freeze labels, source pins and methodology in Git before scoring. Report missing positives as "none found" within the reviewed scope. Keep the original baseline for subsequent comparisons.
 - [ ] 7.6 Extend `evaluation/real.py` to report per-rule precision and recall, supported-observation percentage, complete versus partial scan percentage and unadjudicated findings, with undefined metrics shown as N/A.
@@ -121,6 +121,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 7.3 Verified digests for 11 new files from ten MIT or Apache-2.0 repositories, including one MCP configuration. The existing five evaluation tests and all 306 tests passed without scanning the added scopes.
 
 - 7.2 Verified both pinned OpenAI digests and four AGT006 anchors, including two literal-input negative controls. Five evaluation tests passed.
 

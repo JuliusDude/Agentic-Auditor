@@ -63,5 +63,116 @@
       "bank_support.py": "5dfa474cdf8cce3a40c51ade3bb3c4da339f45ba7167f73a68c659afee8d99cf",
       "pydantic_model.py": "81c9883ac041b295595fde755ef5374f1ab68ce5b1670719e47e9a28ba6a8d3b"
     }
+  },
+  {
+    "id": "adk-python",
+    "repo": "google/adk-python",
+    "revision": "846d01735a3944733315c9fe56cadef347a52f5f",
+    "license": "Apache-2.0",
+    "scope": "contributing/samples/core/hello_world",
+    "files": {
+      "agent.py": "df4443cc29dea9174b8df4aee014c2fe2be53bc3597dc909b0b5f3f743a7cb65"
+    },
+    "layout": "contributing/samples/core/hello_world (selected files only)"
+  },
+  {
+    "id": "adk-samples",
+    "repo": "google/adk-samples",
+    "revision": "e56dcb837637c861d2bbf5053ae9f6d26b8c8295",
+    "license": "Apache-2.0",
+    "scope": "contrib/python/agent-skills-tutorial/app",
+    "files": {
+      "agent.py": "87dda717c79da37edc8bd0171fa179f4735d5fb1968be497ebd6f9f6861f8dcc"
+    },
+    "layout": "contrib/python/agent-skills-tutorial/app (selected files only)"
+  },
+  {
+    "id": "agent-framework",
+    "repo": "microsoft/agent-framework",
+    "revision": "e48a96ed0026881e20c1cace1cf514922aca7390",
+    "license": "MIT",
+    "scope": "python/packages/ag-ui/agent_framework_ag_ui_examples/agents",
+    "files": {
+      "weather_agent.py": "29b3d43981a20fdeb9dfba011136483d0f19ae8537ffbbeba62eef254b1308ee"
+    },
+    "layout": "python/packages/ag-ui/agent_framework_ag_ui_examples/agents (selected files only)"
+  },
+  {
+    "id": "agno",
+    "repo": "agno-agi/agno",
+    "revision": "913d32f069ad1f7762e12e010662a1cb4a6b2aa8",
+    "license": "Apache-2.0",
+    "scope": "cookbook/00_quickstart",
+    "files": {
+      "agent_with_tools.py": "74b2e400a38ecff79bc1cbbe6c0cd28be59d5d6998007177a2892c0f067abc62"
+    },
+    "layout": "cookbook/00_quickstart (selected files only)"
+  },
+  {
+    "id": "ai-agents-for-beginners",
+    "repo": "microsoft/ai-agents-for-beginners",
+    "revision": "645f056ee3d15485211d1a0347d233931f35356b",
+    "license": "MIT",
+    "scope": "02-explore-agentic-frameworks/code_samples",
+    "files": {
+      "02-foundry-harness-agent.py": "471cb24a634e8ad661bd0e3d32976c73b46afa1ab5c8c9c2cbab03e3b48ff19a"
+    },
+    "layout": "02-explore-agentic-frameworks/code_samples (selected files only)"
+  },
+  {
+    "id": "camel",
+    "repo": "camel-ai/camel",
+    "revision": "09d0ffaf6d2091247a41d497e79fc21c6eb15ea6",
+    "license": "Apache-2.0",
+    "scope": "examples/agents/mcp_agent",
+    "files": {
+      "calculator_server.py": "90b56f2bd554f65823b203a08f88d9bcb42eea24801b0808ede7a8ecf3d1062e"
+    },
+    "layout": "examples/agents/mcp_agent (selected files only)"
+  },
+  {
+    "id": "langchain-mcp-adapters",
+    "repo": "langchain-ai/langchain-mcp-adapters",
+    "revision": "52a4535f3eb4b98f386836e4d9b8c4cadf99afca",
+    "license": "MIT",
+    "scope": "examples/servers/streamable-http-stateless/mcp_simple_streamablehttp_stateless",
+    "files": {
+      "server.py": "d151b5de3ccc92ceada61c92a0fd8b078307c98f04588333888a286205fef039"
+    },
+    "layout": "examples/servers/streamable-http-stateless/mcp_simple_streamablehttp_stateless (selected files only)"
+  },
+  {
+    "id": "llama_index",
+    "repo": "run-llama/llama_index",
+    "revision": "7735c135639c38700e7382420c993ac47a341cd2",
+    "license": "MIT",
+    "scope": "llama-index-core/llama_index/core/agent/workflow",
+    "files": {
+      "function_agent.py": "21cbcba4817b2bd128218d113647e2b3e5508e07a1074d3b6153c0f1df9b67fa"
+    },
+    "layout": "llama-index-core/llama_index/core/agent/workflow (selected files only)"
+  },
+  {
+    "id": "samples",
+    "repo": "strands-agents/samples",
+    "revision": "7f8564d5fcda40cc79d1438f5184c450bd9daf16",
+    "license": "Apache-2.0",
+    "scope": "python/07-ux-demos/triage-agent/backend",
+    "files": {
+      "mcp.json": "df49b63fc64ac3e635fa8f6d5d76fe95fdb8094582ac03bbee4808f635fd2dd4",
+      "mcp_servers/calculator_server.py": "2d97e3d7cb5ce4c7242f76a3f11923fac8ad57368e5ba0521b8f2e212bfe7cd5"
+    },
+    "layout": "python/07-ux-demos/triage-agent/backend (selected files only)"
+  },
+  {
+    "id": "smolagents",
+    "repo": "huggingface/smolagents",
+    "revision": "cc3bff97d2454bfaa40dd0f3fc1a9c47aac890e7",
+    "license": "Apache-2.0",
+    "scope": "examples",
+    "files": {
+      "multiple_tools.py": "de3459a5533307b96f919a799686fd238ba58d7095d25aa5feacee141a416fb9"
+    },
+    "layout": "examples (selected files only)"
   }
 ]

@@ -10,7 +10,7 @@ from evaluation.real import evaluate, load_review, score, verify_scope
 def test_labels_point_to_declared_files():
     repos, labels = load_review()
     by_id = {repo["id"]: repo for repo in repos}
-    assert len(by_id) == 5
+    assert len(by_id) == len(repos) == 15
     assert len({item["id"] for item in labels}) == len(labels)
     for item in labels:
         assert item["file"] in by_id[item["repo"]]["files"]
