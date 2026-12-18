@@ -20,6 +20,12 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 
 AGT001–005 check functions registered with a supported agent, including tools imported from local modules. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
+## Recorded model replay
+
+[Watch the 29-second clip](docs/live-replay.mp4) or inspect the [captured draft and outbox counts](demo/live-record.json). SmolLM2 generated one reply from the visible customer paragraph. The demo harness supplied the recipient, proposed the send and simulated approvals. The model had no delivery access. The recording illustrates permission enforcement on a model-generated draft.
+
+For a new draft, run `python -m demo.live MODEL_DIRECTORY --model-python MODEL_PYTHON` from the project environment. Use a local [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) snapshot and an interpreter with PyTorch and Transformers. The recorded run used CPU inference with PyTorch 2.9.0 and Transformers 5.16.1.
+
 ## Run the demo
 
 From the repository root, use Python 3.11+ and uv. The initial sync downloads the locked dependencies. Git is needed for the test that applies a diff to a temporary fixture.

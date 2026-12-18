@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-One complete SmolLM2 draft was replayed with outbox counts 1, 0, 1 and 0. All 380 tests and 126 synthetic labels passed. The harness controls tool selection. Next, render the captured transcript.
+Verified all 696 frames of the 29-second 1280x720 replay and inspected each scene. SmolLM2 wrote the draft. The harness proposed delivery. Open coverage gaps include standalone framework tools and nested Pydantic invocations.
 
 ## Decisions and limits
 
