@@ -6,8 +6,8 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ### Framework-specific tool registration and graph execution remain partial
 
-- **Observed** — The [section 11 release run](../../evaluation/release-section-11.json) still reports partial scans for LangChain runtime MCP lists, LangGraph, Deep Agents and Pydantic AI. AGT008 and AGT009 inspect static configuration only. The reviewed Deep Agents subagent tool-result path remains unsupported.
-- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#section-9-recheck)
+- **Observed** — Two untimed runs at `aa0e2e0` reproduced the [section 11 snapshot](../../evaluation/release-section-11.json), including partial scans for LangChain runtime MCP lists, LangGraph, Deep Agents and Pydantic AI. AGT008 and AGT009 inspect static configuration only. The reviewed Deep Agents subagent tool-result path remains unsupported.
+- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#section-11-release-results)
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues

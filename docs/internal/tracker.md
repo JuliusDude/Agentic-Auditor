@@ -124,6 +124,9 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 
 ## Verification log
 
+- Sections 10 and 11 rechecked at `aa0e2e0`. All 29 focused checks, 373 full-suite tests and 126 synthetic labels passed. Recounted six previews across 28 findings. Two untimed evaluations reproduced the published snapshot apart from the scanner revision. The eight-slide pitch package passed its integrity check.
+- [Hosted matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612771) passed all ten wheel builds, installs, test runs and isolated CLI checks. The [scan](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612551) passed its upload and exit gate. [Archive 17196758011](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612551/artifacts/17196758011) matched SHA-256 `321be3fc29bae5bb9b30729dac9d773d1ab0e028d28d6a683870c5e2d522c944`. OASIS SARIF 2.1.0 validation passed with nine rules. Both reports recorded zero findings in 22 scanner files.
+
 - 11.6 Checked all nine rule headings, local documentation links and public counts against the release snapshot. The eight-slide PowerPoint passed package, import and layout checks. The README links the release deck and architecture notes.
 
 - 11.5 Verified archive 17196411943 against its SHA-256, checked SARIF against OASIS 2.1.0 with nine descriptors, and confirmed Markdown reported 22 scanned files and zero findings.
