@@ -1,5 +1,13 @@
 # Public repository evaluation
 
+## Section 7 baseline
+
+Two untimed runs of scanner commit `3f29e75` produced identical [results](../evaluation/baseline-section-7.json). The [review protocol](../evaluation/real_review.md) describes 15 pinned scopes, 26 files and 33 observations. Ten additional scopes were labelled before scanning. Ten scans completed and five reported partial coverage. The scanner supported 14 of 33 observations (42.4%). A successful exit can still omit framework-specific behaviour.
+
+Among supported labels, AGT004 had the sole true positive. There were 12 true negatives, one AGT007 false positive and zero misses. Two further AGT007 alerts were outside the frozen labels. Only AGT004 has a positive example, so its measured precision and recall each rest on one positive. Other rules have no measured recall.
+
+## Original five-scope review
+
 Agentic Auditor scanned 15 pinned Python files across five public MIT-licensed repositories. Of 16 reviewed locations, nine negative controls produced no alerts, one positive destination-review candidate was missed, and six locations exercised unsupported behavior. No alerts fell outside the reviewed locations. The sample had one positive, which limits any inference about accuracy on other projects.
 
 ## Repository results

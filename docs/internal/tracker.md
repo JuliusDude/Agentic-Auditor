@@ -73,11 +73,12 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [x] 7.4 Label reviewed locations before running the scanner, in a separate commit from scanner results. Include AGT005 and AGT006 wherever suitable examples exist, with at least two real positives each for AGT001-004 and AGT007 where they exist. Verify unique labels and source anchors, with duplicate-label validation.
 - [x] 7.5 Freeze labels, source pins and methodology in Git before scoring. Report missing positives as "none found" within the reviewed scope. Keep the original baseline for subsequent comparisons.
 - [x] 7.6 Extend `evaluation/real.py` to report per-rule precision and recall, supported-observation percentage, complete versus partial scan percentage and unadjudicated findings, with undefined metrics shown as N/A.
-- [ ] 7.7 Save two identical untimed baseline runs with scanner commit and dataset digest. Preserve provenance for every subsequent benchmark.
+- [x] 7.7 Save two identical untimed baseline runs with scanner commit and dataset digest. Preserve provenance for every subsequent benchmark.
 
 ## 8. OpenAI Agents SDK adapter
 
 - [ ] 8.1 Pin the SDK version and record supported registration and invocation forms in `docs/rules.md`.
+- [ ] 8.1a Check the pinned agents.decorators.tool form alongside function_tool. Require explicit diagnostics for any unsupported form.
 - [ ] 8.2 Recognize `@function_tool`, including imported and aliased decorators, and explicit tool ownership by agent. Check that section 6 ownership cases pass.
 - [ ] 8.3 Recognize `Runner.run` and `Runner.run_sync` as invocations. Check that external content reaches privileged tools and that multiple agents keep isolated permissions.
 - [ ] 8.4 Preserve cross-file evidence through imported tools and helpers. Verify matching rules and traces across single-file and multi-file fixtures.
@@ -90,6 +91,7 @@ Complete before sections 8 and 9 so their effect is measured against labels they
 - [ ] 9.1 Add AGT008 (critical): MCP server exposing unrestricted shell execution. Distinguish a configured shell launcher from an exposed shell capability. Document that detection relies on recognized server commands and arguments.
 - [ ] 9.2 Add AGT009 (high): MCP server exposing unrestricted filesystem access. Recognize restricted roots and handle Windows and Unix paths.
 - [ ] 9.3 Extend AGT007 to credentials in server `env` and `args`, separating environment references from embedded values. Verify no duplicate finding for the same line.
+- [ ] 9.3a Reproduce the tutorial placeholder false positive with synthetic controls. Verify real-looking synthetic values remain detected and compare the three alerts with the frozen baseline.
 - [ ] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
 - [ ] 9.5 Check that no credential value appears in terminal, Markdown, SARIF or DOT output.
 - [ ] 9.6 Update the hardcoded AGT001-007 coverage text in `auditor/report.py`, the CLI reporting, `docs/rules.md` and SARIF rule metadata.
@@ -121,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 7.7 Two untimed runs at 3f29e75 matched byte for byte. The frozen baseline covers 33 observations across 15 scopes.
 
 - 7.6 Nine evaluation tests and all 310 tests passed. Accuracy excludes unsupported and unadjudicated cases. Reports include scan rates, review digests and Git provenance.
 

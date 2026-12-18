@@ -4,6 +4,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
+### AGT007 flags tutorial placeholders
+
+Run `python -m evaluation.real --omit-timing` with the pinned cache. The [baseline](../../evaluation/baseline-section-7.json) records a false positive at smolagents multiple_tools.py line 27 and two additional alerts at lines 67 and 98 on placeholder-like values. Keep the latter outside the original scoring set. Review line-based detection in auditor/detectors/secrets.py and verify explicit placeholders stay quiet while synthetic credentials remain masked. See [9.3a](tracker.md#9-mcp-configuration-rules).
+
 ### Framework-specific tool registration and graph execution remain partial
 
 - **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. OpenAI coverage anchors are hello_world.py lines 7 and 12 and tools.py lines 26 and 34. The pinned tools example uses agents.decorators.tool. The reviewed Deep Agents subagent tool-result path remains unsupported.
