@@ -4,11 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Sections 2 and 3 are complete. Cross-file traces retain locations for sources, local imports, helper calls and tool operations. The public repository review covered 15 files and 16 labels across five pinned scopes. [Public repository evaluation](../public-repository-evaluation.md) · [Implementation tracker](tracker.md)
-
-Known issues and their starting points are indexed in [bugs.md](bugs.md).
-
-Sections 4 and 5 are complete. Section 5 added new content sources, filesystem approvals, graph guard evidence, tool-result flows, unsupported SDK diagnostics, and explicit nested import roots. AGT004 follows Tavily result URLs, including the pinned Deep Agents destination. Start at 6.1. Freeze the section 7 benchmark before SDK or MCP changes.
+Six framework-neutral scenarios passed the contract check and all 291 tests passed. Next, render the scenarios for LangChain.
 
 ## Decisions and limits
 

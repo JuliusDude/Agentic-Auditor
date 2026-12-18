@@ -58,7 +58,7 @@ Execution order: 6 → 7 → (8 and 9, after the section 7 baseline) → 10 → 
 
 ## 6. Framework conformance fixtures
 
-- [ ] 6.1 Define a framework-neutral fixture spec for tool ownership, content ingress and partial status. Cases: two agents with different tool permissions; imported and aliased registrations; sync and async invocation; agent reassignment and tool-list mutation; external content routed to an unrelated agent. Check that each case states expected findings (rule, file, line), trace shape and scan status.
+- [x] 6.1 Define a framework-neutral fixture spec for tool ownership, content ingress and partial status. Cases: two agents with different tool permissions; imported and aliased registrations; sync and async invocation; agent reassignment and tool-list mutation; external content routed to an unrelated agent. Check that each case states expected findings (rule, file, line), trace shape and scan status.
 - [ ] 6.2 Render the spec for LangChain. Check that every case passes with the original 290 tests and 126 synthetic labels unchanged.
 - [ ] 6.3 Add expected-partial cases for frameworks without an adapter, including unsupported registration that retains existing findings. Check that a case which exits 0 without a diagnostic fails the suite.
 - [ ] 6.4 Extract an adapter interface from `auditor/analysis.py` (agent registration, tool decorator, invocation) and migrate LangChain onto it. Verify identical terminal, Markdown, SARIF and DOT output before and after, and deterministic output across repeated scans.
@@ -121,6 +121,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 6.1 Six framework-neutral scenarios passed the contract check and all 291 tests passed.
 
 - Section 5 hosted verification on `2e100b6`. GitHub Actions reported ten successful Ubuntu and Windows jobs for Python 3.11–3.15, each with a wheel build, wheel install, pytest run, and installed CLI smoke test. The scan, report upload, and exit gate passed. The downloaded archive matched the SHA-256 digest in GitHub's artifact metadata and contained `findings.sarif` and `findings.md`. SARIF 2.1.0 listed AGT001–007 with a successful invocation and no results. The Markdown report recorded a complete scan of 20 files and zero findings. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687) · [Scan run](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
 
