@@ -10,8 +10,7 @@ class Adapter(Protocol):
     def is_factory(self, symbol: str) -> bool: ...
     def registration(self, call: ast.Call) -> ast.expr | None: ...
     def is_tool_decorator(self, decorator: ast.expr, aliases: dict[str, str]) -> bool: ...
-    def invocation(self, call: ast.Call, awaited: bool) -> tuple[str, ast.expr | None] | None: ...
-    def invocation_name(self, call: ast.Call) -> tuple[str, str] | None: ...
+    def invocation(self, call: ast.Call, awaited: bool, symbol: str | None) -> tuple[str, ast.expr | None] | None: ...
 
 
 class LangChain:
@@ -40,7 +39,7 @@ class LangChain:
             return method.value.id, method.attr
         return None
 
-    def invocation(self, call, awaited):
+    def invocation(self, call, awaited, symbol):
         invocation = self.invocation_name(call)
         if not invocation or invocation[1] != ("ainvoke" if awaited else "invoke"):
             return None
@@ -49,7 +48,7 @@ class LangChain:
         return invocation[0], payload
 
 
-LANGCHAIN: Adapter = LangChain()
+LANGCHAIN = LangChain()
 
 
 class OpenAI:
@@ -66,6 +65,16 @@ class OpenAI:
         return qualified(target, aliases) in {
             "agents.function_tool", "agents.tool.function_tool", "agents.decorators.tool",
         }
+
+    def invocation(self, call, awaited, symbol):
+        if symbol != ("agents.Runner.run" if awaited else "agents.Runner.run_sync"):
+            return None
+        keywords = {kw.arg: kw.value for kw in call.keywords}
+        agent = call.args[0] if call.args else keywords.get("starting_agent")
+        if not isinstance(agent, ast.Name):
+            return None
+        payload = call.args[1] if len(call.args) > 1 else keywords.get("input")
+        return agent.id, payload
 
 
 OPENAI = OpenAI()

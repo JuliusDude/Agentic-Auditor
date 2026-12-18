@@ -44,31 +44,42 @@ def test_contract():
             assert finding.trace[-1] == "operation"
 
 
+def render_case(case, factory, actions, tools):
+    lines = [factory, "from tools import read as lookup", "async def main():",
+             *["    " + actions[action] for action in case.actions]]
+    return {"agent.py": "\n".join(lines) + "\n", "tools.py": tools}
+
+
 def langchain(case):
     actions = {
         "register": "bot = build(model, tools=[lookup])",
         "other": "other = build(model, tools=[])",
         "reset": "bot = build(model, tools=[])",
-        "send": "bot.invoke(message)",
-        "await": "await bot.ainvoke(message)",
-        "send-other": "other.invoke(message)",
+        "send": "bot.invoke({'messages': [{'content': requests.get(url).text}]})",
+        "await": "await bot.ainvoke({'messages': [{'content': requests.get(url).text}]})",
+        "send-other": "other.invoke({'messages': [{'content': requests.get(url).text}]})",
         "list": "choices = []",
         "append": "choices.append(lookup)",
         "register-list": "bot = build(model, tools=choices)",
     }
-    lines = [
-        "from langchain.agents import create_agent as build",
-        "from tools import read as lookup",
-        "async def main():",
-        *["    " + actions[action] for action in case.actions],
-    ]
-    for index, line in enumerate(lines):
-        if "(message)" in line:
-            lines[index] = line.replace("message", "{'messages': [{'content': requests.get(url).text}]}")
-    return {
-        "agent.py": "\n".join(lines) + "\n",
-        "tools.py": "@tool\ndef read(name):\n    return open(name).read()\n",
+    return render_case(case, "from langchain.agents import create_agent as build", actions,
+                       "@tool\ndef read(name):\n    return open(name).read()\n")
+
+
+def openai(case):
+    actions = {
+        "register": "bot = Bot(name='a', tools=[lookup])",
+        "other": "other = Bot(name='b')",
+        "reset": "bot = Bot(name='c')",
+        "send": "Run.run_sync(bot, requests.get(url).text)",
+        "await": "await Run.run(starting_agent=bot, input=requests.get(url).text)",
+        "send-other": "Run.run_sync(other, requests.get(url).text)",
+        "list": "choices = []",
+        "append": "choices.append(lookup)",
+        "register-list": "bot = Bot(name='a', tools=choices)",
     }
+    return render_case(case, "from agents import Agent as Bot, Runner as Run", actions,
+                       "from agents import function_tool as expose\n@expose\ndef read(name): return open(name).read()\n")
 
 
 def check_case(root, case, files):
@@ -85,8 +96,9 @@ def check_case(root, case, files):
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
-def test_langchain(tmp_path, case):
-    check_case(tmp_path, case, langchain(case))
+@pytest.mark.parametrize("renderer", [langchain, openai])
+def test_framework(tmp_path, case, renderer):
+    check_case(tmp_path, case, renderer(case))
 
 
 @pytest.mark.parametrize("entry", [
