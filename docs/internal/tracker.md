@@ -112,17 +112,19 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 11.3 Publish per-rule detection and remediation metrics.
 - [x] 11.4 Verify clean installation across the supported Python versions and the hosted GitHub Actions workflows.
 - [x] 11.5 Validate the uploaded SARIF and Markdown artifacts.
-- [ ] 11.6 Update the README, rule catalogue, architecture notes and pitch material with verified results only.
+- [x] 11.6 Update the README, rule catalogue, architecture notes and pitch material with verified results only.
 
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
 
-OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9.
+Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration checks.
 - [ ] Assess TypeScript and browser extension scope separately.
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 11.6 Checked all nine rule headings, local documentation links and public counts against the release snapshot. The eight-slide PowerPoint passed package, import and layout checks. The README links the release deck and architecture notes.
 
 - 11.5 Verified archive 17196411943 against its SHA-256, checked SARIF against OASIS 2.1.0 with nine descriptors, and confirmed Markdown reported 22 scanned files and zero findings.
 

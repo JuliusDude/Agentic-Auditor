@@ -2,6 +2,8 @@
 
 An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to the capabilities of the receiving LangChain or OpenAI agent. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
 
+[Product pitch deck](docs/agentic-auditor-pitch.pptx) · [Architecture](docs/internal/IMPLEMENTATION_PLAN.md#release-architecture) · [Release validation](docs/release-validation.md#sections-10-and-11)
+
 ## Rule coverage
 
 | Rule | What the scanner checks | Default severity |
@@ -77,7 +79,9 @@ From the checkout, run the hand-labelled Python examples through the offline sca
 uv run --offline python -m evaluation.run all
 ```
 
-The release scanner matched all 126 existing synthetic labels. The previously missed asynchronous shell call, assembled password and access-token example are now regression cases. The [evaluation report](docs/evaluation.md) preserves the earlier held-out scores and records the release rerun. See the [release checks](docs/release-validation.md) for the verified environment and artifacts.
+The release passed 373 tests and matched all 126 synthetic labels. The [public review](docs/public-repository-evaluation.md#section-11-release-results) covered 20 of 33 observations across 15 selected repository scopes. Four scans were partial. The only labelled positive was an HTTP destination case.
+
+Six of 28 reviewed fixture findings received a patch preview. All six patches applied, cleared their target finding and passed the approved-input check. See the [per-rule remediation results](docs/evaluation.md#per-rule-remediation-rates).
 
 ## Contributing
 

@@ -12,6 +12,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Truncated AGT008 catalogue heading
+
+Section 11.6 found a fragment above the shell rule in docs/rules.md. Restored the heading and checked that AGT001 through AGT009 occur once each in order.
+
 ### AGT007 flagged tutorial placeholders
 
 The frozen smolagents case at multiple_tools.py line 27 is now a true negative. Two additional alerts at lines 67 and 98 cleared in both evaluation runs. Section 9.3a covers mixed lines and longer values in tests/test_rule_integration.py.

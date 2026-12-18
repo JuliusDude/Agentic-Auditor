@@ -2,6 +2,8 @@
 
 The scanner parses Python source without importing it. A complete run means that the supported checks finished. Dynamic behavior, unfamiliar APIs and other unsupported syntax can still lead to missed findings.
 
+The [release evaluation](public-repository-evaluation.md#section-11-release-results) lists supported and unsupported observations for AGT001 through AGT009. The [remediation checks](evaluation.md#per-rule-remediation-rates) measure preview availability, patch application, targeted resolution and approved behaviour separately.
+
 ## Implementation workflow
 
 The model must read [context.md](internal/context.md), [bugs.md](internal/bugs.md), and [tracker.md](internal/tracker.md) at the start of a work session or when resuming an interrupted task. The context summarizes the project and where to resume. The issue log points to known problem areas. The tracker records the work order and verification required for each item.
@@ -95,10 +97,9 @@ Python assignments also receive two syntax checks. The scanner recognizes bounde
 
 In MCP server configurations, AGT007 checks credential names in `env`, paired or inline argument values and Authorization headers, including credentials in disabled configurations. Pure variable references are excluded from the structural check. Reports deduplicate by physical line. Malformed JSON and duplicate keys produce partial status 2. The Python line check masks exact quoted tutorial placeholders such as `your_api_key`.
 
-cess (critical)
+## AGT008 · Broad MCP shell access (critical)
 
 The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
-
 
 ## AGT009 · Broad MCP filesystem access (high)
 

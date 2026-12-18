@@ -1,6 +1,15 @@
 # Agentic Auditor implementation plan
 
-Based on [the project brief](./Project%20Doc%20Agentic%20Auditor.md), sections 1–10. The workspace currently contains the brief and no implementation. The schedule, tooling and rule defaults below are proposals.
+Based on [the project brief](./Project%20Doc%20Agentic%20Auditor.md), sections 1–10. The original planning assumptions follow this release summary.
+
+## Release architecture
+
+1. The [scanner](../../auditor/scanner.py) reads bounded local files. Credential checks run independently of Python analysis. The [MCP detector](../../auditor/detectors/mcp.py) inspects configuration without starting a server.
+2. The [project index](../../auditor/project.py) resolves explicit local imports. [Framework adapters](../../auditor/frameworks.py) recognize LangChain and OpenAI registrations and calls. [Analysis](../../auditor/analysis.py) binds capabilities to individual agents and follows supported helpers.
+3. Evidence traces link an external source to a message or tool result, the receiving agent, registration, any recognized approval and the operation. Terminal, Markdown and SARIF reports share the scan result. The permission graph uses AGT006 traces.
+4. The scanner offers review-only patches for selected AGT001 through AGT005 forms. Tests apply patches to disposable fixtures. The bundled demo uses an in-memory outbox. See the [release checks](../release-validation.md#sections-10-and-11).
+
+## Original proposal
 
 **Build one complete case first.** A developer should be able to see which external text reached which agent, which action that agent could request, and where to require authorization. The key test is whether the scanner stays quiet when the same tool belongs to a different agent.
 

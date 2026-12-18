@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified archive 17196411943 against its SHA-256, checked SARIF against OASIS 2.1.0 with nine descriptors, and confirmed Markdown reported 22 scanned files and zero findings. Next, refresh the release documentation and pitch deck.
+Sections 1 through 11 are complete. Review the deferred decisions in [tracker.md](tracker.md#deferred-decisions) before adding a milestone. Four public scopes remain partial. See [bugs.md](bugs.md) for reproductions.
 
 ## Decisions and limits
 
@@ -14,6 +14,6 @@ Verified archive 17196411943 against its SHA-256, checked SARIF against OASIS 2.
 
 ## Last verified
 
-Section 5 was pushed to GitHub `main` at `2e100b6`. All ten hosted Windows and Ubuntu jobs for Python 3.11–3.15 passed. The uploaded SARIF and Markdown reports both recorded a complete scan with zero findings. [Test matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531687) · [Report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50146531513/artifacts/17158094884)
+The [release checks](../release-validation.md#sections-10-and-11) at f83fccc passed all ten hosted Windows and Ubuntu jobs for Python 3.11 through 3.15. The archive digest matched. SARIF and Markdown reported a complete scan of 22 scanner files with zero findings.
 
-All 373 local tests and 126 synthetic labels passed. The [section 9 recheck](../public-repository-evaluation.md#section-9-recheck) covers 20 of 33 observations. Eleven scopes completed and four were partial. Only AGT004 has a labelled positive. Keep the [section 7 baseline](../../evaluation/baseline-section-7.json) and original classifications frozen. AGT008 and AGT009 inspect recognized MCP command lines. Runtime tool discovery remains partial.
+All 373 local tests and 126 synthetic labels passed. The [section 11 recheck](../public-repository-evaluation.md#section-11-release-results) covers 20 of 33 observations. Eleven scopes completed and four were partial. Only AGT004 has a labelled positive. Keep the [section 7 baseline](../../evaluation/baseline-section-7.json) and original classifications frozen. AGT008 and AGT009 inspect recognized MCP command lines. Runtime tool discovery remains partial.
