@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-All 52 focused tests, 373 total tests and 126 synthetic labels passed. OASIS SARIF 2.1.0 validated findings, clean and partial reports. Two identical untimed runs covered 20 of 33 public observations. Next, begin 10.1 with behaviour checks for AGT001–004.
+Verify approved inputs for five reviewed AGT001 through AGT004 patches. Focused checks passed and the full suite recorded 373 passed. Next, verify targeted AGT005 resolution and residual findings.
 
 ## Decisions and limits
 

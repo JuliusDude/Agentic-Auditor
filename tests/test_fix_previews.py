@@ -1,7 +1,9 @@
 """Only apply patches to disposable, synthetic files. Never execute the scanned code."""
 
 import ast
+import sqlite3
 import subprocess
+from unittest.mock import Mock, mock_open
 
 import pytest
 
@@ -54,8 +56,40 @@ def test_reviewable_patch_applies_and_rescans(tmp_path, rule, module, policy, ca
     subprocess.run(["git", "apply", "--unidiff-zero", "-"], cwd=tmp_path,
                    input=patch.encode(), check=True)
     assert path.read_text() == fixture(module, policy, revised)
-    ast.parse(path.read_text())
     assert scan(tmp_path).exit_code == 0
+    check_approved_lookup(module, policy, revised)
+
+
+def check_approved_lookup(module, policy, revised):
+    # Compile only the reviewed test constants after exact patch equality.
+    function = ast.parse(fixture(module, policy, revised)).body[1]
+    client = Mock()
+    reader = mock_open(read_data="quarterly summary")
+    namespace = {module: client, "open": reader}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "<reviewed fixture>", "exec"), namespace)
+    lookup = namespace["lookup"]
+    if module == "subprocess":
+        assert lookup("clock") is client.run.return_value
+        client.run.assert_called_once_with(["date"], shell=False)
+    elif module == "sqlite3":
+        database = sqlite3.connect(":memory:")
+        try:
+            database.execute("CREATE TABLE books (title TEXT, author TEXT)")
+            database.execute("INSERT INTO books VALUES (?, ?)", ("Book", "O'Brien"))
+            client.connect.return_value = database
+            assert lookup("O'Brien").fetchall() == [("Book",)]
+        finally:
+            database.close()
+    elif module == "os":
+        assert lookup("summary").read() == "quarterly summary"
+        reader.assert_called_once_with("reports/summary.txt")
+    elif module == "requests":
+        assert lookup("docs") is client.get.return_value
+        client.get.assert_called_once_with("https://docs.invalid/start", allow_redirects=False)
+    else:
+        assert module == "httpx"
+        assert lookup("home") is client.get.return_value
+        client.get.assert_called_once_with("https://example.invalid", follow_redirects=False)
 
 
 @pytest.mark.parametrize("rule,module,policy,call", [
