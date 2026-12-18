@@ -8,7 +8,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 - **Observed** — The pinned public scopes still report partial coverage for runtime MCP tool lists and unsupported SDK entry points. The reviewed Deep Agents subagent tool-result path remains unsupported.
 - **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#coverage-diagnostic-recheck)
-- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). Selecting the next SDK or MCP adapter is a [deferred decision](tracker.md#deferred-decisions).
+- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues
 

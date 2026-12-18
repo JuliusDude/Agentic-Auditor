@@ -8,7 +8,7 @@ Sections 2 and 3 are complete. Cross-file traces retain locations for sources, l
 
 Known issues and their starting points are indexed in [bugs.md](bugs.md).
 
-Sections 4 and 5 are complete. Section 5 added new content sources, filesystem approvals, graph guard evidence, tool-result flows, unsupported SDK diagnostics, and explicit nested import roots. AGT004 follows Tavily result URLs, including the pinned Deep Agents destination. The tracker now lists deferred decisions for the next milestone.
+Sections 4 and 5 are complete. Section 5 added new content sources, filesystem approvals, graph guard evidence, tool-result flows, unsupported SDK diagnostics, and explicit nested import roots. AGT004 follows Tavily result URLs, including the pinned Deep Agents destination. Start at 6.1. Freeze the section 7 benchmark before SDK or MCP changes.
 
 ## Decisions and limits
 

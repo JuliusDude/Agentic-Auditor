@@ -54,11 +54,69 @@ Work through the unchecked items in order. Items in each milestone are small eno
 - [x] Support explicitly configured nested package source roots. Verified shared-package resolution and relative re-exports, duplicate names, and invalid path handling through the scanner and CLI.
 - [x] Push section 5 to `main` and verify the hosted test matrix and scan reports on `2e100b6`.
 
+Execution order: 6 → 7 → (8 and 9, after the section 7 baseline) → 10 → 11.
+
+## 6. Framework conformance fixtures
+
+- [ ] 6.1 Define a framework-neutral fixture spec for tool ownership, content ingress and partial status. Cases: two agents with different tool permissions; imported and aliased registrations; sync and async invocation; agent reassignment and tool-list mutation; external content routed to an unrelated agent. Check that each case states expected findings (rule, file, line), trace shape and scan status.
+- [ ] 6.2 Render the spec for LangChain. Check that every case passes with the original 290 tests and 126 synthetic labels unchanged.
+- [ ] 6.3 Add expected-partial cases for frameworks without an adapter, including unsupported registration that retains existing findings. Check that a case which exits 0 without a diagnostic fails the suite.
+- [ ] 6.4 Extract an adapter interface from `auditor/analysis.py` (agent registration, tool decorator, invocation) and migrate LangChain onto it. Verify identical terminal, Markdown, SARIF and DOT output before and after, and deterministic output across repeated scans.
+
+## 7. Blind-labelled public repository expansion
+
+Complete before sections 8 and 9 so their effect is measured against labels they did not shape.
+
+- [ ] 7.1 Separate positive, negative and unadjudicated classifications from supported and unsupported status. Preserve the ten classified observations and review the six coverage observations independently. Exclude unadjudicated and unsupported cases from accuracy metrics.
+- [ ] 7.2 Anchor OpenAI registration and invocation coverage at hello_world.py lines 7 and 12 and tools.py lines 26 and 34. Check support or explicit diagnostics at each location.
+- [ ] 7.3 Pin 10 to 15 additional permissively licensed Python agent example repositories by revision, scope and SHA-256 in evaluation/real_repositories.json. Include public MCP configurations where available.
+- [ ] 7.4 Label reviewed locations before running the scanner, in a separate commit from scanner results. Include AGT005 and AGT006 wherever suitable examples exist, with at least two real positives each for AGT001-004 and AGT007 where they exist. Verify unique labels and source anchors, with duplicate-label validation.
+- [ ] 7.5 Freeze labels, source pins and methodology in Git before scoring. Report missing positives as "none found" within the reviewed scope. Keep the original baseline for subsequent comparisons.
+- [ ] 7.6 Extend `evaluation/real.py` to report per-rule precision and recall, supported-observation percentage, complete versus partial scan percentage and unadjudicated findings, with undefined metrics shown as N/A.
+- [ ] 7.7 Save two identical untimed baseline runs with scanner commit and dataset digest. Preserve provenance for every subsequent benchmark.
+
+## 8. OpenAI Agents SDK adapter
+
+- [ ] 8.1 Pin the SDK version and record supported registration and invocation forms in `docs/rules.md`.
+- [ ] 8.2 Recognize `@function_tool`, including imported and aliased decorators, and explicit tool ownership by agent. Check that section 6 ownership cases pass.
+- [ ] 8.3 Recognize `Runner.run` and `Runner.run_sync` as invocations. Check that external content reaches privileged tools and that multiple agents keep isolated permissions.
+- [ ] 8.4 Preserve cross-file evidence through imported tools and helpers. Verify matching rules and traces across single-file and multi-file fixtures.
+- [ ] 8.5 Keep partial diagnostics for handoffs, streaming and dynamic tool lists. Verify status 2 with existing findings retained.
+- [ ] 8.6 Confirm the adapter does not import or run the target SDK. Verify by scanning with the SDK uninstalled.
+- [ ] 8.7 Re-run the public evaluation. Verify against the section 7 baseline that unsupported locations become correctly labelled supported ones rather than going silent, and that the original 290 tests and 126 labels still pass.
+
+## 9. MCP configuration rules
+
+- [ ] 9.1 Add AGT008 (critical): MCP server exposing unrestricted shell execution. Distinguish a configured shell launcher from an exposed shell capability. Document that detection relies on recognized server commands and arguments.
+- [ ] 9.2 Add AGT009 (high): MCP server exposing unrestricted filesystem access. Recognize restricted roots and handle Windows and Unix paths.
+- [ ] 9.3 Extend AGT007 to credentials in server `env` and `args`, separating environment references from embedded values. Verify no duplicate finding for the same line.
+- [ ] 9.4 Report malformed JSON as an explicit diagnostic with partial status.
+- [ ] 9.5 Check that no credential value appears in terminal, Markdown, SARIF or DOT output.
+- [ ] 9.6 Update the hardcoded AGT001-007 coverage text in `auditor/report.py`, the CLI reporting, `docs/rules.md` and SARIF rule metadata.
+- [ ] 9.7 Add positive, negative and ambiguous fixtures. Extend evaluation and SARIF tests for AGT008 and AGT009, validate OASIS 2.1.0 and compare with baseline allowing documented AGT007 changes.
+
+## 10. Remediation verification
+
+Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patch application, syntax validity, clean rescan for AGT001-004, original source untouched, manual guidance for uncertain changes, credential suppression, blocked unauthorized sends, exact approval, and approval reuse.
+
+- [ ] 10.1 Add behaviour-preservation checks for AGT001-004: the patched tool still performs its legitimate operation on an approved input.
+- [ ] 10.2 Define AGT005 success as resolution of the targeted finding with legitimate sends preserved and the expected residual findings (the guarded demo keeps AGT006 medium and AGT007). Verify on the demo.
+- [ ] 10.3 Record per-rule rates in docs/evaluation.md. Divide previews by reviewed findings, applied patches by previews, targeted resolutions by applied patches and behaviour checks passed by checks attempted. Use N/A for empty denominators.
+
+## 11. Release validation and benchmark publication
+
+- [ ] 11.1 Run the full regression suite and the 126 synthetic labels.
+- [ ] 11.2 Re-run the expanded public evaluation and compare with the section 7 baseline.
+- [ ] 11.3 Publish per-rule detection and remediation metrics.
+- [ ] 11.4 Verify clean installation across the supported Python versions and the hosted GitHub Actions workflows.
+- [ ] 11.5 Validate the uploaded SARIF and Markdown artifacts.
+- [ ] 11.6 Update the README, rule catalogue, architecture notes and pitch material with verified results only.
+
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
 
-- [ ] Choose the next SDK or MCP coverage target after building shared conformance fixtures.
+OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9.
 - [ ] Assess TypeScript and browser extension scope separately.
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
