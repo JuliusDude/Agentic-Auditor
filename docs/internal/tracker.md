@@ -107,7 +107,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 11. Release validation and benchmark publication
 
-- [ ] 11.1 Run the full regression suite and the 126 synthetic labels.
+- [x] 11.1 Run the full regression suite and the 126 synthetic labels.
 - [ ] 11.2 Re-run the expanded public evaluation and compare with the section 7 baseline.
 - [ ] 11.3 Publish per-rule detection and remediation metrics.
 - [ ] 11.4 Verify clean installation across the supported Python versions and the hosted GitHub Actions workflows.
@@ -123,6 +123,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 11.1 Release run at 46f1a22 passed 373 tests and matched all 126 synthetic labels across the 28, 42 and 56 case splits.
 
 - 10.3 Recounted 28 initial findings on 21 inputs. Six previews applied, cleared their targets and passed all six approved-input scenarios. Per-rule denominators match the fixture recount.
 

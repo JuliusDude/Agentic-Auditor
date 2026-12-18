@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Recounted 28 initial findings on 21 inputs. Six previews applied, cleared their targets and passed all six approved-input scenarios. Per-rule denominators match the fixture recount. Next, run release regressions and synthetic labels.
+Release run at 46f1a22 passed 373 tests and matched all 126 synthetic labels across the 28, 42 and 56 case splits. Next, compare the expanded evaluation with section 7.
 
 ## Decisions and limits
 
