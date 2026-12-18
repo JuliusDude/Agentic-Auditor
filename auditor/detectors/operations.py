@@ -177,7 +177,7 @@ def classify(name: str, receiver: Value, args: list[Value],
 class Parameters(ast.NodeVisitor):
     """Forward propagation with isolated bindings for each helper call."""
 
-    def __init__(self, fn, scope, warn, local, *, bound=None, via=(), budget=None):
+    def __init__(self, fn, scope, warn, local, *, bound=None, via=(), budget=None, context_first=False):
         self.fn = fn
         self.scope = scope
         self.aliases = scope.aliases.copy()
@@ -192,7 +192,9 @@ class Parameters(ast.NodeVisitor):
         self.approval_calls = []
         self.returns = []
         args = fn.args
-        for param in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
+        positional = args.posonlyargs + args.args
+        context = positional[0] if context_first and positional else None
+        for param in [*positional, *args.kwonlyargs, args.vararg, args.kwarg]:
             if param:
                 self.aliases.pop(param.arg, None)
                 self.helpers.pop(param.arg, None)
@@ -200,7 +202,7 @@ class Parameters(ast.NodeVisitor):
                 if bound is not None:
                     self.values[param.arg] = bound[param.arg]
                 else:
-                    self.values[param.arg] = (UNKNOWN if injected(param.annotation, scope.aliases)
+                    self.values[param.arg] = (UNKNOWN if param is context or injected(param.annotation, scope.aliases)
                                               else Value(frozenset({param.lineno})))
 
     def run(self):

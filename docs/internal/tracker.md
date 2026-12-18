@@ -121,7 +121,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 13. Pydantic AI
 
-- [ ] 13.1 Bind instance decorators and trace sync and async calls. Check ownership, injected context and partial cases.
+- [x] 13.1 Bind instance decorators and trace sync and async calls. Check ownership, injected context and partial cases.
 - [ ] 13.2 Recheck pinned Pydantic examples and record remaining limits.
 
 ## 14. Live replay
@@ -138,6 +138,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 13.1 Pydantic instance ownership and direct calls passed 52 focused checks, 380 tests and 126 synthetic labels.
 
 - 12.2 Both offline runs matched zero of four historical positives. Standalone tool classes lack recognized registration.
 

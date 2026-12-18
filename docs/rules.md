@@ -130,8 +130,12 @@ The static adapter targets [openai-agents 0.4.2](https://pypi.org/project/openai
 - Use `await Runner.run(agent, input)` or `Runner.run_sync(agent, input)`. Both accept `starting_agent=` and `input=` in the static model.
 - Handoffs, streamed runs, unknown decorators on registered tools and dynamic lists require partial diagnostics. See the [pinned examples](https://github.com/openai/openai-agents-python/tree/459fa525129d34dbfebe025669888b609bea59de/examples/basic).
 
+## Pydantic AI
+
+The scanner binds `@agent.tool` and `@agent.tool_plain` to the instance at decoration time. The first positional argument of `tool` is injected context. The scanner follows direct `run_sync` and awaited `run` calls with positional input or `user_prompt=`. Literal constructor tool lists also use the shared local import resolver. Streaming, dynamic toolsets and unsupported call contexts can produce partial diagnostics. Instance decorators currently model direct message ingress. Arbitrary dependency methods and tool-result routing between decorated functions remain outside coverage.
+
 ## Coverage limits
 
 The rules use names and syntax without runtime type resolution. Cross-file analysis covers explicit local imports and bounded helper calls. Wildcard imports, custom module search paths, runtime bindings, complex control flow and other SDKs can reduce coverage. Unresolved registrations, argument unpacking at recognized operations and nested sends can produce explicit diagnostics. Other unsupported patterns may be silent. Review findings in context before drawing conclusions about exploitability or safety.
 
-Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and Pydantic AI `Agent` produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)
+Calls through recognized imports of LangGraph `StateGraph`, Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and unsupported Pydantic AI calls produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)

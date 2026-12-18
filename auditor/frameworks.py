@@ -78,3 +78,36 @@ class OpenAI:
 
 
 OPENAI = OpenAI()
+
+
+class PydanticAI:
+    def is_factory(self, symbol):
+        return symbol == "pydantic_ai.Agent"
+
+    def registration(self, call):
+        if any(kw.arg is None or kw.arg == "toolsets" for kw in call.keywords):
+            return None
+        return next((kw.value for kw in call.keywords if kw.arg == "tools"), ast.List(elts=[]))
+
+    def tool_method(self, decorator):
+        target = decorator.func if isinstance(decorator, ast.Call) else decorator
+        if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                and target.attr in {"tool", "tool_plain"}):
+            return target
+        return None
+
+    def is_tool_decorator(self, decorator, aliases):
+        return self.tool_method(decorator) is not None
+
+    def invocation(self, call, awaited, symbol):
+        method = call.func
+        if not isinstance(method, ast.Attribute) or not isinstance(method.value, ast.Name):
+            return None
+        if method.attr != ("run" if awaited else "run_sync"):
+            return None
+        prompt = call.args[0] if call.args else next(
+            (kw.value for kw in call.keywords if kw.arg == "user_prompt"), None)
+        return method.value.id, prompt
+
+
+PYDANTIC = PydanticAI()

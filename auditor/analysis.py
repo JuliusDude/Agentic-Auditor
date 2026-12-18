@@ -7,7 +7,7 @@ from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
 from .finding import Finding
-from .frameworks import LANGCHAIN, OPENAI, Adapter
+from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, Adapter
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
@@ -114,6 +114,31 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
     def warn(node, reason, diagnostic_file=None):
         diagnostics.append(f"{diagnostic_file or file}:{node.lineno}: {reason}")
 
+    def instance_binding(method, scope):
+        if isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name):
+            binding = scope.agents.get(method.value.id)
+            if binding and binding.adapter is PYDANTIC:
+                return binding
+        return None
+
+    def register_decorated(fn, scope, has_store):
+        for decorator in fn.decorator_list:
+            method = PYDANTIC.tool_method(decorator)
+            binding = instance_binding(method, scope)
+            if not binding:
+                continue
+            if len(fn.decorator_list) > 1 or (isinstance(decorator, ast.Call) and decorator.args):
+                warn(decorator, "unsupported Pydantic tool decorator")
+                continue
+            local = {name for name, line in transforms.items() if line < fn.lineno}
+            caps = tools.inspect_tool(fn, decorator.lineno, has_store, scope, warn, local,
+                                      file=file, registration_file=file,
+                                      context_first=method.attr == "tool")
+            binding.capabilities.extend(caps)
+            for cap in caps:
+                if not cap.guarded:
+                    yield tools.finding(file, cap, source, fn, scope.aliases)
+
     def warn_unhandled_calls(node, scope, handled=None):
         for call in ast.walk(node):
             if not isinstance(call, ast.Call) or call is handled:
@@ -122,6 +147,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             sdk = scope.sdk_entry_point(method)
             if sdk is not None:
                 warn(call, f"unsupported agent SDK entry point: {sdk}")
+            elif instance_binding(method, scope) and method.attr in {
+                "run", "run_sync", "run_stream", "run_stream_sync", "iter", "tool", "tool_plain",
+            }:
+                warn(call, f"unsupported Pydantic agent call: {method.attr}")
             elif LANGCHAIN.is_factory(operations.qualified(method, scope.aliases)):
                 warn(call, "unsupported agent registration")
             elif invocation := LANGCHAIN.invocation_name(call):
@@ -148,11 +177,17 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     yield from visit(statement.body, scope, has_store)
                     continue
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield from register_decorated(statement, scope, has_store)
                 scope.forget(statement.name)
                 scope.functions[statement.name] = (statement, has_store)
+                # Function bodies are analyzed independently. A registration inside
+                # an uncalled function must not mutate an outer agent.
+                copies = {}
+                for binding in scope.agents.values():
+                    copies[id(binding)] = AgentBinding(binding.adapter, binding.capabilities.copy())
                 nested = Scope(aliases=scope.aliases.copy(), fixed_maps=scope.fixed_maps.copy(),
                                functions=scope.functions.copy(), lists=scope.lists.copy(),
-                               agents=scope.agents.copy(), imports=scope.imports.copy(),
+                               agents={k: copies[id(v)] for k, v in scope.agents.items()}, imports=scope.imports.copy(),
                                module=module, project=project)
                 args = statement.args
                 params = {a.arg for a in args.args + args.posonlyargs + args.kwonlyargs}
@@ -181,8 +216,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             deep_entry = (factory == "deepagents.create_deep_agent"
                           and scope.sdk_entry_point(value.func) is not None)
             sdk = scope.sdk_entry_point(value.func) if isinstance(value, ast.Call) else None
-            adapter = OPENAI if OPENAI.is_factory(sdk) else LANGCHAIN
-            if adapter is OPENAI or LANGCHAIN.is_factory(factory) or deep_entry:
+            adapter = next((a for a in (OPENAI, PYDANTIC) if a.is_factory(sdk)), LANGCHAIN)
+            if adapter is not LANGCHAIN or LANGCHAIN.is_factory(factory) or deep_entry:
                 warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
                 if adapter is OPENAI:
                     for kw in value.keywords:
@@ -265,7 +300,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             invocation = None
             if isinstance(call, ast.Call):
                 symbol = scope.sdk_entry_point(call.func)
-                adapter = OPENAI if symbol else LANGCHAIN
+                binding = instance_binding(call.func, scope)
+                adapter = binding.adapter if binding else (OPENAI if symbol else LANGCHAIN)
                 invocation = adapter.invocation(call, call is not value, symbol)
             if (invocation and invocation[0] in scope.agents
                     and scope.agents[invocation[0]].adapter is adapter):

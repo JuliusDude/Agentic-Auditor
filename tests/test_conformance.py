@@ -102,7 +102,7 @@ def test_framework(tmp_path, case, renderer):
 
 
 @pytest.mark.parametrize("entry", [
-    "pydantic_ai.Agent", "langgraph.graph.StateGraph",
+    "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
 ])
 def test_partial_sdk_retains_independent_findings(tmp_path, entry):

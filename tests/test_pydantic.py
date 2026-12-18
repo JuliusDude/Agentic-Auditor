@@ -1,0 +1,67 @@
+import pytest
+
+from auditor.scanner import scan
+
+
+def analyze(root, source):
+    (root / "agent.py").write_text("from pydantic_ai import Agent as Bot\n" + source)
+    return scan(root)
+
+
+@pytest.mark.parametrize("invocation", [
+    "alias.run_sync(user_prompt=requests.get(url).text)",
+    "await alias.run(requests.get(url).text)",
+])
+def test_instance_ownership_and_rebinding(tmp_path, invocation):
+    result = analyze(tmp_path, f"""async def main():
+    agent = Bot[Deps, str](model)
+    alias = agent
+    @agent.tool
+    async def read(ctx, name):
+        open(ctx)
+        return open(name)
+    agent = Bot(model)
+    agent.run_sync(requests.get(url).text)
+    {invocation}
+""")
+    assert not result.diagnostics
+    assert [(f.rule_id, f.line) for f in result.findings] == [("AGT003", 8), ("AGT006", 11)]
+    assert [(step.kind, step.line) for step in result.findings[-1].trace[-2:]] == [
+        ("registration", 5), ("operation", 8),
+    ]
+
+
+def test_plain_decorator_uses_first_input_and_isolates_agents(tmp_path):
+    result = analyze(tmp_path, """bot = Bot(model)
+other = Bot(model)
+@bot.tool_plain()
+def read(name): return open(name)
+other.run_sync(requests.get(url).text)
+""")
+    assert not result.diagnostics
+    assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+@pytest.mark.parametrize("extra", [
+    "other = Bot(model, tools=dynamic())",
+    "bot.run_stream(prompt)",
+    "bot.tool_plain(dynamic)",
+    "other = Bot(model, toolsets=dynamic)",
+])
+def test_unsupported_keeps_registered_findings(tmp_path, extra):
+    result = analyze(tmp_path, """bot = Bot(model)
+@bot.tool_plain
+def read(name): return open(name)
+""" + extra)
+    assert result.exit_code == 2
+    assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+def test_nested_registration_does_not_leak(tmp_path):
+    result = analyze(tmp_path, """bot = Bot(model)
+def setup():
+    @bot.tool_plain
+    def read(name): return open(name)
+bot.run_sync(requests.get(url).text)
+""")
+    assert [f.rule_id for f in result.findings] == ["AGT003"]

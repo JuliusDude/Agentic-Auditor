@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Both offline runs matched zero of four historical positives. Standalone tool classes lack recognized registration. Next, bind Pydantic instance tools.
+Pydantic instance ownership and direct calls passed 52 focused checks, 380 tests and 126 synthetic labels. Next, recheck both pinned examples.
 
 ## Decisions and limits
 

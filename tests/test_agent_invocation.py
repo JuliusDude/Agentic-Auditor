@@ -94,7 +94,7 @@ def test_unsupported_agent_usage_reports_partial_scan(tmp_path, statement, line,
     ("import deepagents as sdk\nagent = sdk.create_deep_agent()", "deepagents.create_deep_agent"),
     ("import agents\nagent = agents.Runner.run_streamed(bot, prompt)", "agents.Runner.run_streamed"),
     ("from agents import Runner as R\nresult = R.run_sync(agent, 'review')", "agents.Runner.run_sync"),
-    ("from pydantic_ai import Agent as Bot\nbot = Bot[Deps, str](model)", "pydantic_ai.Agent"),
+    ("from pydantic_ai import Agent as Bot\nreturn_agent(Bot[Deps, str](model))", "pydantic_ai.Agent"),
 ])
 def test_unsupported_sdk_entry_points_report_partial_scan(tmp_path, source, symbol):
     (tmp_path / "agent.py").write_text(source, encoding="utf-8")

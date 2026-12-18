@@ -80,10 +80,11 @@ def approved(fn, body, call, api):
 
 
 def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
-                 local: set[str], *, file=None, registration_file=None) -> list[Capability]:
+                 local: set[str], *, file=None, registration_file=None,
+                 context_first=False) -> list[Capability]:
     """Match parameter-sensitive operations and independently check privileged actions."""
     found = []
-    parameters = Parameters(fn, scope, warn, local)
+    parameters = Parameters(fn, scope, warn, local, context_first=context_first)
     parameters.run()
     args = {arg.arg for arg in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
     for owner, call, api, via, operation_file in parameters.approval_calls:
