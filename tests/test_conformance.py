@@ -108,3 +108,14 @@ def test_silent_success_fails_partial_contract(tmp_path):
     case = Scenario("silent", (), (), 2, "unsupported registration")
     with pytest.raises(AssertionError):
         check_case(tmp_path, case, {"agent.py": "pass\n"})
+
+
+@pytest.mark.parametrize("source, expected", [
+    ("tool", True), ("alias('read')", True), ("other.tool", False),
+])
+def test_langchain_decorator(source, expected):
+    import ast
+    from auditor.frameworks import LANGCHAIN
+
+    decorator = ast.parse(source, mode="eval").body
+    assert LANGCHAIN.is_tool_decorator(decorator, {"alias": "langchain.tools.tool"}) is expected

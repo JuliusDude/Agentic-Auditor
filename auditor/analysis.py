@@ -7,14 +7,10 @@ from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
 from .finding import Finding
+from .frameworks import LANGCHAIN
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
-AGENT_INVOCATIONS = {"invoke", "ainvoke"}
-UNSUPPORTED_INVOCATIONS = {
-    "batch", "abatch", "batch_as_completed", "abatch_as_completed",
-    "stream", "astream", "astream_events", "astream_log",
-}
 UNSUPPORTED_SDK_ENTRY_POINTS = {
     "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
@@ -106,7 +102,6 @@ def module_scope(module: Module, project: ProjectIndex | None) -> Scope:
 
 def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[str],
             project: ProjectIndex | None = None):
-    factories = {"create_agent", "langchain.agents.create_agent"}
     transforms = local_transforms(tree)
     module = project.modules[file] if project is not None else Module(file, tree, source)
 
@@ -121,12 +116,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             sdk = scope.unsupported_sdk_entry_point(method)
             if sdk is not None:
                 warn(call, f"unsupported agent SDK entry point: {sdk}")
-            elif operations.qualified(method, scope.aliases) in factories:
+            elif LANGCHAIN.is_factory(operations.qualified(method, scope.aliases)):
                 warn(call, "unsupported agent registration")
-            elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
-                  and method.value.id in scope.agents
-                  and method.attr in AGENT_INVOCATIONS | UNSUPPORTED_INVOCATIONS):
-                warn(call, f"unsupported agent invocation: {method.attr}")
+            elif invocation := LANGCHAIN.invocation_name(call):
+                name, method_name = invocation
+                if name in scope.agents:
+                    warn(call, f"unsupported agent invocation: {method_name}")
 
     def visit(body, scope, has_store=False):
         for statement in body:
@@ -179,10 +174,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             factory = operations.qualified(value.func, scope.aliases) if isinstance(value, ast.Call) else None
             deep_entry = (factory == "deepagents.create_deep_agent"
                           and scope.unsupported_sdk_entry_point(value.func) is not None)
-            if factory in factories or deep_entry:
+            if LANGCHAIN.is_factory(factory) or deep_entry:
                 warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
-                registration = next((k.value for k in value.keywords if k.arg == "tools"),
-                                    value.args[1] if not deep_entry and len(value.args) > 1 else None)
+                if deep_entry:
+                    registration = next((k.value for k in value.keywords if k.arg == "tools"), None)
+                else:
+                    registration = LANGCHAIN.registration(value)
                 if isinstance(registration, ast.Name):
                     registration = scope.lists.get(registration.id)
                 if target:
@@ -243,18 +240,16 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     scope.origins[name] = scope.origins.get(name, set()) | added
                     # A mutated list is no longer a supported literal tool registration.
                     scope.lists[name] = None
-                payload = call.args[0] if call.args else next(
-                    (k.value for k in call.keywords if k.arg == "input"), None)
-                method = "invoke" if call is value else "ainvoke"
-                if call.func.attr == method and name in scope.agents:
-                    handled = call
-                    if (payload is None or any(isinstance(arg, ast.Starred) for arg in call.args)
-                            or any(kw.arg is None for kw in call.keywords)):
-                        warn(call, f"unresolved agent invocation input: {method}")
-                    else:
-                        for origin in sources.origins(payload):
-                            if not origin.is_content:
-                                continue
+            invocation = LANGCHAIN.invocation(call, call is not value) if isinstance(call, ast.Call) else None
+            if invocation and invocation[0] in scope.agents:
+                name, payload = invocation
+                handled = call
+                if (payload is None or any(isinstance(arg, ast.Starred) for arg in call.args)
+                        or any(kw.arg is None for kw in call.keywords)):
+                    warn(call, f"unresolved agent invocation input: {call.func.attr}")
+                else:
+                    for origin in sources.origins(payload):
+                        if origin.is_content:
                             for cap in scope.agents[name]:
                                 yield flows.finding(file, origin, call.lineno, name, cap)
             warn_unhandled_calls(value, scope, handled)
