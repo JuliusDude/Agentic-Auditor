@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Published all nine detection rows and linked remediation rates. Verified the 33 observations reconcile with the release snapshot. Next, verify the clean wheel installations and hosted workflows.
+GitHub Actions at f83fccc passed all ten clean wheel builds, installations, pytest and installed CLI checks on Windows and Ubuntu with Python 3.11–3.15 (run 50228015820). Scan, upload and exit gate passed in run 50228015767. Next, validate the uploaded archive.
 
 ## Decisions and limits
 
