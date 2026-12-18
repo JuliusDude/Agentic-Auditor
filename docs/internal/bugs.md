@@ -8,6 +8,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 All four [historical cases](../../evaluation/historical.json) produced status 0 with no findings. The class implementations have no supported agent registration in the selected files. Inspect auditor/analysis.py and auditor/detectors/tools.py. See [section 12](tracker.md#12-historical-agent-tool-positives) and the reproduction notes in the public evaluation. Keep these coverage gaps separate from negative labels.
 
+### Pydantic calls inside nested blocks remain partial
+
+The instance decorators resolve in section 13.2. The pinned bank example uses dependency methods and nested calls at lines 93 and 99. The model example calls run_sync under a main guard at line 31. Both report partial coverage through auditor/analysis.py. Keep the AGT002 dependency path unsupported until it can be traced across methods.
+
 ### Framework-specific tool registration and graph execution remain partial
 
 - **Observed** — Two untimed runs at `aa0e2e0` reproduced the [section 11 snapshot](../../evaluation/release-section-11.json), including partial scans for LangChain runtime MCP lists, LangGraph, Deep Agents and Pydantic AI. AGT008 and AGT009 inspect static configuration only. The reviewed Deep Agents subagent tool-result path remains unsupported.

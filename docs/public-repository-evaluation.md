@@ -112,3 +112,7 @@ The [manifest](../evaluation/historical.json) was committed at `fe98e4f` before 
 Two offline runs returned zero findings and no diagnostics. All four positives are outside current registration coverage. None count as true negatives. The original 33 observations and their scores remain separate.
 
 To reproduce, download each named wheel from PyPI, verify its SHA-256, and copy only the manifest entries into one empty directory per release, preserving paths. Verify each file digest and source anchor, then run `agent-auditor scan DIRECTORY` independently. Match rule, file and line. The packages need no installation or execution.
+
+## Pydantic AI recheck
+
+Two untimed runs at `933f43a` agreed. Both constructors and the bank tool decorator resolve. The remaining diagnostics are nested invocations at bank_support.py lines 93 and 99 and pydantic_model.py line 31. The dependency method path still lacks end-to-end evidence. The 33 original observations therefore retain their support flags, including 20 supported observations and 13 unsupported ones. Four scopes remain partial.
