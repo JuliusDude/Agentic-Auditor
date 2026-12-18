@@ -14,19 +14,21 @@ def test_labels_point_to_declared_files():
     assert len({item["id"] for item in labels}) == len(labels)
     for item in labels:
         assert item["file"] in by_id[item["repo"]]["files"]
-        assert item["expect"] in {"positive", "negative", "unsupported"}
+        assert item["expect"] in {"positive", "negative", "unadjudicated"}
+        assert item["support"] in {"supported", "unsupported"}
 
 
 def test_exact_scoring_separates_unreviewed_and_unsupported():
     def label(name, line, expected):
-        return {"id": name, "file": "agent.py", "line": line, "rule": "AGT004", "expect": expected}
+        return {"id": name, "file": "agent.py", "line": line, "rule": "AGT004", "expect": expected,
+                "support": "supported"}
 
     def finding(line):
         return Finding("AGT004", "agent.py", line, "Evidence", "Summary", "Review")
 
     labels = [label("found", 1, "positive"), label("miss", 2, "positive"),
               label("false", 3, "negative"), label("quiet", 4, "negative"),
-              label("unsupported", 5, "unsupported")]
+              dict(label("unsupported", 5, "positive"), support="unsupported")]
     reviews, unmatched = score(labels, [finding(1), finding(3), finding(5), finding(6)])
     assert [review["outcome"] for review in reviews] == ["TP", "FN", "FP", "TN", "unsupported"]
     assert [item["line"] for item in unmatched] == [5, 6]
@@ -59,3 +61,14 @@ def test_pinned_deep_agents_destination_is_reported():
     assert report["exit_code"] == 2
     assert "agent.py:54: unsupported agent SDK entry point: deepagents.create_deep_agent" in report["diagnostics"]
     assert not report["unadjudicated"]
+
+
+def test_support_is_independent_of_classification():
+    entry = {"id": "flow", "file": "bot.py", "line": 3, "rule": "AGT006",
+             "expect": "positive", "support": "unsupported"}
+    assert score([entry], [])[0][0]["outcome"] == "unsupported"
+    entry["support"] = "supported"
+    assert score([entry], [])[0][0]["outcome"] == "FN"
+    assert entry["expect"] == "positive"
+    entry["expect"] = "unadjudicated"
+    assert score([entry], [])[0][0]["outcome"] == "unadjudicated"

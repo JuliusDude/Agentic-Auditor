@@ -67,7 +67,7 @@ Execution order: 6 → 7 → (8 and 9, after the section 7 baseline) → 10 → 
 
 Complete before sections 8 and 9 so their effect is measured against labels they did not shape.
 
-- [ ] 7.1 Separate positive, negative and unadjudicated classifications from supported and unsupported status. Preserve the ten classified observations and review the six coverage observations independently. Exclude unadjudicated and unsupported cases from accuracy metrics.
+- [x] 7.1 Separate positive, negative and unadjudicated classifications from supported and unsupported status. Preserve the ten classified observations and review the six coverage observations independently. Exclude unadjudicated and unsupported cases from accuracy metrics.
 - [ ] 7.2 Anchor OpenAI registration and invocation coverage at hello_world.py lines 7 and 12 and tools.py lines 26 and 34. Check support or explicit diagnostics at each location.
 - [ ] 7.3 Pin 10 to 15 additional permissively licensed Python agent example repositories by revision, scope and SHA-256 in evaluation/real_repositories.json. Include public MCP configurations where available.
 - [ ] 7.4 Label reviewed locations before running the scanner, in a separate commit from scanner results. Include AGT005 and AGT006 wherever suitable examples exist, with at least two real positives each for AGT001-004 and AGT007 where they exist. Verify unique labels and source anchors, with duplicate-label validation.
@@ -121,6 +121,8 @@ OpenAI Agents SDK and MCP configuration checks are scheduled in sections 8 and 9
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 7.1 All 306 tests passed. Preserved one positive and nine negatives. The other six sites describe coverage gaps without enough evidence for binary labels.
 
 - 6.4 LangChain adapter passed 305 tests and 126 labels. Two post-change runs matched all four pre-change formats for nine inputs (SHA-256 7cfe347f4f03…). Explicit tool lists still accept undecorated functions.
 

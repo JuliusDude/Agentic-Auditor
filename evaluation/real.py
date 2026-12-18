@@ -63,8 +63,8 @@ def score(labels, findings):
         location = (item["rule"], item["file"], item["line"])
         reviewed.add(location)
         match = location in observed
-        if item["expect"] == "unsupported":
-            status = "unsupported"
+        if item["support"] == "unsupported" or item["expect"] == "unadjudicated":
+            status = "unsupported" if item["support"] == "unsupported" else "unadjudicated"
             if match:
                 # An alert at a coverage observation still needs adjudication.
                 reviewed.discard(location)

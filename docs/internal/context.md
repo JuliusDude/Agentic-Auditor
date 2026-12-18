@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-LangChain adapter passed 305 tests and 126 labels. Two post-change runs matched all four pre-change formats for nine inputs (SHA-256 7cfe347f4f03…). Explicit tool lists still accept undecorated functions. Next, migrate the public labels in 7.1.
+All 306 tests passed. Preserved one positive and nine negatives. The other six sites describe coverage gaps without enough evidence for binary labels. Next, anchor four OpenAI coverage observations.
 
 ## Decisions and limits
 

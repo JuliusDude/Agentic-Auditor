@@ -12,6 +12,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Public labels conflated coverage and classification
+
+Previously unsupported locations had no independent classification. Section 7.1 separates support from expectations in evaluation/real_labels.json. The scoring regression checks a change of support with fixed ground truth.
+
 ### Conformance fixture omitted AGT003 evidence
 
 The first LangChain run showed parameter and operation steps for imported reads. Corrected the expected trace in tests/test_conformance.py and verified all six cases in section 6.2.
