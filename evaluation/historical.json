@@ -1,0 +1,56 @@
+[
+  {
+    "package": "langchain-community",
+    "version": "0.0.27",
+    "repository": "langchain-ai/langchain",
+    "wheel": "langchain_community-0.0.27-py3-none-any.whl",
+    "sha256": "377a7429580a71d909012df5aae538d295fa6f21bc479e5dac6fd1589762b3ab",
+    "cases": [
+      {
+        "file": "langchain_community/tools/shell/tool.py",
+        "sha256": "2ad1dc6d0ff58b599847cbcca25ce2664805ea373d57ee85c0392ad221678be6",
+        "line": 98,
+        "rule": "AGT001",
+        "anchor": "self.process.run(commands)",
+        "expect": "positive",
+        "reason": "ShellTool passes a command to its process wrapper."
+      },
+      {
+        "file": "langchain_community/tools/sql_database/tool.py",
+        "sha256": "0dda067cf35f90394dc4b064647dc101d3bd0e1c6aaf2e5d05825e4953f61fc8",
+        "line": 49,
+        "rule": "AGT002",
+        "anchor": "self.db.run_no_throw(query)",
+        "expect": "positive",
+        "reason": "The database query tool accepts a statement."
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "sha256": "25e230cfdfed7d0b470c3fa622c016f4421f1c492dc0be736893aadb48946485",
+        "line": 42,
+        "rule": "AGT004",
+        "anchor": "self.requests_wrapper.get(_clean_url(url))",
+        "expect": "positive",
+        "reason": "The GET tool accepts a destination. Selection informed by GHSA-h5gc-rm8j-5gpr."
+      }
+    ]
+  },
+  {
+    "package": "crewai-tools",
+    "version": "0.4.8",
+    "repository": "crewAIInc/crewAI-tools",
+    "wheel": "crewai_tools-0.4.8-py3-none-any.whl",
+    "sha256": "628b08515ee0e06c751da1dd66b0cff70c9b2644775891c8f59883cb5debfef4",
+    "cases": [
+      {
+        "file": "crewai_tools/tools/scrape_website_tool/scrape_website_tool.py",
+        "sha256": "f1cb625766681c5e405ae0e52164547ca2305cfe330d5f7a3277697cf3dd90a8",
+        "line": 47,
+        "rule": "AGT004",
+        "anchor": "requests.get(",
+        "expect": "positive",
+        "reason": "The website reader accepts a URL argument when configured for dynamic input."
+      }
+    ]
+  }
+]

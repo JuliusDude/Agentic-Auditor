@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Sections 1 through 11 are complete. Review the deferred decisions in [tracker.md](tracker.md#deferred-decisions) before adding a milestone. Four public scopes remain partial. See [bugs.md](bugs.md) for reproductions.
+Verified four historical tool labels against two wheel digests before scoring. The LangChain HTTP case was selected using an advisory. Next, score the separate sample.
 
 ## Decisions and limits
 

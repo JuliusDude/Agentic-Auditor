@@ -114,6 +114,21 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 11.5 Validate the uploaded SARIF and Markdown artifacts.
 - [x] 11.6 Update the README, rule catalogue, architecture notes and pitch material with verified results only.
 
+## 12. Historical agent tool positives
+
+- [x] 12.1 Pin public historical distributions and commit source labels before scanning. Keep advisory-informed cases separate.
+- [ ] 12.2 Check file and archive digests and report matched locations separately from unsupported tool classes.
+
+## 13. Pydantic AI
+
+- [ ] 13.1 Bind instance decorators and trace sync and async calls. Check ownership, injected context and partial cases.
+- [ ] 13.2 Recheck pinned Pydantic examples and record remaining limits.
+
+## 14. Live replay
+
+- [ ] 14.1 Capture a local model decision and replay it with an in-memory outbox. Verify approval counts.
+- [ ] 14.2 Render and verify a short clip from the recorded run.
+
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
@@ -123,6 +138,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 12.1 Verified four historical tool labels against two wheel digests before scoring. The LangChain HTTP case was selected using an advisory.
 
 - Sections 10 and 11 rechecked at `aa0e2e0`. All 29 focused checks, 373 full-suite tests and 126 synthetic labels passed. Recounted six previews across 28 findings. Two untimed evaluations reproduced the published snapshot apart from the scanner revision. The eight-slide pitch package passed its integrity check.
 - [Hosted matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612771) passed all ten wheel builds, installs, test runs and isolated CLI checks. The [scan](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612551) passed its upload and exit gate. [Archive 17196758011](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50228612551/artifacts/17196758011) matched SHA-256 `321be3fc29bae5bb9b30729dac9d773d1ab0e028d28d6a683870c5e2d522c944`. OASIS SARIF 2.1.0 validation passed with nine rules. Both reports recorded zero findings in 22 scanner files.
