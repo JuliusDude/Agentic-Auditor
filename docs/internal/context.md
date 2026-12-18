@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Preserve existing findings on partial OpenAI handoffs, streams and dynamic tools. Focused checks passed and the full suite recorded 329 passed. Next, verify operation without an SDK installation.
+Verify offline OpenAI analysis with the SDK absent and imports blocked. Focused checks passed and the full suite recorded 330 passed. Next, compare SDK support against the frozen baseline.
 
 ## Decisions and limits
 

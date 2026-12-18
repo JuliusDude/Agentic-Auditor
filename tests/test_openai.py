@@ -100,3 +100,24 @@ bot = Agent(name='a', tools=[read])
     assert result.exit_code == 2
     assert any(reason in diagnostic for diagnostic in result.diagnostics)
     assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+def test_static_scan_never_imports_sdk_or_executes_target(tmp_path, monkeypatch):
+    import sys
+
+    class RejectSDK:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname.split(".")[0] == "agents":
+                pytest.fail("Scanner tried to import the target SDK")
+
+    monkeypatch.setattr(sys, "meta_path", [RejectSDK(), *sys.meta_path])
+    (tmp_path / "agent.py").write_text("""from agents import Agent, Runner, function_tool
+@function_tool
+def read(path): return open(path)
+bot = Agent(name='bot', tools=[read])
+Runner.run_sync(bot, requests.get(url).text)
+raise RuntimeError("target executed")
+""")
+    result = scan(tmp_path)
+    assert not result.diagnostics
+    assert {f.rule_id for f in result.findings} == {"AGT003", "AGT006"}
