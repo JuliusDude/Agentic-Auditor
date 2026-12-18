@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified 33 unique anchored observations across 26 files. Seven evaluation tests and all 308 tests passed. Reserved AGT008 and AGT009 for unsupported MCP controls. Next, freeze methodology and labels before scanning.
+Checked the frozen inventory and confirmed AGT004 is the only rule with a labelled positive. Labels are pinned at 9a2daab. Next, implement supported-only metrics and provenance.
 
 ## Decisions and limits
 
