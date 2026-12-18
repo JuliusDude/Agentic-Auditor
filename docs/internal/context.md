@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Flag MCP filesystem volume roots across Windows and Unix. Focused checks passed and the full suite recorded 349 passed. Next, inspect credential fields and argument values.
+Detect embedded MCP credentials and deduplicate AGT007 by line. Focused checks passed and the full suite recorded 357 passed. Next, correct tutorial placeholder detection.
 
 ## Decisions and limits
 

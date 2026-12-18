@@ -7,6 +7,7 @@ from pathlib import PureWindowsPath
 import re
 
 from ..finding import Finding
+from .secrets import credential_finding
 
 
 def unique_object(pairs):
@@ -73,6 +74,42 @@ def broad_filesystem(program, options):
     return any(filesystem_root(arg.removeprefix("--read-only-dir=")) for arg in options)
 
 
+CREDENTIAL_NAME = re.compile(r"(?:^|_)(?:api_?key|auth_?key|token|password|passwd|secret|authorization)$", re.I)
+REFERENCE = re.compile(r"\$(?:\{(?:env:|input:)?[\w.-]+\}|[\w]+)|%[\w]+%", re.I)
+
+
+def embedded(name, value):
+    if not isinstance(value, str) or not CREDENTIAL_NAME.search(name.replace("-", "_")):
+        return False
+    literal = value.strip().removeprefix("Bearer ").strip()
+    return bool(literal and not REFERENCE.fullmatch(literal))
+
+
+def credentials(server):
+    env = server.get("env")
+    if isinstance(env, dict):
+        for key, value in env.items():
+            if embedded(key, value):
+                yield "env", key
+    args = server.get("args")
+    if not isinstance(args, list):
+        return
+    for index, arg in enumerate(args):
+        if not isinstance(arg, str):
+            continue
+        name, separator, value = arg.lstrip("-").partition("=")
+        if arg.lower().startswith("authorization:"):
+            if embedded("authorization", arg.partition(":")[2]):
+                yield "args", index
+        elif separator:
+            if embedded(name, value):
+                yield "args", index
+        elif arg.startswith("--") and index + 1 < len(args):
+            following = args[index + 1]
+            if isinstance(following, str) and not following.startswith("--") and embedded(name, following):
+                yield "args", index + 1
+
+
 def detect(file, source):
     document = json.loads(source, object_pairs_hook=unique_object)
     if not isinstance(document, dict):
@@ -83,7 +120,11 @@ def detect(file, source):
         if not isinstance(servers, dict):
             continue
         for name, server in servers.items():
-            if not isinstance(server, dict) or server.get("disabled") is True or server.get("enabled") is False:
+            if not isinstance(server, dict):
+                continue
+            for field, key in credentials(server):
+                yield credential_finding(file, lines[section, name, field, key])
+            if server.get("disabled") is True or server.get("enabled") is False:
                 continue
             command = server.get("command")
             args = server.get("args", [])

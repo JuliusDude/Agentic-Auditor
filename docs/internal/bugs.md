@@ -16,6 +16,10 @@ Run `python -m evaluation.real --omit-timing` with the pinned cache. The [baseli
 
 ## Resolved issues
 
+### Backend failure changed MCP coverage
+
+The section 9.3 regression in tests/test_scan.py now requires the independent MCP check to retain the masked finding alongside both tool findings when secrets.detect fails. Status 2 and preview suppression still apply.
+
 ### OpenAI registration and invocation coverage
 
 Section 8.7 verified hello_world.py lines 7 and 12 and tools.py lines 26 and 34. Both pinned files scan completely. See auditor/frameworks.py and tests/test_openai.py.

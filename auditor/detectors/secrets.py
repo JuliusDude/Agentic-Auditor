@@ -78,10 +78,11 @@ def detect(file: str, source: str) -> list[Finding]:
         lines = {match.line_number for match in matches}
     if file.lower().endswith(".py"):
         lines.update(python_credential_lines(source))
-    return [
-        Finding("AGT007", file, number, "Possible credential [REDACTED]",
-                "A credential pattern appears in a local file.",
-                "Remove embedded credentials and rotate any exposed values.",
-                confidence="medium")
-        for number in sorted(lines)
-    ]
+    return [credential_finding(file, number) for number in sorted(lines)]
+
+
+def credential_finding(file, number):
+    return Finding("AGT007", file, number, "Possible credential [REDACTED]",
+                   "A credential pattern appears in a local file.",
+                   "Remove embedded credentials and rotate any exposed values.",
+                   confidence="medium")

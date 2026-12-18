@@ -144,13 +144,13 @@ def test_partial_scan_retains_independent_results(tmp_path):
     assert KEY not in render(result)
 
 
-def test_backend_failure_does_not_hide_tool_findings(monkeypatch):
+def test_backend_failure_retains_independent_mcp_and_tool_findings(monkeypatch):
     def failed(*args):
         raise RuntimeError(KEY)
 
     monkeypatch.setattr(secrets, "detect", failed)
     result = scan(BASELINE)
     assert result.exit_code == 2
-    assert [f.rule_id for f in result.findings] == ["AGT005", "AGT006"]
-    assert not result.findings[0].suggested_fix
+    assert [f.rule_id for f in result.findings] == ["AGT007", "AGT005", "AGT006"]
+    assert all(f.suggested_fix is None for f in result.findings)
     assert KEY not in render(result, show_fixes=True)

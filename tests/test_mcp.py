@@ -48,3 +48,25 @@ def test_filesystem_volume_roots(tmp_path, root):
 ])
 def test_restricted_or_unknown_root(tmp_path, args):
     assert configured(tmp_path, {"command": "mcp-server-filesystem", "args": args}).exit_code == 0
+
+
+@pytest.mark.parametrize("args", [
+    ["--token", "abcd123"], ["--api-key=abcd123"], ["--header", "Authorization: Bearer abcd123"],
+])
+def test_argument_credentials(tmp_path, args):
+    result = configured(tmp_path, {"args": args})
+    finding, = result.findings
+    assert finding.rule_id == "AGT007"
+    assert "abcd123" not in repr(result)
+
+
+@pytest.mark.parametrize("ref", ["$TOKEN", "%SERVICE_TOKEN%", "$"+"{env:SERVICE_TOKEN}", "$"+"{TOKEN}"])
+def test_runtime_references_are_quiet(tmp_path, ref):
+    assert configured(tmp_path, {"env": {"API_KEY": ref}, "args": ["--token", ref]}).exit_code == 0
+
+
+def test_one_credential_alert_per_physical_line(tmp_path):
+    data = {"servers": {"one": {"env": {"DB_PASSWORD": "abc123", "API_KEY": "aB3z9Y2qK8sN"},
+                                "args": ["--token", "abc123"], "disabled": True}}}
+    (tmp_path / "mcp.json").write_text(json.dumps(data))
+    assert [(f.rule_id, f.line) for f in scan(tmp_path).findings] == [("AGT007", 1)]
