@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from auditor.cli import main
 from auditor.scanner import scan
 
 
@@ -85,3 +86,33 @@ def test_invalid_mcp_retains_other_findings(tmp_path, malformed, expected):
     assert result.exit_code == 2
     assert result.diagnostics == [expected]
     assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_mcp_cli_never_echoes_values(tmp_path, capsys, broken):
+    secret = "fixtureA71pQ8xZ9"
+    target = tmp_path / "target"
+    target.mkdir()
+    source = json.dumps({"mcpServers": {secret: {
+        "command": "host-terminal-mcp",
+        "args": ["--mode", "allow_all", "--token", secret],
+        "env": {"API_KEY": secret},
+    }}}, indent=2)
+    (target / "mcp.json").write_text(source[:-1] if broken else source)
+    (target / "agent.py").write_text(
+        "def read(name): return open(name)\nagent = create_agent(model, tools=[read])\n"
+        "agent.invoke({'messages': [{'content': requests.get(url).text}]})\n"
+    )
+    markdown = tmp_path / "report.md"
+    sarif = tmp_path / "report.sarif"
+    graph = tmp_path / "permissions.dot"
+    status = main(["scan", str(target), "--show-fixes", "--markdown", str(markdown),
+                   "--graph", str(graph), "--sarif", str(sarif)])
+    assert status == (2 if broken else 1)
+    streams = capsys.readouterr()
+    for output in (streams.out, streams.err, markdown.read_text(encoding="utf8"),
+                   sarif.read_text(encoding="utf8"), graph.read_text(encoding="utf8")):
+        assert secret not in output
+    assert "AGT006" in streams.out
+    if not broken:
+        assert "AGT007" in streams.out and "AGT008" in streams.out

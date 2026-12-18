@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Report malformed and ambiguous MCP JSON as partial scans. Focused checks passed and the full suite recorded 365 passed. Next, verify credential redaction across report formats.
+Check MCP redaction across CLI, Markdown, SARIF and permission graphs. Focused checks passed and the full suite recorded 367 passed. Next, update the CLI, report coverage and SARIF registry.
 
 ## Decisions and limits
 
