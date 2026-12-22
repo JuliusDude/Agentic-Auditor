@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Index named graph nodes and ToolNode capabilities per builder. 4 focused and 415 total tests passed. Next, traverse static edges and state updates.
+Traverse explicit edges and per-key graph state with cycle and budget limits. 5 focused and 416 total tests passed. Next, trace external content across nodes.
 
 ## Decisions and limits
 

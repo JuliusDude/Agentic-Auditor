@@ -337,6 +337,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.tool_nodes[target] = value
                 continue
             builder = state_graph.receiver(value, scope)
+            if builder and value.func.attr in {"add_edge", "set_entry_point", "set_finish_point"}:
+                builder.add_edge(value, scope, warn)
+                if target:
+                    scope.forget(target)
+                    scope.graphs[target] = builder
+                continue
             if builder and value.func.attr == "add_node":
                 node = builder.add_node(value, scope, warn)
                 if node and node.tools is not None:

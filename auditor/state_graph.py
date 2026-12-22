@@ -1,9 +1,11 @@
 """Bounded static interpretation of explicitly imported LangGraph builders."""
 
 import ast
+from collections import deque
 from dataclasses import dataclass, field
 
 from .detectors.tools import Capability
+from .detectors.flows import Sources
 
 
 @dataclass
@@ -32,6 +34,47 @@ def receiver(expr, scope):
 class Builder:
     line: int
     nodes: dict[str, Node] = field(default_factory=dict)
+
+    edges: dict[str, list[str]] = field(default_factory=dict)
+
+    def add_edge(self, call, scope, warn):
+        names = []
+        for arg in call.args:
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                names.append(arg.value)
+            else:
+                names.append({"langgraph.graph.START": "__start__", "langgraph.graph.END": "__end__"}
+                             .get(scope.imported_symbol(arg)))
+        if call.func.attr == "set_entry_point":
+            names.insert(0, "__start__")
+        elif call.func.attr == "set_finish_point":
+            names.append("__end__")
+        if len(names) != 2 or not all(names):
+            warn(call, "unresolved graph edge")
+            return
+        self.edges.setdefault(names[0], []).append(names[1])
+
+    def paths(self, state, scope, warn):
+        pending = deque((name, state, ()) for name in self.edges.get("__start__", []))
+        visited = set()
+        while pending:
+            name, fields, path = pending.popleft()
+            if name == "__end__" or name not in self.nodes:
+                continue
+            key = (name, frozenset((k, frozenset(v)) for k, v in fields.items() if v))
+            if key in visited:
+                continue
+            if len(visited) >= 256:
+                warn(self.nodes[name].action, "graph analysis limit reached")
+                break
+            visited.add(key)
+            node = self.nodes[name]
+            path = (*path, node)
+            if node.tools is not None:
+                yield path, fields.get("messages", set())
+            else:
+                fields = updated_fields(node, fields, scope, warn)
+            pending.extend((dest, fields, path) for dest in self.edges.get(name, []))
 
     def add_node(self, call, scope, warn):
         args = call.args
@@ -63,3 +106,43 @@ class Builder:
 
 def constructor(call, scope):
     return scope.imported_symbol(call.func) in {"langgraph.graph.StateGraph", "langgraph.graph.state.StateGraph"}
+
+
+def updated_fields(node, fields, scope, warn):
+    """Evaluate direct local node returns with separate origins for each state key."""
+    helper = scope.helper(node.action, scope.functions, scope.imports, warn)
+    if not helper:
+        warn(node.action, "unresolved graph action")
+        return fields
+    owner, fn = helper
+    args = fn.args.posonlyargs + fn.args.args
+    if not args:
+        return fields
+    state = args[0].arg
+    bindings = dict(owner.origins)
+    bindings.pop(state, None)
+    sources = Sources(owner, warn)
+
+    def origins(expr):
+        result = set(sources.origins(expr, bindings))
+        for part in ast.walk(expr):
+            if (isinstance(part, ast.Subscript) and isinstance(part.value, ast.Name)
+                    and part.value.id == state and isinstance(part.slice, ast.Constant)):
+                result.update(fields.get(part.slice.value, ()))
+        return result
+
+    for stmt in fn.body:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+            target = stmt.targets[0]
+            if isinstance(target, ast.Name):
+                bindings[target.id] = origins(stmt.value)
+        elif isinstance(stmt, ast.Return) and isinstance(stmt.value, ast.Dict):
+            updates = {}
+            for key, expr in zip(stmt.value.keys, stmt.value.values):
+                if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                    updates[key.value] = origins(expr)
+                else:
+                    warn(stmt, "dynamic graph state key", owner.file)
+            return {**fields, **updates}
+    warn(node.action, "unresolved graph state update")
+    return fields

@@ -1,3 +1,5 @@
+import pytest
+
 from auditor.scanner import scan
 
 
@@ -38,3 +40,22 @@ def test_unregistered_tool_node_is_quiet(tmp_path):
 tools = ToolNode([read])
 """)
     assert result.exit_code == 0
+
+
+def test_state_transfer_reaches_fixed_point():
+    import ast
+    from auditor.analysis import Scope
+    from auditor.project import Module
+    from auditor.state_graph import Builder, Node
+
+    tree = ast.parse("def copy(state): return {'messages': [state['text']]}")
+    fn = tree.body[0]
+    scope = Scope(module=Module("flow.py", tree, None), functions={"copy": (fn, False)})
+    builder = Builder(1)
+    action = ast.Name(id="copy")
+    builder.nodes["copy"] = Node("copy", 2, action)
+    builder.nodes["tools"] = Node("tools", 3, action, tools=ast.List(elts=[]))
+    builder.edges = {"__start__": ["copy"], "copy": ["tools"], "tools": ["copy"]}
+    paths = list(builder.paths({"text": {"external"}}, scope, pytest.fail))
+    assert len(paths) == 1
+    assert paths[0][1] == {"external"}
