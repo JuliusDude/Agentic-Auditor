@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Twenty-one focused checks and all 401 tests passed. Repeated CLI, Markdown, SARIF and DOT output matched. Standalone reports had no permission edges or patch previews. Next, score the frozen historical inputs.
+Verified all four historical locations twice, with ten unreviewed extras. All 401 tests and 126 synthetic labels passed. The separate public set retained 20 of 33 supported observations. Next, push and verify hosted CI.
 
 ## Decisions and limits
 

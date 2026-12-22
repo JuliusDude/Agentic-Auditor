@@ -100,6 +100,8 @@ The two newly supported MCP controls launch specific Python scripts. Both scored
 
 ## Historical tool positives
 
+### Section 12 baseline
+
 The [manifest](../evaluation/historical.json) was committed at `fe98e4f` before the first scan. These are implementation files from [LangChain Community 0.0.27](https://pypi.org/project/langchain-community/0.0.27/) and [CrewAI Tools 0.4.8](https://pypi.org/project/crewai-tools/0.4.8/). A positive labels an input-controlled operation for review. Exposure depends on deployment and registration. The LangChain HTTP selection was informed by a [published advisory](https://github.com/advisories/GHSA-h5gc-rm8j-5gpr). Treat this purposive sample separately from blind accuracy estimates.
 
 | Source | Rule | Reviewed capability | Exact matches |
@@ -116,3 +118,10 @@ To reproduce, download each named wheel from PyPI, verify its SHA-256, and copy 
 ## Pydantic AI recheck
 
 Two untimed runs at `933f43a` agreed. Both constructors and the bank tool decorator resolve. The remaining diagnostics are nested invocations at bank_support.py lines 93 and 99 and pydantic_model.py line 31. The dependency method path still lacks end-to-end evidence. The 33 original observations therefore retain their support flags, including 20 supported observations and 13 unsupported ones. Four scopes remain partial.
+
+
+## Section 15 standalone recheck
+
+Two untimed runs on scanner `db918b9` matched four of four frozen locations, up from zero in section 12. The matches comprise one AGT001, one AGT002 and two AGT004 observations. Ten additional LangChain locations (one command and nine HTTP operations) remain unreviewed and excluded from the score. This is targeted regression coverage. The scanner was developed with these cases visible. Agent ownership and runtime exposure remain unconfirmed.
+
+Place the two pinned wheels in a local cache and run `python -m evaluation.historical --cache PATH`. The evaluator verifies the archive and file digests and source anchors before scanning temporary copies. It reports missed and unreviewed locations separately. The original public benchmark still covers 20 of 33 observations with four partial scopes.

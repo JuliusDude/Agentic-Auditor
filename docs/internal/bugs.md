@@ -4,10 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Standalone framework tool classes lack registration evidence
-
-All four [historical cases](../../evaluation/historical.json) produced status 0 with no findings. The class implementations have no supported agent registration in the selected files. Track the fix in [section 15](tracker.md#15-standalone-tool-class-analysis). Inspect auditor/analysis.py and auditor/detectors/tools.py. See [section 12](tracker.md#12-historical-agent-tool-positives) and the reproduction notes in the public evaluation. Keep these coverage gaps separate from negative labels.
-
 ### Pydantic calls inside nested blocks remain partial
 
 The instance decorators resolve in section 13.2. The pinned bank example uses dependency methods and nested calls at lines 93 and 99. The model example calls run_sync under a main guard at line 31. Both report partial coverage through auditor/analysis.py. Keep the AGT002 dependency path unsupported until it can be traced across methods.
@@ -19,6 +15,10 @@ The instance decorators resolve in section 13.2. The pinned bank example uses de
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues
+
+### Standalone framework tool classes were silently skipped
+
+Section 12 scored zero of four. Section 15 now recognizes standalone method definitions independently of registration. Two runs of `python -m evaluation.historical` verified all four frozen locations. Ten unlabelled locations remain outside the score. See [results](../public-repository-evaluation.md#section-15-standalone-recheck) and tests/test_standalone.py.
 
 ### Truncated AGT008 catalogue heading
 
