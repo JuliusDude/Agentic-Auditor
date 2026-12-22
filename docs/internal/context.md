@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-On bcff527 all ten [Windows and Ubuntu jobs](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388765) passed on Python 3.11 through 3.15. The [scan archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388918/artifacts/17513528550) matched SHA-256 `91ec0064e61d975dbfd0d47eefdebe08455d9f984880d5819d6e929c5a3fcc42`. Markdown confirmed 23 files scanned. SARIF passed schema validation with nine rules. Both reports showed zero findings. Next, start section 19 with published, patched cases and freeze labels before scoring.
+Verified two patched PyPI wheel hashes, MIT metadata and eight source digests against evaluation/patched.json. Next, label operation controls before scoring.
 
 ## Decisions and limits
 

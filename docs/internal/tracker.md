@@ -166,11 +166,11 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 19. Independent benchmarking
 
-- [ ] Select published, patched historical cases. Verify revisions, licenses and hashes.
-- [ ] Add positive and negative observations per rule where available.
-- [ ] Commit labels before scoring and identify advisory-informed selections.
-- [ ] Compare coverage and supported accuracy separately across frozen revisions.
-- [ ] Publish reproducible per-rule results after matching two untimed runs.
+- [x] 19.1 Select published, patched historical cases. Verify revisions, licenses and hashes.
+- [ ] 19.2 Add positive and negative observations per rule where available.
+- [ ] 19.3 Commit labels before scoring and identify advisory-informed selections.
+- [ ] 19.4 Compare coverage and supported accuracy separately across frozen revisions.
+- [ ] 19.5 Publish reproducible per-rule results after matching two untimed runs.
 
 ## 20. Product polish and release
 
@@ -189,6 +189,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 19.1 Verified two patched PyPI wheel hashes, MIT metadata and eight source digests against evaluation/patched.json.
 
 - 18.6 On bcff527 all ten [Windows and Ubuntu jobs](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388765) passed on Python 3.11 through 3.15. The [scan archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388918/artifacts/17513528550) matched SHA-256 `91ec0064e61d975dbfd0d47eefdebe08455d9f984880d5819d6e929c5a3fcc42`. Markdown confirmed 23 files scanned. SARIF passed schema validation with nine rules. Both reports showed zero findings.
 

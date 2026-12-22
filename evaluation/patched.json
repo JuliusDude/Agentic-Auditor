@@ -1,0 +1,30 @@
+[
+  {
+    "package": "langchain-community",
+    "version": "0.0.28",
+    "license": "MIT",
+    "wheel": "langchain_community-0.0.28-py3-none-any.whl",
+    "sha256": "bdb015ac455ae68432ea104628717583dce041e1abdfcefe86e39f034f5e90b8",
+    "advisory": "GHSA-h5gc-rm8j-5gpr",
+    "files": {
+      "langchain_community/tools/shell/tool.py": "2ad1dc6d0ff58b599847cbcca25ce2664805ea373d57ee85c0392ad221678be6",
+      "langchain_community/tools/sql_database/tool.py": "0dda067cf35f90394dc4b064647dc101d3bd0e1c6aaf2e5d05825e4953f61fc8",
+      "langchain_community/tools/requests/tool.py": "5c92aa1b78bb21d022266cb0f42e8006ccefb5c499124e423f98f1c6f8f718f5",
+      "langchain_community/tools/file_management/read.py": "cd6c2eeec2a955900b9dc240920c221b4c4ea4e868c3c68c9f0f66a5917d6089",
+      "langchain_community/tools/file_management/write.py": "99385b6dc2e4b1d9f447a12e702d8ffe4d5b05dc382848d2c83e51dcfb6c2a1d",
+      "langchain_community/tools/file_management/delete.py": "802987f53fc930ad276c494467813a8bad97845ed946a43ae810d401ec90326d",
+      "langchain_community/agent_toolkits/openapi/toolkit.py": "ce05046d960f1bea828cafc5a91c440690e34e6b8a98c428e48d220a89f637b2"
+    }
+  },
+  {
+    "package": "langchain",
+    "version": "1.3.9",
+    "license": "MIT",
+    "wheel": "langchain-1.3.9-py3-none-any.whl",
+    "sha256": "4af49ad1095799e4408b489fb79d4b8b49292453618b202d8a697fca59bb6871",
+    "advisory": "GHSA-gr75-jv2w-4656",
+    "files": {
+      "langchain/agents/middleware/file_search.py": "94b2678335514358ce0156c9379a93d2b0d075719b32197457c209c4b43d3f05"
+    }
+  }
+]
