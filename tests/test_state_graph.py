@@ -107,3 +107,26 @@ def test_node_source_exports_stable_registration_locations(tmp_path):
     assert 'shape=hexagon, label="app node tools (flow.py:10)"' in render_graph(result)
     assert render_sarif(result) == render_sarif(again)
     assert "app node copy" in render_sarif(result)
+
+
+@pytest.mark.parametrize("extra", [
+    'g.add_node(dynamic, fn)', 'g.add_edge("copy", target)',
+    'g.add_conditional_edges("copy", decide)', 'g.add_edge("copy", "missing")',
+    'g.add_node("more", ToolNode(load()))', 'g.add_sequence(nodes)',
+    'if enabled: g.add_edge("copy", "tools")',
+])
+def test_partial_graph_keeps_known_path(tmp_path, extra):
+    result = graph(tmp_path, FLOW.replace("app =", extra + "\napp =")
+                   + 'app.invoke({"text": requests.get(url).text})')
+    assert result.exit_code == 2
+    assert result.diagnostics
+    assert {f.rule_id for f in result.findings} == {"AGT003", "AGT006"}
+
+
+def test_static_conditional_paths(tmp_path):
+    result = graph(tmp_path, FLOW.replace('g.add_edge("copy", "tools")', """def choose(state):
+    if state["done"]: return END
+    return "tools"
+g.add_conditional_edges("copy", choose)""") + 'app.invoke({"text": requests.get(url).text})')
+    assert not result.diagnostics
+    assert any(f.rule_id == "AGT006" for f in result.findings)

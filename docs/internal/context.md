@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Export graph node locations in deterministic DOT and SARIF. 9 focused and 420 total tests passed. Next, validate dynamic graph diagnostics.
+Resolve finite graph routes and diagnose incomplete execution paths. 17 focused and 428 total tests passed. Next, isolate Deep Agents registrations.
 
 ## Decisions and limits
 

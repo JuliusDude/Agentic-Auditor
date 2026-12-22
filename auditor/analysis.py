@@ -245,6 +245,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             sdk = scope.sdk_entry_point(method)
             if sdk is not None:
                 warn(call, f"unsupported agent SDK entry point: {sdk}")
+            elif state_graph.receiver(call, scope):
+                warn(call, "unsupported nested graph call")
             elif instance_binding(method, scope) and method.attr in {
                 "run", "run_sync", "run_stream", "run_stream_sync", "iter", "tool", "tool_plain",
             }:
@@ -352,18 +354,24 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     scope.forget(target)
                 continue
             if builder and graph_call.func.attr == "compile":
+                builder.validate(graph_call, scope, warn)
                 if target:
                     scope.forget(target)
                     scope.graphs[target] = builder.snapshot()
                     scope.graphs[target].compiled = True
                 continue
-            if builder and value.func.attr in {"add_edge", "set_entry_point", "set_finish_point"}:
-                builder.add_edge(value, scope, warn)
+            if builder and graph_call is value and value.func.attr in {
+                "add_edge", "set_entry_point", "set_finish_point", "add_conditional_edges",
+            }:
+                if value.func.attr == "add_conditional_edges":
+                    builder.conditional(value, scope, warn)
+                else:
+                    builder.add_edge(value, scope, warn)
                 if target:
                     scope.forget(target)
                     scope.graphs[target] = builder
                 continue
-            if builder and value.func.attr == "add_node":
+            if builder and graph_call is value and value.func.attr == "add_node":
                 node = builder.add_node(value, scope, warn)
                 if node and node.tools is not None:
                     binding = AgentBinding(LANGCHAIN, [])

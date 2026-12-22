@@ -72,6 +72,37 @@ class Builder:
                         )
                         yield linked_finding(scope.file, call.lineno, agent, cap, trace)
 
+    def validate(self, call, scope, warn):
+        if "__start__" not in self.edges:
+            warn(call, "missing graph entry point")
+        for start, destinations in self.edges.items():
+            if (start != "__start__" and start not in self.nodes or
+                    any(end != "__end__" and end not in self.nodes for end in destinations)):
+                warn(call, "unknown graph edge endpoint")
+        for node in self.nodes.values():
+            if node.tools is None and not scope.helper(node.action, scope.functions, scope.imports, warn):
+                warn(node.action, "unresolved graph action")
+
+    def conditional(self, call, scope, warn):
+        targets = []
+        if len(call.args) >= 2:
+            start, route = call.args[:2]
+            mapping = call.args[2] if len(call.args) > 2 else next(
+                (kw.value for kw in call.keywords if kw.arg == "path_map"), None)
+            if isinstance(mapping, ast.Dict):
+                targets = mapping.values
+            elif isinstance(mapping, ast.List):
+                targets = mapping.elts
+            elif mapping is None and isinstance(route, ast.Name) and route.id in scope.functions:
+                fn = scope.functions[route.id][0]
+                targets = [item.value for item in ast.walk(fn) if isinstance(item, ast.Return)]
+        if not targets or None in targets:
+            warn(call, "unresolved conditional graph route")
+            return
+        for target in targets:
+            edge = ast.copy_location(ast.Call(func=call.func, args=[start, target], keywords=[]), call)
+            self.add_edge(edge, scope, warn)
+
     def add_edge(self, call, scope, warn):
         names = []
         for arg in call.args:

@@ -153,7 +153,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 17.3 Follow edges and state updates with bounded traversal. Test cycles.
 - [x] 17.4 Trace external content across nodes and check unrelated paths.
 - [x] 17.5 Export graph evidence and verify deterministic DOT.
-- [ ] 17.6 Retain findings on unresolved dynamic graphs and verify partial status.
+- [x] 17.6 Retain findings on unresolved dynamic graphs and verify partial status.
 
 ## 18. Deep Agents and MCP expansion
 
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 17.6 Resolve finite graph routes and diagnose incomplete execution paths. 17 focused and 428 total tests passed.
 
 - 17.5 Export graph node locations in deterministic DOT and SARIF. 9 focused and 420 total tests passed.
 

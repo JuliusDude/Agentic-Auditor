@@ -130,3 +130,7 @@ Place the two pinned wheels in a local cache and run `python -m evaluation.histo
 ## Section 16 recheck
 
 Two untimed runs at `768fe3f` reproduced 21 supported observations and 12 complete scopes. Both Pydantic files completed without findings. The three nested call diagnostics from section 13 cleared. The registration observation now has supported status and remains unadjudicated. The bound SQL controls remained quiet.
+
+## Section 17 graph recheck
+
+The pinned graph has a finite route back to the model or to END. Two untimed evaluations agree on 13 complete scans of 15 and 22 supported observations of 33. The factory remains unadjudicated. The sample contains no labelled positive for graph ingress.

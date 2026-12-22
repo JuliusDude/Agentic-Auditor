@@ -12,6 +12,10 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Resolved issues
 
+### Static graph registration lacked execution evidence
+
+Section 17 now follows compiled paths through named nodes and reports unknown endpoints with status 2. See tests/test_state_graph.py for cycle, alias, partial and export controls. The pinned LangGraph factory is supported but unadjudicated.
+
 ### Nested Pydantic calls and duplicate tool results
 
 Section 16 resolved all three pinned nested calls and checked typed local dependencies. A full-suite regression exposed self-links for duplicate registrations. AgentBinding now deduplicates by function identity. All 412 tests passed including tests/test_tool_results.py.
