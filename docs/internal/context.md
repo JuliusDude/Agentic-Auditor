@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Link external graph state to reachable compiled ToolNodes. 8 focused and 419 total tests passed. Next, export node evidence.
+Export graph node locations in deterministic DOT and SARIF. 9 focused and 420 total tests passed. Next, validate dynamic graph diagnostics.
 
 ## Decisions and limits
 

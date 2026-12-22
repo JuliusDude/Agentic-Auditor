@@ -59,7 +59,7 @@ def render_graph(result: ScanResult) -> str:
     for key, number in nodes.items():
         step = key[-1]
         label = _quoted(f"{step.label} ({step.file}:{step.line})")
-        shape = {"invoke": "ellipse", "tool_result": "ellipse", "approval": "diamond"}.get(step.kind, "box")
+        shape = {"graph_node": "hexagon", "invoke": "ellipse", "tool_result": "ellipse", "approval": "diamond"}.get(step.kind, "box")
         if step.kind == "approval":
             approval_nodes.add(number)
         lines.append(f"  n{number} [shape={shape}, label={label}];")

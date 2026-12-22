@@ -91,3 +91,19 @@ def test_compile_freezes_edges(tmp_path):
 app.invoke({"text": requests.get(url).text})
 """)
     assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+def test_node_source_exports_stable_registration_locations(tmp_path):
+    from auditor.graph import render_graph
+    from auditor.sarif import render_sarif
+
+    result = graph(tmp_path, FLOW.replace('state["text"]', 'requests.get(url).text')
+                   + 'app.invoke({})')
+    linked, = [f for f in result.findings if f.rule_id == "AGT006"]
+    assert [(s.label, s.line) for s in linked.trace if s.kind == "graph_node"] == [
+        ("app node copy", 9), ("app node tools", 10)]
+    again = scan(tmp_path)
+    assert render_graph(result) == render_graph(again)
+    assert 'shape=hexagon, label="app node tools (flow.py:10)"' in render_graph(result)
+    assert render_sarif(result) == render_sarif(again)
+    assert "app node copy" in render_sarif(result)

@@ -5,7 +5,8 @@ from collections import deque
 from dataclasses import dataclass, field, replace
 
 from .detectors.tools import Capability
-from .detectors.flows import Sources, finding
+from .detectors.flows import Sources, linked_finding, source_trace
+from .finding import Step
 
 
 @dataclass
@@ -61,7 +62,15 @@ class Builder:
             for origin in origins:
                 if origin.is_content:
                     for cap in path[-1].capabilities:
-                        yield finding(scope.file, origin, call.lineno, call.func.value.id, cap)
+                        agent = call.func.value.id
+                        trace = source_trace(scope.file, origin) + (
+                            Step("message", origin.message_file or scope.file,
+                                 origin.message or call.lineno, "Graph message content"),
+                            *(Step("graph_node", scope.file, node.line, f"{agent} node {node.name}")
+                              for node in path),
+                            Step("invoke", scope.file, call.lineno, f"Input to {agent}"),
+                        )
+                        yield linked_finding(scope.file, call.lineno, agent, cap, trace)
 
     def add_edge(self, call, scope, warn):
         names = []
