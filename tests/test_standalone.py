@@ -56,3 +56,47 @@ def test_standalone_evidence(tmp_path, signature, operation, rule):
 ])
 def test_unrelated_or_fixed_operands(tmp_path, source):
     assert scan_tool(tmp_path, source).exit_code == 0
+
+
+@pytest.mark.parametrize("operation, rule", [
+    ("self.process.run(commands=item)", "AGT001"),
+    ("self.db.run_no_throw(item)", "AGT002"),
+    ("self.requests_wrapper.aget(url=item)", "AGT004"),
+])
+def test_bound_instance_helper(tmp_path, operation, rule):
+    result = scan_tool(tmp_path, f"""class Lookup(BaseTool):
+    def _run(self, value):
+        return self.lookup(item=value)
+    def lookup(self, item):
+        return {operation}
+""")
+    item, = result.findings
+    assert item.rule_id == rule
+    assert [(s.kind, s.line) for s in item.trace] == [
+        ("tool_definition", 3), ("parameter", 3), ("helper", 4), ("operation", 6),
+    ]
+
+
+def test_wrapper_controls(tmp_path):
+    result = scan_tool(tmp_path, """class Lookup(BaseTool):
+    def _run(self, value, run_manager=None):
+        self.db.run_no_throw('SELECT 1', parameters=value)
+        self.requests_wrapper.post('https://example.invalid', value)
+        self.process.run(run_manager)
+        other.process.run(value)
+        self.lookup('constant')
+    def lookup(self, name):
+        return self.process.run(name)
+""")
+    assert result.exit_code == 0
+
+
+def test_recursive_method_is_bounded(tmp_path):
+    result = scan_tool(tmp_path, """class Lookup(BaseTool):
+    def _run(self, value):
+        return self.helper(value)
+    def helper(self, value):
+        return self.helper(value)
+""")
+    assert result.exit_code == 2
+    assert "helper analysis limit" in result.diagnostics[0]

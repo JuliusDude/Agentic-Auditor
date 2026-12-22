@@ -146,6 +146,12 @@ def classify(name: str, receiver: Value, args: list[Value],
         return next((kwargs[k] for k in keys if k in kwargs), UNKNOWN)
 
     module, _, method = name.rpartition(".")
+    if name == "@tool.process.run":
+        return COMMAND, argument(0, "commands", "command")
+    if name in {"@tool.db.run_no_throw", "@tool.db.run"}:
+        return SQL, argument(0, "command", "query")
+    if module == "@tool.requests_wrapper" and method.removeprefix("a") in METHODS:
+        return HTTP, argument(int(method.removeprefix("a") in {"request", "stream"}), "url")
     if name in SHELL | ASYNC_SHELL or name in {"eval", "exec", "builtins.eval", "builtins.exec"}:
         return COMMAND, argument(0, "command", "cmd", "source")
     if name in PROCESS:
@@ -177,8 +183,10 @@ def classify(name: str, receiver: Value, args: list[Value],
 class Parameters(ast.NodeVisitor):
     """Forward propagation with isolated bindings for each helper call."""
 
-    def __init__(self, fn, scope, warn, local, *, bound=None, via=(), budget=None, context_first=False):
+    def __init__(self, fn, scope, warn, local, *, bound=None, via=(), budget=None,
+                 context_first=False, methods=None):
         self.fn = fn
+        self.methods = methods
         self.scope = scope
         self.aliases = scope.aliases.copy()
         self.helpers = scope.functions.copy()
@@ -202,8 +210,12 @@ class Parameters(ast.NodeVisitor):
                 if bound is not None:
                     self.values[param.arg] = bound[param.arg]
                 else:
-                    self.values[param.arg] = (UNKNOWN if param is context or injected(param.annotation, scope.aliases)
-                                              else Value(frozenset({param.lineno})))
+                    internal = param is context or injected(param.annotation, scope.aliases)
+                    if methods is not None and param.arg == "run_manager":
+                        internal = True
+                    self.values[param.arg] = UNKNOWN if internal else Value(frozenset({param.lineno}))
+        if methods is not None and positional:
+            self.aliases[positional[0].arg] = "@tool"
 
     def run(self):
         for statement in self.fn.body:
@@ -288,10 +300,15 @@ class Parameters(ast.NodeVisitor):
             return search_field(receiver, args[0])
         if name in APPROVAL_APIS and name not in self.local:
             self.approval_calls.append((self.fn, node, name, self.via, self.scope.file))
-        helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
+        method = (self.methods or {}).get(name)
+        if method is not None:
+            helper = self.scope, method
+        else:
+            helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
         if helper is not None:
             scope, fn = helper
-            bound = bind(fn, args, kwargs, constant_defaults=self.visit_Constant)
+            arguments = [UNKNOWN, *args] if method is not None else args
+            bound = bind(fn, arguments, kwargs, constant_defaults=self.visit_Constant)
             if bound is not None and not any(isinstance(a, ast.Starred) for a in node.args):
                 if len(self.via) >= MAX_DEPTH or not self.budget[0]:
                     self.warn(node, "helper analysis limit reached", self.scope.file)
@@ -300,13 +317,16 @@ class Parameters(ast.NodeVisitor):
                 local = self.local if scope is self.scope else set(local_transforms(scope.module.tree))
                 child = Parameters(fn, scope, self.warn, local, bound=bound,
                                    via=self.via + ((self.scope.file, node.lineno, fn.name),),
-                                   budget=self.budget)
-                child.aliases.update(client_arguments(fn, node, self.aliases))
+                                   budget=self.budget, methods=self.methods if method is not None else None)
+                if method is None:
+                    child.aliases.update(client_arguments(fn, node, self.aliases))
                 result = child.run()
                 self.matches.extend(child.matches)
                 self.approval_calls.extend(child.approval_calls)
                 return result
-            if scope is not self.scope:
+            if method is not None:
+                self.warn(node, "unresolved tool method arguments", self.scope.file)
+            elif scope is not self.scope:
                 self.warn(node, "unresolved imported helper arguments", self.scope.file)
         if name in {"urllib.parse.quote", "urllib.parse.quote_plus", "urllib.parse.urlencode"}:
             if len(args) == 1 and not kwargs:

@@ -81,10 +81,10 @@ def approved(fn, body, call, api):
 
 def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
                  local: set[str], *, file=None, registration_file=None,
-                 context_first=False) -> list[Capability]:
+                 context_first=False, methods=None) -> list[Capability]:
     """Match parameter-sensitive operations and independently check privileged actions."""
     found = []
-    parameters = Parameters(fn, scope, warn, local, context_first=context_first)
+    parameters = Parameters(fn, scope, warn, local, context_first=context_first, methods=methods)
     parameters.run()
     args = {arg.arg for arg in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
     for owner, call, api, via, operation_file in parameters.approval_calls:
@@ -111,14 +111,16 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
 
 
 def standalone_findings(cls, scope, warn, local):
-    for fn in cls.body:
-        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name not in {"_run", "_arun"}:
+    methods = {f"@tool.{fn.name}": fn for fn in cls.body
+               if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    for fn in methods.values():
+        if fn.name not in {"_run", "_arun"}:
             continue
         if fn.decorator_list or not (fn.args.posonlyargs or fn.args.args):
             warn(fn, "unsupported standalone tool method")
             continue
         for cap in inspect_tool(fn, cls.lineno, False, scope, warn, local,
-                                file=scope.file, context_first=True):
+                                file=scope.file, context_first=True, methods=methods):
             if not cap.guarded:
                 yield finding(scope.file, cap, None, fn, scope.aliases, standalone=cls)
 
