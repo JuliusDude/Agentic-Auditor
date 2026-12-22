@@ -1,0 +1,9 @@
+# Patched release review
+
+The selection is advisory-informed and overlaps prior training examples. It is a frozen regression comparison with independent manual labels, unsuitable for estimating prevalence or generalization. The [RequestsToolkit advisory](https://github.com/advisories/GHSA-h5gc-rm8j-5gpr) identifies langchain-community 0.0.28 and the [file search advisory](https://github.com/advisories/GHSA-gr75-jv2w-4656) identifies langchain 1.3.9 as patched releases. Both wheels declare MIT. The capability labels describe source operations when enabled and make no judgment about exploitability or patch effectiveness.
+
+Labels were committed at 37045f9. Review units are exact rule, wheel-relative file and line. Declarative toolkit settings, utility functions, middleware and paths requiring inherited dispatch are outside the standalone adapter. The pre-section-15 scanner lacks standalone support. Both later revisions support directly declared BaseTool operations. A missed supported operation counts as FN even when control flow is complex. A matching alert on an unsupported observation remains unreviewed. All other alerts outside reviewed locations are counted separately.
+
+Coverage divides supported observations by all labelled observations. Accuracy uses only supported positives and negatives. Precision uses TP and FP, recall uses TP and FN. Empty denominators are null. The two later revisions share a support set. The earlier revision has no accuracy denominator. Do not combine these rates with the blind repository set.
+
+Use the two wheel filenames in patched.json from [PyPI community](https://pypi.org/project/langchain-community/0.0.28/#files) and [PyPI LangChain](https://pypi.org/project/langchain/1.3.9/#files). Keep wheels outside the source tree in a cache. Never install or import the reviewed packages.

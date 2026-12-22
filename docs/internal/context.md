@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified 17 unique operation labels against all eight hash-pinned files. AGT006 through AGT009 have no matching review cases. Next, freeze the support matrix and selection protocol.
+Verified the frozen label and manifest digests, three Git revisions and the advisory-informed support criteria before any scoring. Next, compare all three snapshots.
 
 ## Decisions and limits
 

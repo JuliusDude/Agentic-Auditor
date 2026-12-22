@@ -1,0 +1,15 @@
+{
+  "digests": {
+    "patched.json": "0f6cd551907e673dfaef1b251ca6439d67bf7d28f04b9920ea0f7458193ee60d",
+    "patched_labels.json": "edc1c83b2ac848eca82d2a47b99c3440fed2cec7f11341826e1d89777a1a2cf3"
+  },
+  "revisions": {
+    "b661777d61c91b15d891b81bb7d2fe6807ad578c": [],
+    "4e317116d37e4cb38bbb60a29b12b499f03da143": [
+      "standalone"
+    ],
+    "d55b54db2e8c335ddaa35216c26487e3cb96ff02": [
+      "standalone"
+    ]
+  }
+}
