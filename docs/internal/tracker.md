@@ -159,7 +159,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 - [x] 18.1 Track subagent tool ownership with sibling isolation tests.
 - [x] 18.2 Trace delegation and returned content with source locations.
-- [ ] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
+- [x] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
 - [ ] 18.4 Extend MCP configuration patterns with restricted and ambiguous controls.
 
 ## 19. Independent benchmarking
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 18.3 Inspect static FastMCP tools and flag runtime discovery. 42 focused and 436 total tests passed.
 
 - 18.2 Trace potential delegation and cross-file child results to parent tools. 42 focused and 432 total tests passed.
 

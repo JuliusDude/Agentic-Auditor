@@ -103,6 +103,10 @@ Python assignments also receive two syntax checks. The scanner recognizes bounde
 
 In MCP server configurations, AGT007 checks credential names in `env`, paired or inline argument values and Authorization headers, including credentials in disabled configurations. Pure variable references are excluded from the structural check. Reports deduplicate by physical line. Malformed JSON and duplicate keys produce partial status 2. The Python line check masks exact quoted tutorial placeholders such as `your_api_key`.
 
+### Python MCP registration
+
+Named FastMCP instances imported from mcp.server.fastmcp or fastmcp support direct tool decorators and add_tool registrations. These expose operations without establishing an agent input path. Runtime tool discovery through recognized MultiServerMCPClient or ClientSession instances remains partial. The scanner never starts or queries an MCP server.
+
 ## AGT008 · Broad MCP shell access (critical)
 
 The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.

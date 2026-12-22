@@ -142,3 +142,45 @@ def test_cli_sarif_reports_both_capabilities(tmp_path, capsys):
     assert {"AGT008", "AGT009"} <= rules
     assert [(item["ruleId"], item["level"], item["properties"]["severity"])
             for item in run["results"]] == [("AGT008", "error", "critical"), ("AGT009", "error", "high")]
+
+
+@pytest.mark.parametrize("module", ["fastmcp", "mcp.server.fastmcp"])
+def test_fastmcp_decorator_and_direct_registration(tmp_path, module):
+    (tmp_path / "server.py").write_text(f"""from {module} import FastMCP as Server
+mcp = Server("files")
+alias = mcp
+@alias.tool()
+def read(path): return open(path)
+def other(path): return open(path)
+mcp.add_tool(other)
+""")
+    result = scan(tmp_path)
+    assert not result.diagnostics
+    assert [(f.rule_id, f.line) for f in result.findings] == [("AGT003", 5), ("AGT003", 6)]
+
+
+def test_mcp_runtime_discovery_keeps_static_registration(tmp_path):
+    (tmp_path / "server.py").write_text("""from fastmcp import FastMCP
+from langchain_mcp_adapters.client import MultiServerMCPClient
+mcp = FastMCP("files")
+def read(path): return open(path)
+mcp.add_tool(fn=read)
+client = MultiServerMCPClient(config)
+async def load():
+    return await client.get_tools()
+""")
+    result = scan(tmp_path)
+    assert result.exit_code == 2
+    assert result.diagnostics == ["server.py:8: runtime MCP tool discovery"]
+    assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+def test_mcp_lookalike_and_rebinding(tmp_path):
+    (tmp_path / "server.py").write_text("""from fastmcp import FastMCP
+server = FastMCP()
+server = Local()
+@server.tool()
+def read(path): return open(path)
+server.add_tool(read)
+""")
+    assert scan(tmp_path).exit_code == 0

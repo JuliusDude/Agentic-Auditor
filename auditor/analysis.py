@@ -55,6 +55,8 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    servers: set[str] = field(default_factory=set)
+    mcp_clients: set[str] = field(default_factory=set)
     maps: dict[str, ast.Dict] = field(default_factory=dict)
     tool_nodes: dict[str, ast.Call] = field(default_factory=dict)
     graphs: dict[str, state_graph.Builder] = field(default_factory=dict)
@@ -89,7 +91,8 @@ class Scope:
                                      registered=agent.registered.copy())
                   for agent in self.agents.values()}
         graphs = {id(g): g.snapshot() for g in self.graphs.values()}
-        return Scope(maps=self.maps.copy(), tool_nodes=self.tool_nodes.copy(),
+        return Scope(servers=self.servers.copy(), mcp_clients=self.mcp_clients.copy(),
+                     maps=self.maps.copy(), tool_nodes=self.tool_nodes.copy(),
                      graphs={n: graphs[id(g)] for n, g in self.graphs.items()},
                      aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
                      functions=self.functions.copy(), lists=self.lists.copy(),
@@ -102,6 +105,8 @@ class Scope:
         self.imports.pop(name, None)
         self.tool_classes.pop(name, None)
         self.classes.pop(name, None)
+        self.servers.discard(name)
+        self.mcp_clients.discard(name)
         self.maps.pop(name, None)
         self.graphs.pop(name, None)
         self.tool_nodes.pop(name, None)
@@ -182,6 +187,17 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
 
     def register_decorated(fn, scope, has_store):
         for decorator in fn.decorator_list:
+            method = decorator.func if isinstance(decorator, ast.Call) else decorator
+            if (isinstance(method, ast.Attribute) and method.attr == "tool"
+                    and isinstance(method.value, ast.Name) and method.value.id in scope.servers):
+                if len(fn.decorator_list) != 1:
+                    warn(decorator, "unsupported stacked MCP tool decorators")
+                local = {name for name, line in transforms.items() if line < fn.lineno}
+                for cap in tools.inspect_tool(fn, decorator.lineno, has_store, scope, warn,
+                                              local, file=file, registration_file=file):
+                    if not cap.guarded:
+                        yield tools.finding(file, cap, source, fn, scope.aliases)
+                continue
             method = PYDANTIC.tool_method(decorator)
             binding = instance_binding(method, scope)
             if not binding:
@@ -294,6 +310,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             sdk = scope.sdk_entry_point(method)
             if sdk is not None:
                 warn(call, f"unsupported agent SDK entry point: {sdk}")
+            elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                  and method.value.id in scope.mcp_clients and method.attr in {"get_tools", "list_tools"}):
+                warn(call, "runtime MCP tool discovery")
+            elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                  and method.value.id in scope.servers and method.attr in {"add_tool", "tool", "mount"}):
+                warn(call, "unresolved MCP tool registration")
             elif state_graph.receiver(call, scope):
                 warn(call, "unsupported nested graph call")
             elif instance_binding(method, scope) and method.attr in {
@@ -378,6 +400,29 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 continue
             value = statement.value
             if value is None:
+                continue
+            symbol = scope.imported_symbol(value.func) if isinstance(value, ast.Call) else None
+            if target and (symbol in {"mcp.server.fastmcp.FastMCP", "fastmcp.FastMCP"}
+                           or isinstance(value, ast.Name) and value.id in scope.servers):
+                scope.forget(target)
+                scope.servers.add(target)
+                continue
+            if target and symbol in {"langchain_mcp_adapters.client.MultiServerMCPClient", "mcp.ClientSession"}:
+                scope.forget(target)
+                scope.mcp_clients.add(target)
+                continue
+            if (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
+                    and isinstance(value.func.value, ast.Name) and value.func.value.id in scope.servers
+                    and value.func.attr == "add_tool"):
+                ref = value.args[0] if value.args else next(
+                    (kw.value for kw in value.keywords if kw.arg in {"fn", "tool"}), None)
+                if ref is None:
+                    warn(value, "unresolved MCP tool registration")
+                else:
+                    yield from register_tools(ast.List(elts=[ref]), value, scope,
+                                              AgentBinding(LANGCHAIN, []), value.func.value.id)
+                if target:
+                    scope.forget(target)
                 continue
             if target and isinstance(value, ast.Call) and state_graph.constructor(value, scope):
                 scope.forget(target)
