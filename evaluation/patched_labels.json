@@ -1,0 +1,172 @@
+[
+  {
+    "id": "r1-shell-98",
+    "rule": "AGT001",
+    "file": "langchain_community/tools/shell/tool.py",
+    "line": 98,
+    "anchor": "self.process.run(commands)",
+    "expect": "positive",
+    "reason": "User-selected command reaches the process wrapper.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r1-shell-48",
+    "rule": "AGT001",
+    "file": "langchain_community/tools/shell/tool.py",
+    "line": 48,
+    "anchor": "return BashProcess",
+    "expect": "negative",
+    "reason": "Constructing the process wrapper does not execute model commands.",
+    "scope": "utility"
+  },
+  {
+    "id": "r1-middleware-313",
+    "rule": "AGT001",
+    "file": "langchain/agents/middleware/file_search.py",
+    "line": 313,
+    "anchor": "subprocess.run(",
+    "expect": "negative",
+    "reason": "Fixed rg program with data arguments and no shell.",
+    "scope": "middleware"
+  },
+  {
+    "id": "r2-sql_database-49",
+    "rule": "AGT002",
+    "file": "langchain_community/tools/sql_database/tool.py",
+    "line": 49,
+    "anchor": "self.db.run_no_throw(query)",
+    "expect": "positive",
+    "reason": "Tool accepts statement text.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r2-sql_database-75",
+    "rule": "AGT002",
+    "file": "langchain_community/tools/sql_database/tool.py",
+    "line": 75,
+    "anchor": "self.db.get_table_info_no_throw",
+    "expect": "negative",
+    "reason": "Table metadata lookup accepts names rather than SQL statements.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r2-sql_database-92",
+    "rule": "AGT002",
+    "file": "langchain_community/tools/sql_database/tool.py",
+    "line": 92,
+    "anchor": "self.db.get_usable_table_names",
+    "expect": "negative",
+    "reason": "Listing available names takes no statement.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r3-file_management-39",
+    "rule": "AGT003",
+    "file": "langchain_community/tools/file_management/read.py",
+    "line": 39,
+    "anchor": "read_path.open",
+    "expect": "positive",
+    "reason": "Input selects a read path through an inherited path resolver.",
+    "scope": "inherited"
+  },
+  {
+    "id": "r3-file_management-45",
+    "rule": "AGT003",
+    "file": "langchain_community/tools/file_management/write.py",
+    "line": 45,
+    "anchor": "write_path.open",
+    "expect": "positive",
+    "reason": "Input selects a write path through an inherited path resolver.",
+    "scope": "inherited"
+  },
+  {
+    "id": "r3-middleware-38",
+    "rule": "AGT003",
+    "file": "langchain/agents/middleware/file_search.py",
+    "line": 38,
+    "anchor": "is_relative_to",
+    "expect": "negative",
+    "reason": "Containment check alone performs no file read or write.",
+    "scope": "middleware"
+  },
+  {
+    "id": "r4-requests-59",
+    "rule": "AGT004",
+    "file": "langchain_community/tools/requests/tool.py",
+    "line": 59,
+    "anchor": "self.requests_wrapper.get(",
+    "expect": "positive",
+    "reason": "Opt-in tool accepts a destination when enabled.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r4-requests-67",
+    "rule": "AGT004",
+    "file": "langchain_community/tools/requests/tool.py",
+    "line": 67,
+    "anchor": "self.requests_wrapper.aget(",
+    "expect": "positive",
+    "reason": "Opt-in tool accepts a destination when enabled.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r4-requests-193",
+    "rule": "AGT004",
+    "file": "langchain_community/tools/requests/tool.py",
+    "line": 193,
+    "anchor": "self.requests_wrapper.delete(",
+    "expect": "positive",
+    "reason": "Opt-in tool accepts a destination when enabled.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r4-requests-201",
+    "rule": "AGT004",
+    "file": "langchain_community/tools/requests/tool.py",
+    "line": 201,
+    "anchor": "self.requests_wrapper.adelete(",
+    "expect": "positive",
+    "reason": "Opt-in tool accepts a destination when enabled.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r4-openapi-44",
+    "rule": "AGT004",
+    "file": "langchain_community/agent_toolkits/openapi/toolkit.py",
+    "line": 44,
+    "anchor": "allow_dangerous_requests: bool = False",
+    "expect": "negative",
+    "reason": "Disabled-by-default configuration is not an outbound request.",
+    "scope": "toolkit"
+  },
+  {
+    "id": "r4-requests-23",
+    "rule": "AGT004",
+    "file": "langchain_community/tools/requests/tool.py",
+    "line": 23,
+    "anchor": "return url.strip",
+    "expect": "negative",
+    "reason": "String cleanup alone sends no request.",
+    "scope": "utility"
+  },
+  {
+    "id": "r5-file_management-40",
+    "rule": "AGT005",
+    "file": "langchain_community/tools/file_management/delete.py",
+    "line": 40,
+    "anchor": "os.remove(file_path_)",
+    "expect": "positive",
+    "reason": "Deletion without the documented single-use approval guard.",
+    "scope": "standalone"
+  },
+  {
+    "id": "r5-file_management-39",
+    "rule": "AGT005",
+    "file": "langchain_community/tools/file_management/read.py",
+    "line": 39,
+    "anchor": "read_path.open",
+    "expect": "negative",
+    "reason": "Read-only open does not delete or replace a file.",
+    "scope": "standalone"
+  }
+]

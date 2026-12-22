@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified two patched PyPI wheel hashes, MIT metadata and eight source digests against evaluation/patched.json. Next, label operation controls before scoring.
+Verified 17 unique operation labels against all eight hash-pinned files. AGT006 through AGT009 have no matching review cases. Next, freeze the support matrix and selection protocol.
 
 ## Decisions and limits
 
