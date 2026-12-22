@@ -6,7 +6,7 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ### Standalone framework tool classes lack registration evidence
 
-All four [historical cases](../../evaluation/historical.json) produced status 0 with no findings. The class implementations have no supported agent registration in the selected files. Inspect auditor/analysis.py and auditor/detectors/tools.py. See [section 12](tracker.md#12-historical-agent-tool-positives) and the reproduction notes in the public evaluation. Keep these coverage gaps separate from negative labels.
+All four [historical cases](../../evaluation/historical.json) produced status 0 with no findings. The class implementations have no supported agent registration in the selected files. Track the fix in [section 15](tracker.md#15-standalone-tool-class-analysis). Inspect auditor/analysis.py and auditor/detectors/tools.py. See [section 12](tracker.md#12-historical-agent-tool-positives) and the reproduction notes in the public evaluation. Keep these coverage gaps separate from negative labels.
 
 ### Pydantic calls inside nested blocks remain partial
 

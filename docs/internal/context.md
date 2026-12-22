@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified all 696 frames of the 29-second 1280x720 replay and inspected each scene. SmolLM2 wrote the draft. The harness proposed delivery. Open coverage gaps include standalone framework tools and nested Pydantic invocations.
+Start at 15.1. Use the four pinned historical observations to check standalone capabilities independently of agent ownership. Sections 16 through 20 follow.
 
 ## Decisions and limits
 

@@ -129,6 +129,55 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 14.1 Capture a local model draft and replay it with an in-memory outbox. Verify approval counts.
 - [x] 14.2 Render and verify a short clip from the recorded run.
 
+## 15. Standalone tool-class analysis
+
+- [ ] 15.1 Recognize imported LangChain and CrewAI BaseTool classes, aliases and local subclasses. Reject shadowed names and unrelated classes.
+- [ ] 15.2 Inspect _run and _arun parameters using existing operation rules. Distinguish standalone evidence from agent registration and exclude instance state.
+- [ ] 15.3 Follow bounded instance helper calls and recognized framework wrappers. Verify operand selection and source lines.
+- [ ] 15.4 Exercise positive and negative CLI, Markdown, SARIF and graph cases. Verify stable output and document limits.
+- [ ] 15.5 Rescore the four frozen historical cases twice. Record additional findings separately and recheck existing benchmarks.
+- [ ] 15.6 Push completed changes and verify hosted installations, tests, scan gate and uploaded reports.
+
+## 16. Pydantic AI coverage
+
+- [ ] Trace direct calls under main guards. Check both pinned examples.
+- [ ] Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
+- [ ] Resolve dependency methods. Test parameter binding and bound SQL controls.
+- [ ] Propagate tool results across instance tools. Check isolation between agents.
+- [ ] Compare both pinned scopes against the section 13 diagnostics.
+
+## 17. LangGraph support
+
+- [ ] Recognize StateGraph construction and aliases with lookalike controls.
+- [ ] Index node and tool registrations. Verify graph ownership.
+- [ ] Follow edges and state updates with bounded traversal. Test cycles.
+- [ ] Trace external content across nodes and check unrelated paths.
+- [ ] Export graph evidence and verify deterministic DOT.
+- [ ] Retain findings on unresolved dynamic graphs and verify partial status.
+
+## 18. Deep Agents and MCP expansion
+
+- [ ] Track subagent tool ownership with sibling isolation tests.
+- [ ] Trace delegation and returned content with source locations.
+- [ ] Resolve static MCP registrations and verify runtime-only diagnostics.
+- [ ] Extend MCP configuration patterns with restricted and ambiguous controls.
+
+## 19. Independent benchmarking
+
+- [ ] Select published, patched historical cases. Verify revisions, licenses and hashes.
+- [ ] Add positive and negative observations per rule where available.
+- [ ] Commit labels before scoring and identify advisory-informed selections.
+- [ ] Compare coverage and supported accuracy separately across frozen revisions.
+- [ ] Publish reproducible per-rule results after matching two untimed runs.
+
+## 20. Product polish and release
+
+- [ ] Add interactive permission graph navigation and verify trace locations.
+- [ ] Record a model-selected tool call using the isolated demo outbox.
+- [ ] Refresh pitch materials against the verified benchmark.
+- [ ] Push release commits and verify the hosted matrix and artifacts.
+- [ ] Prepare versioned release notes and validate the built package.
+
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
