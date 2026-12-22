@@ -65,3 +65,16 @@ def setup():
 bot.run_sync(requests.get(url).text)
 """)
     assert [f.rule_id for f in result.findings] == ["AGT003"]
+
+
+@pytest.mark.parametrize("guard", ["__name__ == '__main__'", "'__main__' == __name__"])
+def test_main_guard(tmp_path, guard):
+    result = analyze(tmp_path, f"""bot = Bot(model)
+@bot.tool_plain
+def read(name): return open(name)
+if {guard}:
+    data = requests.get(url).text
+    bot.run_sync(data)
+""")
+    assert not result.diagnostics
+    assert [f.rule_id for f in result.findings] == ["AGT003", "AGT006"]

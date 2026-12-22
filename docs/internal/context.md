@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Section 15 is complete. At f2e5a7a all ten hosted wheel builds, installs, test suites and CLI checks passed. Scan and gate passed. Archive 17511549572 matched its digest and contained valid nine-rule SARIF and Markdown. Start section 16 with Pydantic main guards.
+Trace direct Pydantic calls under Python main guards. 10 focused and 403 total tests passed. Next, isolate branches and context managers.
 
 ## Decisions and limits
 

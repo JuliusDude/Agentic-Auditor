@@ -174,6 +174,15 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 if name in scope.agents:
                     warn(call, f"unsupported agent invocation: {method_name}")
 
+    def main_guard(test):
+        if not isinstance(test, ast.Compare) or len(test.ops) != 1 or not isinstance(test.ops[0], ast.Eq):
+            return False
+        left, right = test.left, test.comparators[0]
+        if isinstance(left, ast.Constant):
+            left, right = right, left
+        return (isinstance(left, ast.Name) and left.id == "__name__"
+                and isinstance(right, ast.Constant) and right.value == "__main__")
+
     def visit(body, scope, has_store=False):
         for statement in body:
             if isinstance(statement, (ast.Import, ast.ImportFrom)):
@@ -183,6 +192,11 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     scope.forget(name)
                 scope.aliases.update(aliases)
                 scope.imports.update(imports)
+                continue
+            if isinstance(statement, ast.If) and main_guard(statement.test):
+                yield from visit(statement.body, scope, has_store)
+                for alternate in statement.orelse:
+                    warn_unhandled_calls(alternate, scope)
                 continue
             if isinstance(statement, (ast.With, ast.AsyncWith)) and len(statement.items) == 1:
                 item = statement.items[0]

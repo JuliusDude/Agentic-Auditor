@@ -140,27 +140,27 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 16. Pydantic AI coverage
 
-- [ ] Trace direct calls under main guards. Check both pinned examples.
-- [ ] Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
-- [ ] Resolve dependency methods. Test parameter binding and bound SQL controls.
-- [ ] Propagate tool results across instance tools. Check isolation between agents.
-- [ ] Compare both pinned scopes against the section 13 diagnostics.
+- [x] 16.1 Trace direct calls under main guards. Check both pinned examples.
+- [ ] 16.2 Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
+- [ ] 16.3 Resolve dependency methods. Test parameter binding and bound SQL controls.
+- [ ] 16.4 Propagate tool results across instance tools. Check isolation between agents.
+- [ ] 16.5 Compare both pinned scopes against the section 13 diagnostics.
 
 ## 17. LangGraph support
 
-- [ ] Recognize StateGraph construction and aliases with lookalike controls.
-- [ ] Index node and tool registrations. Verify graph ownership.
-- [ ] Follow edges and state updates with bounded traversal. Test cycles.
-- [ ] Trace external content across nodes and check unrelated paths.
-- [ ] Export graph evidence and verify deterministic DOT.
-- [ ] Retain findings on unresolved dynamic graphs and verify partial status.
+- [ ] 17.1 Recognize StateGraph construction and aliases with lookalike controls.
+- [ ] 17.2 Index node and tool registrations. Verify graph ownership.
+- [ ] 17.3 Follow edges and state updates with bounded traversal. Test cycles.
+- [ ] 17.4 Trace external content across nodes and check unrelated paths.
+- [ ] 17.5 Export graph evidence and verify deterministic DOT.
+- [ ] 17.6 Retain findings on unresolved dynamic graphs and verify partial status.
 
 ## 18. Deep Agents and MCP expansion
 
-- [ ] Track subagent tool ownership with sibling isolation tests.
-- [ ] Trace delegation and returned content with source locations.
-- [ ] Resolve static MCP registrations and verify runtime-only diagnostics.
-- [ ] Extend MCP configuration patterns with restricted and ambiguous controls.
+- [ ] 18.1 Track subagent tool ownership with sibling isolation tests.
+- [ ] 18.2 Trace delegation and returned content with source locations.
+- [ ] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
+- [ ] 18.4 Extend MCP configuration patterns with restricted and ambiguous controls.
 
 ## 19. Independent benchmarking
 
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 16.1 Trace direct Pydantic calls under Python main guards. 10 focused and 403 total tests passed.
 
 - 15.6 Section 15 is complete. At f2e5a7a all ten hosted wheel builds, installs, test suites and CLI checks passed. Scan and gate passed. Archive 17511549572 matched its digest and contained valid nine-rule SARIF and Markdown.
 
