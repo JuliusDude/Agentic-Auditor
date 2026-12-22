@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Trace direct Pydantic calls under Python main guards. 10 focused and 403 total tests passed. Next, isolate branches and context managers.
+Isolate branch ownership and follow context-managed calls. 37 focused and 405 total tests passed. Next, bind dependency method arguments.
 
 ## Decisions and limits
 

@@ -141,7 +141,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 ## 16. Pydantic AI coverage
 
 - [x] 16.1 Trace direct calls under main guards. Check both pinned examples.
-- [ ] 16.2 Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
+- [x] 16.2 Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
 - [ ] 16.3 Resolve dependency methods. Test parameter binding and bound SQL controls.
 - [ ] 16.4 Propagate tool results across instance tools. Check isolation between agents.
 - [ ] 16.5 Compare both pinned scopes against the section 13 diagnostics.
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 16.2 Isolate branch ownership and follow context-managed calls. 37 focused and 405 total tests passed.
 
 - 16.1 Trace direct Pydantic calls under Python main guards. 10 focused and 403 total tests passed.
 

@@ -78,3 +78,32 @@ if {guard}:
 """)
     assert not result.diagnostics
     assert [f.rule_id for f in result.findings] == ["AGT003", "AGT006"]
+
+
+def test_branch_isolation_and_partial_join(tmp_path):
+    result = analyze(tmp_path, """bot = Bot(model)
+@bot.tool_plain
+def read(name): return open(name)
+if condition:
+    bot = Bot(model)
+    bot.run_sync(requests.get(url).text)
+else:
+    with database() as db:
+        bot.run_sync(requests.get(url).text)
+""")
+    assert result.exit_code == 2
+    assert result.diagnostics == ["agent.py:5: conditional agent binding: bot"]
+    assert [f.line for f in result.findings if f.rule_id == "AGT006"] == [10]
+
+
+def test_nested_async_context(tmp_path):
+    result = analyze(tmp_path, """bot = Bot(model)
+@bot.tool_plain
+def read(name): return open(name)
+async def go():
+    async with context() as resource:
+        if ready:
+            await bot.run(requests.get(url).text)
+""")
+    assert not result.diagnostics
+    assert {f.rule_id for f in result.findings} == {"AGT003", "AGT006"}

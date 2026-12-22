@@ -59,6 +59,15 @@ class Scope:
                 return module_scope(owner, self.project), function
         return None
 
+    def fork(self):
+        copies = {id(agent): AgentBinding(agent.adapter, agent.capabilities.copy())
+                  for agent in self.agents.values()}
+        return Scope(aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
+                     functions=self.functions.copy(), lists=self.lists.copy(),
+                     tool_classes=self.tool_classes.copy(), imports=self.imports.copy(),
+                     agents={name: copies[id(agent)] for name, agent in self.agents.items()},
+                     origins=self.origins.copy(), module=self.module, project=self.project)
+
     def forget(self, name):
         self.aliases.pop(name, None)
         self.imports.pop(name, None)
@@ -193,17 +202,26 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.aliases.update(aliases)
                 scope.imports.update(imports)
                 continue
-            if isinstance(statement, ast.If) and main_guard(statement.test):
-                yield from visit(statement.body, scope, has_store)
-                for alternate in statement.orelse:
-                    warn_unhandled_calls(alternate, scope)
+            pydantic_scope = any(agent.adapter is PYDANTIC for agent in scope.agents.values())
+            if isinstance(statement, ast.If) and (main_guard(statement.test) or pydantic_scope):
+                warn_unhandled_calls(statement.test, scope)
+                for branch in (statement.body, statement.orelse):
+                    child = scope.fork()
+                    yield from visit(branch, child, has_store)
+                    if not main_guard(statement.test):
+                        for name in child.agents.keys() | scope.agents.keys():
+                            if child.agents.get(name) != scope.agents.get(name):
+                                warn(statement, f"conditional agent binding: {name}")
                 continue
-            if isinstance(statement, (ast.With, ast.AsyncWith)) and len(statement.items) == 1:
-                item = statement.items[0]
-                client = alias_for(item.context_expr, scope.aliases)
-                if client in {"requests", "httpx"} and isinstance(item.optional_vars, ast.Name):
-                    scope.forget(item.optional_vars.id)
-                    scope.aliases[item.optional_vars.id] = client
+            if isinstance(statement, (ast.With, ast.AsyncWith)):
+                clients = [alias_for(item.context_expr, scope.aliases) for item in statement.items]
+                if pydantic_scope or all(client in {"requests", "httpx"} for client in clients):
+                    for item, client in zip(statement.items, clients):
+                        warn_unhandled_calls(item.context_expr, scope)
+                        if isinstance(item.optional_vars, ast.Name):
+                            scope.forget(item.optional_vars.id)
+                            if client:
+                                scope.aliases[item.optional_vars.id] = client
                     yield from visit(statement.body, scope, has_store)
                     continue
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -212,14 +230,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.functions[statement.name] = (statement, has_store)
                 # Function bodies are analyzed independently. A registration inside
                 # an uncalled function must not mutate an outer agent.
-                copies = {}
-                for binding in scope.agents.values():
-                    copies[id(binding)] = AgentBinding(binding.adapter, binding.capabilities.copy())
-                nested = Scope(aliases=scope.aliases.copy(), fixed_maps=scope.fixed_maps.copy(),
-                               functions=scope.functions.copy(), lists=scope.lists.copy(),
-                               tool_classes=scope.tool_classes.copy(),
-                               agents={k: copies[id(v)] for k, v in scope.agents.items()}, imports=scope.imports.copy(),
-                               module=module, project=project)
+                nested = scope.fork()
                 args = statement.args
                 params = {a.arg for a in args.args + args.posonlyargs + args.kwonlyargs}
                 for param in params:
