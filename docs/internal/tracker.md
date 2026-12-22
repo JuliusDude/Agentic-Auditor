@@ -162,7 +162,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
 - [x] 18.4 Extend MCP configuration patterns with restricted and ambiguous controls.
 - [x] 18.5 Align CLI and Markdown coverage with the supported framework subset.
-- [ ] 18.6 Verify the pushed matrix and inspect the hosted report archive.
+- [x] 18.6 Verify the pushed matrix and inspect the hosted report archive.
 
 ## 19. Independent benchmarking
 
@@ -189,6 +189,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 18.6 On bcff527 all ten [Windows and Ubuntu jobs](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388765) passed on Python 3.11 through 3.15. The [scan archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50978388918/artifacts/17513528550) matched SHA-256 `91ec0064e61d975dbfd0d47eefdebe08455d9f984880d5819d6e929c5a3fcc42`. Markdown confirmed 23 files scanned. SARIF passed schema validation with nine rules. Both reports showed zero findings.
 
 - 18.5 Update framework coverage in CLI, Markdown and README. 15 focused and 445 total tests passed.
 

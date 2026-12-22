@@ -13,6 +13,10 @@ Section 18 resolves named subagents and direct returns. The pinned search tool a
 
 ## Resolved issues
 
+### Report coverage omitted supported frameworks
+
+Section 18.5 updated auditor/report.py and README.md. tests/test_deep_agents.py verifies terminal and Markdown coverage. The section 18.6 hosted archive also passed validation.
+
 ### Static graph registration lacked execution evidence
 
 Section 17 now follows compiled paths through named nodes and reports unknown endpoints with status 2. See tests/test_state_graph.py for cycle, alias, partial and export controls. The pinned LangGraph factory is supported but unadjudicated.
