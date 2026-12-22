@@ -184,3 +184,19 @@ def read(path): return open(path)
 server.add_tool(read)
 """)
     assert scan(tmp_path).exit_code == 0
+
+
+@pytest.mark.parametrize("command,args,expected", [
+    ("npm.cmd", ["exec", "-y", "--", "@modelcontextprotocol/server-filesystem", "/"], ["AGT009"]),
+    ("npm", ["exec", "--", "@modelcontextprotocol/server-filesystem", "/work"], []),
+    ("npm", ["exec", "@modelcontextprotocol/server-filesystem", "/"], []),
+    ("npm", ["exec", "--", "custom", "@modelcontextprotocol/server-filesystem", "/"], []),
+    ("uv", ["tool", "run", "host-terminal-mcp", "--mode=allow_all"], ["AGT008"]),
+    ("uvx", ["--from", "host-terminal-mcp", "host-terminal-mcp", "--mode", "allow_all"], ["AGT008"]),
+    ("uvx", ["--from", "other", "host-terminal-mcp", "--mode=allow_all"], []),
+    ("uv", ["tool", "run", "host-terminal-mcp", "--mode=ask"], []),
+])
+def test_package_launchers(tmp_path, command, args, expected):
+    result = configured(tmp_path, {"command": command, "args": args})
+    assert not result.diagnostics
+    assert [f.rule_id for f in result.findings] == expected

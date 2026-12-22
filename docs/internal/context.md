@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Inspect static FastMCP tools and flag runtime discovery. 42 focused and 436 total tests passed. Next, extend MCP launch patterns.
+Recognize explicit npm exec and uv tool launches with restricted controls. 50 focused and 444 total tests passed. Next, verify hosted CI and reports.
 
 ## Decisions and limits
 

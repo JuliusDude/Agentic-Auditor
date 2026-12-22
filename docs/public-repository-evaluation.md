@@ -134,3 +134,7 @@ Two untimed runs at `768fe3f` reproduced 21 supported observations and 12 comple
 ## Section 17 graph recheck
 
 The pinned graph has a finite route back to the model or to END. Two untimed evaluations agree on 13 complete scans of 15 and 22 supported observations of 33. The factory remains unadjudicated. The sample contains no labelled positive for graph ingress.
+
+## Section 18 registration recheck
+
+Two untimed runs agree on 23 of 33 supported observations and 13 of 15 complete scopes. The three newly supported observations since section 15 are unadjudicated registrations. The sole positive, AGT004, still matches. The Deep Agents loop-built search result and LangChain runtime tools remain partial. These samples cannot establish recall across rules.

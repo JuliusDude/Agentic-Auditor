@@ -43,6 +43,19 @@ def locations(value, lines, path=()):
 
 def server_command(command, args):
     program = PureWindowsPath(command).name.lower().removesuffix(".exe").removesuffix(".cmd")
+    if program == "npm" and args[:1] == ["exec"]:
+        args = args[1:]
+        if args and args[0] in {"--yes", "-y"}:
+            args = args[1:]
+        if args[:1] != ["--"] or len(args) < 2:
+            return "", []
+        return args[1], args[2:]
+    if program == "uv" and args[:2] == ["tool", "run"]:
+        program, args = "uvx", args[2:]
+    if program == "uvx" and args[:1] == ["--from"]:
+        if len(args) < 3 or args[1] != args[2]:
+            return "", []
+        return args[2], args[3:]
     if program in {"npx", "uvx"}:
         if args and args[0] in {"-y", "--yes"}:
             args = args[1:]
