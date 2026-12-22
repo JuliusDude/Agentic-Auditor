@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 import re
 
 from ..finding import Step
-from .resolution import APPROVAL_APIS, MAX_DEPTH, TAVILY, alias_for, bind, client_arguments, qualified
+from .resolution import APPROVAL_APIS, MAX_DEPTH, TAVILY, alias_for, bind, client_arguments, qualified, unpack
 from .local_methods import local_transforms
 
 
@@ -293,6 +293,11 @@ class Parameters(ast.NodeVisitor):
         receiver = self.visit(node.func.value) if isinstance(node.func, ast.Attribute) else UNKNOWN
         args = [self.visit(arg) for arg in node.args]
         kwargs = {kw.arg: self.visit(kw.value) for kw in node.keywords}
+        if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+            method_name = node.func.attr
+            if method_name in {"append", "extend", "insert", "update", "setdefault"}:
+                added = args[1:] if method_name == "insert" else args
+                self.values[node.func.value.id] = combine([receiver, *added, *kwargs.values()])
         if name == f"{TAVILY}.search":
             source = Step("source", self.scope.file, node.lineno, "Tavily search result URL")
             return Value(search=("response", source))
@@ -380,7 +385,7 @@ class Parameters(ast.NodeVisitor):
             item = Value(search=("result", iterable.search[1]))
             self.assign(node.target.id, None, item)
         else:
-            self.visit(node.target)
+            self.bind_target(node.target, iterable)
         for stmt in node.body:
             self.visit(stmt)
         for name in self.values.keys() | values.keys():
@@ -393,15 +398,56 @@ class Parameters(ast.NodeVisitor):
             self.visit(stmt)
         return UNKNOWN
 
-    def visit_Assign(self, node):
-        value = self.visit(node.value)
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                self.assign(target.id, node.value, value)
-            elif isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name):
-                name = target.value.id
+    visit_AsyncFor = visit_For
+
+    def bind_target(self, target, value, expr=None):
+        for item, _ in unpack(target, None):
+            if isinstance(item, ast.Name):
+                self.assign(item.id, expr, value)
+            elif isinstance(item, ast.Subscript) and isinstance(item.value, ast.Name):
+                name = item.value.id
                 self.values[name] = combine([self.values.get(name, UNKNOWN), value])
+            elif value.inputs or value.external:
+                self.warn(item, "unsupported input assignment target", self.scope.file)
+
+    def visit_Assign(self, node):
+        if len(node.targets) == 1 and isinstance(node.targets[0], (ast.Tuple, ast.List)):
+            pairs = [(t, e, self.visit(e)) for t, e in unpack(node.targets[0], node.value)]
+            for target, expr, value in pairs:
+                self.bind_target(target, value, expr)
+        else:
+            value = self.visit(node.value)
+            for target in node.targets:
+                self.bind_target(target, value, node.value)
         return UNKNOWN
+
+    def visit_NamedExpr(self, node):
+        value = self.visit(node.value)
+        self.bind_target(node.target, value, node.value)
+        return value
+
+    def visit_ListComp(self, node):
+        saved = {}
+        tables = (self.values, self.aliases, self.helpers, self.imports)
+        for gen in node.generators:
+            value = self.visit(gen.iter)
+            for target, _ in unpack(gen.target, None):
+                if isinstance(target, ast.Name):
+                    saved.setdefault(target.id, [table.get(target.id) for table in tables])
+            self.bind_target(gen.target, value)
+            for condition in gen.ifs:
+                self.visit(condition)
+        result = (combine([self.visit(node.key), self.visit(node.value)])
+                  if isinstance(node, ast.DictComp) else self.visit(node.elt))
+        for name, bindings in saved.items():
+            for table, original in zip(tables, bindings):
+                if original is None:
+                    table.pop(name, None)
+                else:
+                    table[name] = original
+        return result
+
+    visit_SetComp = visit_DictComp = visit_GeneratorExp = visit_ListComp
 
     def visit_AnnAssign(self, node):
         if node.value:

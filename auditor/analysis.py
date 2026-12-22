@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 from . import state_graph
 from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
-from .detectors.resolution import alias_for
+from .detectors.resolution import alias_for, unpack
 from .finding import Finding, Step
 from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, TOOL_BASES, Adapter
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
@@ -388,6 +388,18 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     local = {name for name, line in transforms.items() if line < statement.lineno}
                     yield from tools.standalone_findings(statement, scope, warn, local)
                 warn_unhandled_calls(statement, scope)
+                continue
+            if (isinstance(statement, ast.Assign) and len(statement.targets) == 1
+                    and isinstance(statement.targets[0], (ast.List, ast.Tuple))):
+                sources = flows.Sources(scope, warn)
+                pairs = [(t, sources.origins(e)) for t, e in unpack(statement.targets[0], statement.value)]
+                for item, origins in pairs:
+                    if isinstance(item, ast.Name):
+                        scope.forget(item.id)
+                        scope.origins[item.id] = origins
+                    elif origins:
+                        warn(item, "unsupported content assignment target")
+                warn_unhandled_calls(statement.value, scope)
                 continue
             target = None
             if (isinstance(statement, ast.Assign) and len(statement.targets) == 1

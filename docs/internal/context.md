@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Two untimed evaluation.patched runs matched byte for byte. Sections 15 and 18 each matched 10 of 10 supported labels with 7 unsupported and 9 extra alerts. Next, start section 20 with interactive graph navigation.
+Propagate inputs through unpacking, loops, comprehensions and mutations. 14 focused and 462 total tests passed. Next, inspect sends and approvals.
 
 ## Decisions and limits
 

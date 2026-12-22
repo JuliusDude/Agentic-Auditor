@@ -85,3 +85,23 @@ def client_arguments(fn, call, aliases):
     bound = bind(fn, call.args, {kw.arg: kw.value for kw in call.keywords}, constant_defaults=lambda expr: expr)
     return {param: name for param, expr in (bound or {}).items()
             if (name := alias_for(expr, aliases)) in CLIENT_OBJECTS}
+
+
+def unpack(target, expr):
+    """Pair simultaneous assignments before updating any bindings."""
+    if isinstance(target, ast.Starred):
+        yield from unpack(target.value, expr)
+    elif isinstance(target, (ast.List, ast.Tuple)):
+        items = target.elts
+        values = [expr] * len(items)
+        if isinstance(expr, (ast.List, ast.Tuple)) and not any(isinstance(v, ast.Starred) for v in expr.elts):
+            star = next((i for i, t in enumerate(items) if isinstance(t, ast.Starred)), None)
+            if star is not None and len(expr.elts) >= len(items) - 1:
+                end = len(expr.elts) - len(items) + star + 1
+                values = [*expr.elts[:star], ast.List(elts=expr.elts[star:end]), *expr.elts[end:]]
+            elif len(items) == len(expr.elts):
+                values = expr.elts
+        for item, value in zip(items, values):
+            yield from unpack(item, value)
+    else:
+        yield target, expr

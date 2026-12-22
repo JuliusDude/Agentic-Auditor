@@ -17,6 +17,10 @@ Section 18 resolves named subagents and direct returns. The pinned search tool a
 
 ## Resolved issues
 
+### Tool arguments lost during assignment
+
+All 14 initial tests in tests/test_review.py failed at b7f7e5f. Review R0 tracks binding fixes in operations.py and analysis.py, including partial diagnostics for unsupported attribute stores.
+
 ### Report coverage omitted supported frameworks
 
 Section 18.5 updated auditor/report.py and README.md. tests/test_deep_agents.py verifies terminal and Markdown coverage. The section 18.6 hosted archive also passed validation.
