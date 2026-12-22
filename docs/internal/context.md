@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Resolve finite graph routes and diagnose incomplete execution paths. 17 focused and 428 total tests passed. Next, isolate Deep Agents registrations.
+Isolate named Deep Agents subagents and diagnose loop-based results. 40 focused and 430 total tests passed. Next, trace delegation and child returns.
 
 ## Decisions and limits
 

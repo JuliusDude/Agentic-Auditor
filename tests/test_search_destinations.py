@@ -51,10 +51,7 @@ def test_indexed_search_url_reaches_a_supported_helper(tmp_path, factory):
         encoding="utf-8",
     )
     result = scan(tmp_path)
-    assert result.diagnostics == (
-        ["agent.py:9: unsupported agent SDK entry point: deepagents.create_deep_agent"]
-        if factory == "create_deep_agent" else []
-    )
+    assert not result.diagnostics
     finding, = result.findings
     assert (finding.rule_id, finding.line) == ("AGT004", 4)
     assert [(step.kind, step.line) for step in finding.trace] == [("source", 6), ("helper", 7), ("operation", 4)]

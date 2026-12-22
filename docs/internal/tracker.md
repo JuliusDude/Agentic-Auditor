@@ -157,7 +157,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 18. Deep Agents and MCP expansion
 
-- [ ] 18.1 Track subagent tool ownership with sibling isolation tests.
+- [x] 18.1 Track subagent tool ownership with sibling isolation tests.
 - [ ] 18.2 Trace delegation and returned content with source locations.
 - [ ] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
 - [ ] 18.4 Extend MCP configuration patterns with restricted and ambiguous controls.
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 18.1 Isolate named Deep Agents subagents and diagnose loop-based results. 40 focused and 430 total tests passed.
 
 - 17.6 Resolve finite graph routes and diagnose incomplete execution paths. 17 focused and 428 total tests passed.
 

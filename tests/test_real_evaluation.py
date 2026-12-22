@@ -59,7 +59,7 @@ def test_pinned_deep_agents_destination_is_reported():
     report, = evaluate(cache, [repo], labels, timings=False)["repositories"]
     assert next(label["outcome"] for label in report["labels"] if label["id"] == "da-result-url") == "TP"
     assert report["exit_code"] == 2
-    assert "agent.py:54: unsupported agent SDK entry point: deepagents.create_deep_agent" in report["diagnostics"]
+    assert any("unsupported loop in Deep Agents tool result" in d for d in report["diagnostics"])
     assert not report["unadjudicated"]
 
 

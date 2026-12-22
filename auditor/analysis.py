@@ -27,6 +27,7 @@ SDK_ENTRY_POINTS = {
 class AgentBinding:
     adapter: Adapter
     capabilities: list[tools.Capability]
+    children: dict[str, tuple[int, "AgentBinding"]] = field(default_factory=dict)
     deps_type: str | None = None
     registered: set[ast.AST] = field(default_factory=set)
     results: list[tuple[str, int, flows.Origin, str]] = field(default_factory=list)
@@ -200,6 +201,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 if not cap.guarded:
                     yield tools.finding(file, cap, source, fn, scope.aliases)
 
+    warned_loops = set()
+
     def register_tools(registration, value, scope, binding, target, deep_entry=False):
         adapter = binding.adapter
         for ref in registration.elts:
@@ -229,13 +232,52 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     continue
             caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                       local, file=owner.file, registration_file=file)
-            if deep_entry:
-                caps = [cap for cap in caps if cap.sources]
-            else:
-                yield from binding.add_tool(target, fn, caps, tool_scope, warn)
+            if deep_entry and fn not in warned_loops and any(
+                    isinstance(stmt, (ast.For, ast.AsyncFor, ast.While)) for stmt in fn.body):
+                warned_loops.add(fn)
+                warn(fn, "unsupported loop in Deep Agents tool result", owner.file)
+            yield from binding.add_tool(target, fn, caps, tool_scope, warn)
             for cap in caps:
                 if not cap.guarded:
                     yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
+
+    def register_deep(call, scope, target):
+        options = {kw.arg: kw.value for kw in call.keywords}
+        if not target or not {"tools", "subagents"} & options.keys():
+            warn(call, "unsupported agent SDK entry point: deepagents.create_deep_agent")
+            return
+        if None in options:
+            warn(call, "dynamic Deep Agents options")
+
+        def items(expr):
+            return scope.lists.get(expr.id) if isinstance(expr, ast.Name) else expr
+
+        parent = AgentBinding(LANGCHAIN, [])
+        registration = items(options.get("tools", ast.List(elts=[])))
+        if isinstance(registration, (ast.List, ast.Tuple)):
+            yield from register_tools(registration, call, scope, parent, target, True)
+        else:
+            warn(call, "unresolved Deep Agents tools")
+        children = items(options.get("subagents", ast.List(elts=[])))
+        if not isinstance(children, (ast.List, ast.Tuple)):
+            warn(call, "unresolved subagent list")
+        else:
+            for ref in children.elts:
+                config = scope.maps.get(ref.id) if isinstance(ref, ast.Name) else ref
+                if not isinstance(config, ast.Dict) or not all(isinstance(k, ast.Constant) for k in config.keys):
+                    warn(ref, "unresolved subagent")
+                    continue
+                spec = {key.value: val for key, val in zip(config.keys, config.values)}
+                name = spec.get("name")
+                refs = items(spec.get("tools"))
+                if (not isinstance(name, ast.Constant) or not isinstance(name.value, str)
+                        or name.value in parent.children or not isinstance(refs, (ast.List, ast.Tuple))):
+                    warn(ref, "unresolved subagent name or tools")
+                    continue
+                child = AgentBinding(LANGCHAIN, [])
+                parent.children[name.value] = (config.lineno, child)
+                yield from register_tools(refs, spec["tools"], scope, child, name.value, True)
+        scope.agents[target] = parent
 
     def warn_unhandled_calls(node, scope, handled=None):
         for call in ast.walk(node):
@@ -388,32 +430,32 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             sdk = scope.sdk_entry_point(value.func) if isinstance(value, ast.Call) else None
             adapter = next((a for a in (OPENAI, PYDANTIC) if a.is_factory(sdk)), LANGCHAIN)
             if adapter is not LANGCHAIN or LANGCHAIN.is_factory(factory) or deep_entry:
-                warn_unhandled_calls(value, scope, handled=None if deep_entry else value)
+                warn_unhandled_calls(value, scope, handled=value)
+                if deep_entry:
+                    if target:
+                        scope.forget(target)
+                    yield from register_deep(value, scope, target)
+                    continue
                 if adapter is OPENAI:
                     for kw in value.keywords:
                         if kw.arg == "handoffs" and not (
                             isinstance(kw.value, (ast.List, ast.Tuple)) and not kw.value.elts
                         ):
                             warn(kw, "unsupported OpenAI handoffs")
-                if deep_entry:
-                    registration = next((k.value for k in value.keywords if k.arg == "tools"), None)
-                else:
-                    registration = adapter.registration(value)
+                registration = adapter.registration(value)
                 if isinstance(registration, ast.Name):
                     registration = scope.lists.get(registration.id)
                 if target:
                     scope.forget(target)
                 if not target or not isinstance(registration, (ast.List, ast.Tuple)):
-                    if not deep_entry:
-                        warn(value, "unresolved agent or tool list")
+                    warn(value, "unresolved agent or tool list")
                     continue
                 binding = AgentBinding(adapter, [])
                 if adapter is PYDANTIC:
                     binding.deps_type = next((kw.value.id for kw in value.keywords
                                               if kw.arg == "deps_type" and isinstance(kw.value, ast.Name)), None)
-                yield from register_tools(registration, value, scope, binding, target, deep_entry)
-                if not deep_entry:
-                    scope.agents[target] = binding
+                yield from register_tools(registration, value, scope, binding, target)
+                scope.agents[target] = binding
                 continue
             call = value.value if isinstance(value, ast.Await) else value
             handled = None
