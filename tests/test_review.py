@@ -61,3 +61,16 @@ def test_explicit_policy(tmp_path):
     assert scan(tmp_path, config=policy).exit_code == 0
     policy.write_text('trusted_stores="invalid"')
     assert scan(tmp_path, config=policy).exit_code == 2
+
+
+@pytest.mark.parametrize("rule,code", [
+    ("AGT001", "subprocess.run(['bash','-lc',cmd])"),
+    ("AGT001", "os.execv(cmd, ['app'])"),
+    ("AGT001", "pickle.loads(cmd)"),
+    ("AGT004", "aiohttp.ClientSession().get(cmd)"),
+    ("AGT003", "shutil.copy(cmd,'fixed')"),
+    ("AGT003", "shutil.copy('fixed',cmd)"),
+])
+def test_operation_operands(tmp_path, rule, code):
+    assert [f.rule_id for f in probe(tmp_path, code).findings] == [rule]
+    assert probe(tmp_path, code.replace('cmd', "'fixed'")).exit_code == 0

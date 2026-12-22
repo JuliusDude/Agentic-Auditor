@@ -4,6 +4,7 @@ import ast
 
 
 CLIENTS = {
+    "aiohttp.ClientSession": "aiohttp",
     "requests.Session": "requests",
     "requests.session": "requests",
     "requests.sessions.Session": "requests",

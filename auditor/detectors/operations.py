@@ -24,6 +24,11 @@ COMMAND = Risk(
     "A tool argument can influence command text, the executable or evaluated code.",
     "Prefer a library API. Otherwise fix the executable, disable the shell and validate arguments.",
 )
+DESERIALIZE = Risk(
+    "AGT001", "Unsafe pickle deserialization",
+    "Tool input reaches a deserializer capable of executing code.",
+    "Use a data-only format such as JSON and validate its schema.",
+)
 SQL = Risk(
     "AGT002", "Dynamic SQL statement",
     "A tool argument reaches the SQL statement itself.",
@@ -132,7 +137,7 @@ PROCESS = {f"subprocess.{name}" for name in (
 )}
 SHELL = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput"}
 ASYNC_SHELL = {"asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell"}
-CLIENTS = {"requests", "requests.api", "httpx"}
+CLIENTS = {"aiohttp", "requests", "requests.api", "httpx"}
 METHODS = {"get", "post", "put", "delete", "patch", "head", "options", "request", "stream"}
 INTERPRETERS = {"sh", "bash", "zsh", "cmd", "powershell", "pwsh", "python", "python3"}
 
@@ -146,6 +151,13 @@ def classify(name: str, receiver: Value, args: list[Value],
         return next((kwargs[k] for k in keys if k in kwargs), UNKNOWN)
 
     module, _, method = name.rpartition(".")
+    if name in {"pickle.loads", "pickle.load"}:
+        return DESERIALIZE, argument(0, "data", "file")
+    if name in {"os.execv", "os.execve", "os.execvp", "os.execvpe"}:
+        return COMMAND, argument(0, "path", "file")
+    if name in {"shutil.copy", "shutil.copy2", "shutil.copyfile"}:
+        src, dst = argument(0, "src"), argument(1, "dst")
+        return (WRITE, dst) if dst.inputs and not dst.checked_path else (READ, src)
     if name == "@tool.process.run":
         return COMMAND, argument(0, "commands", "command")
     if name in {"@tool.db.run_no_throw", "@tool.db.run"}:
@@ -268,7 +280,10 @@ class Parameters(ast.NodeVisitor):
         # A fixed interpreter may still receive model-controlled code as an argument.
         if len(values) >= 3 and isinstance(program.literal, str):
             executable = program.literal.replace("\\", "/").split("/")[-1].lower().removesuffix(".exe")
-            if executable in INTERPRETERS and str(values[1].literal).lower() in {"/c", "-c", "-command"}:
+            flag = str(values[1].literal)
+            combined = executable in {"bash", "sh", "zsh", "ksh", "dash"} and re.fullmatch(
+                r"-[a-zA-Z]*c[a-zA-Z]*", flag)
+            if combined or (executable in INTERPRETERS and flag.lower() in {"/c", "-c", "-command"}):
                 program = combine([program, values[2]])
         return Value(combine(values).inputs, program=program)
 
