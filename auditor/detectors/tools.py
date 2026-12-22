@@ -110,10 +110,23 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
     return found
 
 
-def finding(file: str, capability: Capability, source: str | None, fn, aliases) -> Finding:
+def standalone_findings(cls, scope, warn, local):
+    for fn in cls.body:
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name not in {"_run", "_arun"}:
+            continue
+        if fn.decorator_list or not (fn.args.posonlyargs or fn.args.args):
+            warn(fn, "unsupported standalone tool method")
+            continue
+        for cap in inspect_tool(fn, cls.lineno, False, scope, warn, local,
+                                file=scope.file, context_first=True):
+            if not cap.guarded:
+                yield finding(scope.file, cap, None, fn, scope.aliases, standalone=cls)
+
+
+def finding(file: str, capability: Capability, source: str | None, fn, aliases, *, standalone=None) -> Finding:
     line = capability.operation
     risk = capability.risk
-    if capability.via or capability.sources:
+    if standalone or capability.via or capability.sources:
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
@@ -125,11 +138,18 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases) 
                                        for n in capability.inputs)
     trace += tuple(Step("helper", via_file or file, n, f"Call to {name}")
                    for via_file, n, name in capability.via)
+    evidence = f"Registered tool: {risk.label}"
+    explanation = ("A URL supplied by an external search result reaches the request destination."
+                   if capability.sources else risk.explanation)
+    if standalone:
+        method = f"{standalone.name}.{fn.name}"
+        evidence = f"Standalone tool {method}: {risk.label}"
+        explanation = f"{explanation} Agent registration is unconfirmed."
+        trace = (Step("tool_definition", file, fn.lineno, method),) + trace
     if trace:
         trace += (Step("operation", capability.file or file, line, risk.label),)
     return Finding(
-        risk.rule, capability.file or file, line, f"Registered tool: {risk.label}",
-        ("A URL supplied by an external search result reaches the request destination."
-         if capability.sources else risk.explanation), risk.guidance, severity=risk.severity,
+        risk.rule, capability.file or file, line, evidence,
+        explanation, risk.guidance, severity=risk.severity,
         confidence="medium", trace=trace, suggested_fix=preview,
     )

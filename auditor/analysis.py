@@ -213,7 +213,9 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 yield from visit(statement.body, nested, "approvals" in params)
                 continue
             if isinstance(statement, ast.ClassDef):
-                scope.bind_class(statement)
+                if scope.bind_class(statement):
+                    local = {name for name, line in transforms.items() if line < statement.lineno}
+                    yield from tools.standalone_findings(statement, scope, warn, local)
                 warn_unhandled_calls(statement, scope)
                 continue
             target = None
