@@ -107,3 +107,34 @@ async def go():
 """)
     assert not result.diagnostics
     assert {f.rule_id for f in result.findings} == {"AGT003", "AGT006"}
+
+
+@pytest.mark.parametrize("statement, expected", [
+    ("cursor.execute(query)", ["AGT002", "AGT006"]),
+    ("cursor.execute('SELECT ?', (query,))", []),
+])
+def test_dependency_keyword_binding(tmp_path, statement, expected):
+    result = analyze(tmp_path, f"""class Store:
+    async def lookup(self, *, query):
+        return {statement}
+class Deps:
+    db: Store
+bot = Bot(model, deps_type=Deps)
+@bot.tool
+async def search(ctx, text):
+    return await ctx.deps.db.lookup(query=text)
+bot.run_sync(requests.get(url).text)
+""")
+    assert not result.diagnostics
+    assert sorted(f.rule_id for f in result.findings) == expected
+    if expected:
+        assert [s.line for s in result.findings[0].trace] == [9, 10, 4]
+
+
+def test_unknown_dependency_is_partial(tmp_path):
+    result = analyze(tmp_path, """bot = Bot(model)
+@bot.tool
+def search(ctx, text): return ctx.deps.db.lookup(text)
+""")
+    assert result.exit_code == 2
+    assert "unresolved dependency" in result.diagnostics[0]

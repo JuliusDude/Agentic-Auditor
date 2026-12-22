@@ -89,6 +89,27 @@ OPENAI = OpenAI()
 
 
 class PydanticAI:
+    def dependencies(self, fn, deps_type, classes):
+        """Resolve direct dependencies and one typed field on local dependency containers."""
+        positional = fn.args.posonlyargs + fn.args.args
+        if not positional:
+            return {}
+        annotation = positional[0].annotation
+        if not deps_type and isinstance(annotation, ast.Subscript) and isinstance(annotation.slice, ast.Name):
+            deps_type = annotation.slice.id
+        container = classes.get(deps_type)
+        if not container:
+            return {}
+        owners = {"@tool.deps": container}
+        for stmt in container.body:
+            if (isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name)
+                    and isinstance(stmt.annotation, ast.Name) and stmt.annotation.id in classes):
+                owners[f"@tool.deps.{stmt.target.id}"] = classes[stmt.annotation.id]
+        return {f"{path}.{method.name}": method
+                for path, owner in owners.items() for method in owner.body
+                if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
     def is_factory(self, symbol):
         return symbol == "pydantic_ai.Agent"
 

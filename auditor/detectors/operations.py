@@ -301,6 +301,8 @@ class Parameters(ast.NodeVisitor):
         if name in APPROVAL_APIS and name not in self.local:
             self.approval_calls.append((self.fn, node, name, self.via, self.scope.file))
         method = (self.methods or {}).get(name)
+        if name.startswith("@tool.deps.") and method is None:
+            self.warn(node, "unresolved dependency method", self.scope.file)
         if method is not None:
             helper = self.scope, method
         else:

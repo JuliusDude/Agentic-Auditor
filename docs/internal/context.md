@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Isolate branch ownership and follow context-managed calls. 37 focused and 405 total tests passed. Next, bind dependency method arguments.
+Resolve local dependency methods with keyword binding and bound SQL controls. 15 focused and 408 total tests passed. Next, link instance tool results.
 
 ## Decisions and limits
 

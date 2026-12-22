@@ -26,6 +26,7 @@ SDK_ENTRY_POINTS = {
 class AgentBinding:
     adapter: Adapter
     capabilities: list[tools.Capability]
+    deps_type: str | None = None
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     tool_classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     agents: dict[str, AgentBinding] = field(default_factory=dict)
     origins: dict[str, set[flows.Origin]] = field(default_factory=dict)
@@ -60,11 +62,11 @@ class Scope:
         return None
 
     def fork(self):
-        copies = {id(agent): AgentBinding(agent.adapter, agent.capabilities.copy())
+        copies = {id(agent): AgentBinding(agent.adapter, agent.capabilities.copy(), agent.deps_type)
                   for agent in self.agents.values()}
         return Scope(aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
                      functions=self.functions.copy(), lists=self.lists.copy(),
-                     tool_classes=self.tool_classes.copy(), imports=self.imports.copy(),
+                     classes=self.classes.copy(), tool_classes=self.tool_classes.copy(), imports=self.imports.copy(),
                      agents={name: copies[id(agent)] for name, agent in self.agents.items()},
                      origins=self.origins.copy(), module=self.module, project=self.project)
 
@@ -72,6 +74,7 @@ class Scope:
         self.aliases.pop(name, None)
         self.imports.pop(name, None)
         self.tool_classes.pop(name, None)
+        self.classes.pop(name, None)
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
@@ -96,6 +99,7 @@ class Scope:
             for base in node.bases
         )
         self.forget(node.name)
+        self.classes[node.name] = node
         if is_tool:
             self.tool_classes[node.name] = node
         return is_tool
@@ -156,9 +160,12 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 warn(decorator, "unsupported Pydantic tool decorator")
                 continue
             local = {name for name, line in transforms.items() if line < fn.lineno}
+            methods = None
+            if method.attr == "tool":
+                methods = PYDANTIC.dependencies(fn, binding.deps_type, scope.classes)
             caps = tools.inspect_tool(fn, decorator.lineno, has_store, scope, warn, local,
                                       file=file, registration_file=file,
-                                      context_first=method.attr == "tool")
+                                      context_first=method.attr == "tool", methods=methods)
             binding.capabilities.extend(caps)
             for cap in caps:
                 if not cap.guarded:
@@ -326,7 +333,9 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                                 for consumer, cap in capabilities:
                                     if consumer is not fn:
                                         yield flows.result_finding(owner.file, line, origin, target, fn.name, cap)
-                scope.agents[target] = AgentBinding(adapter, [cap for _, cap in capabilities])
+                deps = next((kw.value.id for kw in value.keywords
+                             if kw.arg == "deps_type" and isinstance(kw.value, ast.Name)), None)
+                scope.agents[target] = AgentBinding(adapter, [cap for _, cap in capabilities], deps)
                 continue
             call = value.value if isinstance(value, ast.Await) else value
             handled = None
