@@ -6,6 +6,14 @@ from typing import Protocol
 from .detectors.operations import qualified
 
 
+TOOL_BASES = {
+    "langchain.tools.BaseTool", "langchain.tools.base.BaseTool",
+    "langchain_core.tools.BaseTool", "langchain_core.tools.base.BaseTool",
+    "crewai.tools.BaseTool", "crewai.tools.base_tool.BaseTool",
+    "crewai_tools.BaseTool", "crewai_tools.tools.base_tool.BaseTool",
+}
+
+
 class Adapter(Protocol):
     def is_factory(self, symbol: str) -> bool: ...
     def registration(self, call: ast.Call) -> ast.expr | None: ...

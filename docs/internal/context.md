@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Start at 15.1. Use the four pinned historical observations to check standalone capabilities independently of agent ownership. Sections 16 through 20 follow.
+Six focused binding checks and all 386 tests passed for imports, aliases, subclasses and lookalikes. Next, inspect standalone entry methods in 15.2.
 
 ## Decisions and limits
 

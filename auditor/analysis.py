@@ -7,7 +7,7 @@ from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
 from .finding import Finding
-from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, Adapter
+from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, TOOL_BASES, Adapter
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
@@ -34,6 +34,7 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    tool_classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     agents: dict[str, AgentBinding] = field(default_factory=dict)
     origins: dict[str, set[flows.Origin]] = field(default_factory=dict)
     imports: dict[str, ImportBinding] = field(default_factory=dict)
@@ -61,11 +62,12 @@ class Scope:
     def forget(self, name):
         self.aliases.pop(name, None)
         self.imports.pop(name, None)
+        self.tool_classes.pop(name, None)
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
 
-    def sdk_entry_point(self, expr):
+    def imported_symbol(self, expr):
         if isinstance(expr, ast.Subscript):
             expr = expr.value
         attributes = []
@@ -76,7 +78,21 @@ class Scope:
         if binding is None or (self.project is not None and binding.module in self.project.by_name):
             return None
         parts = [binding.module, *([binding.member] if binding.member else []), *reversed(attributes)]
-        symbol = ".".join(parts)
+        return ".".join(parts)
+
+    def bind_class(self, node):
+        is_tool = any(
+            self.imported_symbol(base) in TOOL_BASES
+            or (isinstance(base, ast.Name) and base.id in self.tool_classes)
+            for base in node.bases
+        )
+        self.forget(node.name)
+        if is_tool:
+            self.tool_classes[node.name] = node
+        return is_tool
+
+    def sdk_entry_point(self, expr):
+        symbol = self.imported_symbol(expr)
         return symbol if symbol in SDK_ENTRY_POINTS else None
 
 
@@ -187,6 +203,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     copies[id(binding)] = AgentBinding(binding.adapter, binding.capabilities.copy())
                 nested = Scope(aliases=scope.aliases.copy(), fixed_maps=scope.fixed_maps.copy(),
                                functions=scope.functions.copy(), lists=scope.lists.copy(),
+                               tool_classes=scope.tool_classes.copy(),
                                agents={k: copies[id(v)] for k, v in scope.agents.items()}, imports=scope.imports.copy(),
                                module=module, project=project)
                 args = statement.args
@@ -196,7 +213,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 yield from visit(statement.body, nested, "approvals" in params)
                 continue
             if isinstance(statement, ast.ClassDef):
-                scope.forget(statement.name)
+                scope.bind_class(statement)
                 warn_unhandled_calls(statement, scope)
                 continue
             target = None

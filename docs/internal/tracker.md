@@ -131,7 +131,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 15. Standalone tool-class analysis
 
-- [ ] 15.1 Recognize imported LangChain and CrewAI BaseTool classes, aliases and local subclasses. Reject shadowed names and unrelated classes.
+- [x] 15.1 Recognize imported LangChain and CrewAI BaseTool classes, aliases and local subclasses. Reject shadowed names and unrelated classes.
 - [ ] 15.2 Inspect _run and _arun parameters using existing operation rules. Distinguish standalone evidence from agent registration and exclude instance state.
 - [ ] 15.3 Follow bounded instance helper calls and recognized framework wrappers. Verify operand selection and source lines.
 - [ ] 15.4 Exercise positive and negative CLI, Markdown, SARIF and graph cases. Verify stable output and document limits.
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 15.1 Six focused binding checks and all 386 tests passed for imports, aliases, subclasses and lookalikes.
 
 - 14.2 Verified all 696 frames of the 29-second 1280x720 replay and inspected each scene. SmolLM2 wrote the draft. The harness proposed delivery.
 
