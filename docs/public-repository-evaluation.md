@@ -138,3 +138,7 @@ The pinned graph has a finite route back to the model or to END. Two untimed eva
 ## Section 18 registration recheck
 
 Two untimed runs agree on 23 of 33 supported observations and 13 of 15 complete scopes. The three newly supported observations since section 15 are unadjudicated registrations. The sole positive, AGT004, still matches. The Deep Agents loop-built search result and LangChain runtime tools remain partial. These samples cannot establish recall across rules.
+
+## Section 19 patched controls
+
+The [separate historical comparison](../evaluation/patched_review.md) freezes 17 labels before scoring. Both later revisions matched all ten supported labels (58.8% coverage). Seven observations remain unsupported and nine additional alerts are unreviewed. This purposive review overlaps previously studied tools and cannot establish general accuracy.

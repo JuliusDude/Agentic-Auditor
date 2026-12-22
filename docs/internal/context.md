@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Compare frozen scanner revisions with separate coverage and supported accuracy. 3 focused and 448 total tests passed. Next, reproduce the comparison twice and publish per-rule results.
+Two untimed evaluation.patched runs matched byte for byte. Sections 15 and 18 each matched 10 of 10 supported labels with 7 unsupported and 9 extra alerts. Next, start section 20 with interactive graph navigation.
 
 ## Decisions and limits
 
@@ -14,5 +14,7 @@ Compare frozen scanner revisions with separate coverage and supported accuracy. 
 - The DOT graph comes from reported AGT006 paths and distinguishes data movement, available tool capabilities, and recognized approval controls.
 
 ## Last verified
+
+Section 19 passed 448 local tests. See the [patched benchmark](../../evaluation/patched_review.md) for three frozen scanner revisions. These advisory-informed controls overlap earlier examples and must stay separate from blind estimates.
 
 Sections 16 through 18 passed 445 local tests and matched all 126 synthetic labels and four historical locations. Two untimed [public evaluations](../public-repository-evaluation.md#section-18-registration-recheck) agreed on 23 supported observations of 33 and 13 complete scopes of 15. Only AGT004 has a labelled positive.

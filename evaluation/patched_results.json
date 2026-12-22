@@ -1,0 +1,760 @@
+{
+  "4e317116d37e4cb38bbb60a29b12b499f03da143": {
+    "observations": [
+      {
+        "id": "r1-shell-98",
+        "outcome": "TP",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r1-shell-48",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r2-sql_database-49",
+        "outcome": "TP",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-75",
+        "outcome": "TN",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-92",
+        "outcome": "TN",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r3-file_management-39",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r3-file_management-45",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r4-requests-59",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-67",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-193",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-201",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-openapi-44",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-23",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r5-file_management-40",
+        "outcome": "TP",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r5-file_management-39",
+        "outcome": "TN",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r1-middleware-313",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r3-middleware-38",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      }
+    ],
+    "overall": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 3,
+      "TP": 7,
+      "accuracy": 1.0,
+      "coverage": 0.588235,
+      "precision": 1.0,
+      "recall": 1.0,
+      "supported": 10,
+      "total": 17,
+      "unsupported": 7
+    },
+    "rules": {
+      "AGT001": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 0.333333,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 1,
+        "total": 3,
+        "unsupported": 2
+      },
+      "AGT002": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "AGT003": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 3,
+        "unsupported": 3
+      },
+      "AGT004": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 4,
+        "accuracy": 1.0,
+        "coverage": 0.666667,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 4,
+        "total": 6,
+        "unsupported": 2
+      },
+      "AGT005": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 2,
+        "total": 2,
+        "unsupported": 0
+      },
+      "AGT006": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT007": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT008": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT009": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      }
+    },
+    "unreviewed": [
+      {
+        "file": "langchain_community/tools/shell/tool.py",
+        "line": 93,
+        "rule": "AGT001"
+      },
+      {
+        "file": "langchain_community/tools/file_management/read.py",
+        "line": 39,
+        "rule": "AGT003"
+      },
+      {
+        "file": "langchain_community/tools/file_management/write.py",
+        "line": 45,
+        "rule": "AGT003"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 88,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 100,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 125,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 137,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 162,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 174,
+        "rule": "AGT004"
+      }
+    ]
+  },
+  "b661777d61c91b15d891b81bb7d2fe6807ad578c": {
+    "observations": [
+      {
+        "id": "r1-shell-98",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r1-shell-48",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r2-sql_database-49",
+        "outcome": "unsupported",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-75",
+        "outcome": "unsupported",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-92",
+        "outcome": "unsupported",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r3-file_management-39",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r3-file_management-45",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r4-requests-59",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-67",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-193",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-201",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-openapi-44",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-23",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r5-file_management-40",
+        "outcome": "unsupported",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r5-file_management-39",
+        "outcome": "unsupported",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r1-middleware-313",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r3-middleware-38",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      }
+    ],
+    "overall": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "TP": 0,
+      "accuracy": null,
+      "coverage": 0.0,
+      "precision": null,
+      "recall": null,
+      "supported": 0,
+      "total": 17,
+      "unsupported": 17
+    },
+    "rules": {
+      "AGT001": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 3,
+        "unsupported": 3
+      },
+      "AGT002": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 3,
+        "unsupported": 3
+      },
+      "AGT003": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 3,
+        "unsupported": 3
+      },
+      "AGT004": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 6,
+        "unsupported": 6
+      },
+      "AGT005": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 2,
+        "unsupported": 2
+      },
+      "AGT006": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT007": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT008": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT009": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      }
+    },
+    "unreviewed": []
+  },
+  "d55b54db2e8c335ddaa35216c26487e3cb96ff02": {
+    "observations": [
+      {
+        "id": "r1-shell-98",
+        "outcome": "TP",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r1-shell-48",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r2-sql_database-49",
+        "outcome": "TP",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-75",
+        "outcome": "TN",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r2-sql_database-92",
+        "outcome": "TN",
+        "rule": "AGT002"
+      },
+      {
+        "id": "r3-file_management-39",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r3-file_management-45",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      },
+      {
+        "id": "r4-requests-59",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-67",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-193",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-201",
+        "outcome": "TP",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-openapi-44",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r4-requests-23",
+        "outcome": "unsupported",
+        "rule": "AGT004"
+      },
+      {
+        "id": "r5-file_management-40",
+        "outcome": "TP",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r5-file_management-39",
+        "outcome": "TN",
+        "rule": "AGT005"
+      },
+      {
+        "id": "r1-middleware-313",
+        "outcome": "unsupported",
+        "rule": "AGT001"
+      },
+      {
+        "id": "r3-middleware-38",
+        "outcome": "unsupported",
+        "rule": "AGT003"
+      }
+    ],
+    "overall": {
+      "FN": 0,
+      "FP": 0,
+      "TN": 3,
+      "TP": 7,
+      "accuracy": 1.0,
+      "coverage": 0.588235,
+      "precision": 1.0,
+      "recall": 1.0,
+      "supported": 10,
+      "total": 17,
+      "unsupported": 7
+    },
+    "rules": {
+      "AGT001": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 0.333333,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 1,
+        "total": 3,
+        "unsupported": 2
+      },
+      "AGT002": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "AGT003": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": 0.0,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 3,
+        "unsupported": 3
+      },
+      "AGT004": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 4,
+        "accuracy": 1.0,
+        "coverage": 0.666667,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 4,
+        "total": 6,
+        "unsupported": 2
+      },
+      "AGT005": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1,
+        "TP": 1,
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "supported": 2,
+        "total": 2,
+        "unsupported": 0
+      },
+      "AGT006": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT007": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT008": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      },
+      "AGT009": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "accuracy": null,
+        "coverage": null,
+        "precision": null,
+        "recall": null,
+        "supported": 0,
+        "total": 0,
+        "unsupported": 0
+      }
+    },
+    "unreviewed": [
+      {
+        "file": "langchain_community/tools/shell/tool.py",
+        "line": 93,
+        "rule": "AGT001"
+      },
+      {
+        "file": "langchain_community/tools/file_management/read.py",
+        "line": 39,
+        "rule": "AGT003"
+      },
+      {
+        "file": "langchain_community/tools/file_management/write.py",
+        "line": 45,
+        "rule": "AGT003"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 88,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 100,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 125,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 137,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 162,
+        "rule": "AGT004"
+      },
+      {
+        "file": "langchain_community/tools/requests/tool.py",
+        "line": 174,
+        "rule": "AGT004"
+      }
+    ]
+  }
+}

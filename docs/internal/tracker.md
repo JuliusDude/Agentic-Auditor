@@ -170,7 +170,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 19.2 Add positive and negative observations per rule where available.
 - [x] 19.3 Commit labels before scoring and identify advisory-informed selections.
 - [x] 19.4 Compare coverage and supported accuracy separately across frozen revisions.
-- [ ] 19.5 Publish reproducible per-rule results after matching two untimed runs.
+- [x] 19.5 Publish reproducible per-rule results after matching two untimed runs.
 
 ## 20. Product polish and release
 
@@ -189,6 +189,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 19.5 Two untimed evaluation.patched runs matched byte for byte. Sections 15 and 18 each matched 10 of 10 supported labels with 7 unsupported and 9 extra alerts.
 
 - 19.4 Compare frozen scanner revisions with separate coverage and supported accuracy. 3 focused and 448 total tests passed.
 
