@@ -125,3 +125,8 @@ Two untimed runs at `933f43a` agreed. Both constructors and the bank tool decora
 Two untimed runs on scanner `db918b9` matched four of four frozen locations, up from zero in section 12. The matches comprise one AGT001, one AGT002 and two AGT004 observations. Ten additional LangChain locations (one command and nine HTTP operations) remain unreviewed and excluded from the score. This is targeted regression coverage. The scanner was developed with these cases visible. Agent ownership and runtime exposure remain unconfirmed.
 
 Place the two pinned wheels in a local cache and run `python -m evaluation.historical --cache PATH`. The evaluator verifies the archive and file digests and source anchors before scanning temporary copies. It reports missed and unreviewed locations separately. The original public benchmark still covers 20 of 33 observations with four partial scopes.
+
+
+## Section 16 recheck
+
+Two untimed runs at `768fe3f` reproduced 21 supported observations and 12 complete scopes. Both Pydantic files completed without findings. The three nested call diagnostics from section 13 cleared. The registration observation now has supported status and remains unadjudicated. The bound SQL controls remained quiet.

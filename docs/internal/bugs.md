@@ -4,10 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Pydantic calls inside nested blocks remain partial
-
-The instance decorators resolve in section 13.2. The pinned bank example uses dependency methods and nested calls at lines 93 and 99. The model example calls run_sync under a main guard at line 31. Both report partial coverage through auditor/analysis.py. Keep the AGT002 dependency path unsupported until it can be traced across methods.
-
 ### Framework-specific tool registration and graph execution remain partial
 
 - **Observed** — Two untimed runs at `aa0e2e0` reproduced the [section 11 snapshot](../../evaluation/release-section-11.json), including partial scans for LangChain runtime MCP lists, LangGraph, Deep Agents and Pydantic AI. AGT008 and AGT009 inspect static configuration only. The reviewed Deep Agents subagent tool-result path remains unsupported.
@@ -15,6 +11,10 @@ The instance decorators resolve in section 13.2. The pinned bank example uses de
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
 ## Resolved issues
+
+### Nested Pydantic calls and duplicate tool results
+
+Section 16 resolved all three pinned nested calls and checked typed local dependencies. A full-suite regression exposed self-links for duplicate registrations. AgentBinding now deduplicates by function identity. All 412 tests passed including tests/test_tool_results.py.
 
 ### Standalone framework tool classes were silently skipped
 

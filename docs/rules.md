@@ -138,7 +138,7 @@ The static adapter targets [openai-agents 0.4.2](https://pypi.org/project/openai
 
 ## Pydantic AI
 
-The scanner binds `@agent.tool` and `@agent.tool_plain` to the instance at decoration time. The first positional argument of `tool` is injected context. The scanner follows direct `run_sync` and awaited `run` calls with positional input or `user_prompt=`. Literal constructor tool lists also use the shared local import resolver. Streaming, dynamic toolsets and unsupported call contexts can produce partial diagnostics. Instance decorators currently model direct message ingress. Arbitrary dependency methods and tool-result routing between decorated functions remain outside coverage.
+The scanner binds `@agent.tool` and `@agent.tool_plain` to the instance at decoration time. The first positional argument of `tool` is injected context. The scanner follows direct `run_sync` and awaited `run` calls with positional input or `user_prompt=`. Literal constructor tool lists also use the shared local import resolver. Streaming, dynamic toolsets and unsupported call contexts can produce partial diagnostics. Main guards, nested branches and context managers are traversed with isolated branch bindings. Conditional changes to ownership can return partial status. Results link distinct tools on one instance. Dependency analysis resolves local methods on the dependency class and one typed field. Dynamic dispatch and imported dependency types may be unresolved.
 
 ## Coverage limits
 

@@ -144,7 +144,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 16.2 Handle nested branches and context managers. Verify branch-local ownership and partial diagnostics.
 - [x] 16.3 Resolve dependency methods. Test parameter binding and bound SQL controls.
 - [x] 16.4 Propagate tool results across instance tools. Check isolation between agents.
-- [ ] 16.5 Compare both pinned scopes against the section 13 diagnostics.
+- [x] 16.5 Compare both pinned scopes against the section 13 diagnostics.
 
 ## 17. LangGraph support
 
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 16.5 Two pinned runs matched. Both Pydantic files completed and supported observations rose to 21 of 33.
 
 - 16.4 Link distinct tool results only within the owning agent in either registration order. 46 focused and 412 total tests passed.
 

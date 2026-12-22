@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Link distinct tool results only within the owning agent in either registration order. 46 focused and 412 total tests passed. Next, rescore the pinned Pydantic files.
+Two pinned runs matched. Both Pydantic files completed and supported observations rose to 21 of 33. Next, recognize StateGraph builders.
 
 ## Decisions and limits
 
