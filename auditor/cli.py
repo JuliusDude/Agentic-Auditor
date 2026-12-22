@@ -14,6 +14,7 @@ def main(argv=None) -> int:
     commands = parser.add_subparsers(required=True)
     command = commands.add_parser("scan", description=COVERAGE, help="Analyze a local directory without running it")
     command.add_argument("path", type=Path)
+    command.add_argument("--config", type=Path, help="Operator-selected TOML policy")
     command.add_argument("--show-fixes", action="store_true")
     command.add_argument("--markdown", type=Path, metavar="NEW_REPORT")
     command.add_argument("--graph", type=Path, metavar="NEW_DOT",
@@ -28,7 +29,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.max_bytes < 1:
         parser.error("--max-bytes must be positive")
-    result = scan(args.path, max_bytes=args.max_bytes, source_roots=args.source_root)
+    result = scan(args.path, max_bytes=args.max_bytes, source_roots=args.source_root, config=args.config)
     print(render(result, show_fixes=args.show_fixes), end="")
     if args.markdown:
         try:

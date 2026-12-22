@@ -73,8 +73,9 @@ def test_model_cannot_supply_approval_store():
 
 
 def test_authorization_retains_medium_capability_and_no_fix():
-    flow, = inspect("if not approvals.consume(who, value):\n    raise PermissionError\n"
+    assumption, flow = inspect("if not approvals.consume(who, value):\n    raise PermissionError\n"
                     "mailer.send(who, value)", invoke="bot.invoke({'messages': [{'content': requests.get(url).text}]})")
+    assert assumption.severity == "low"
     assert (flow.rule_id, flow.severity, flow.suggested_fix) == ("AGT006", "medium", None)
 
 

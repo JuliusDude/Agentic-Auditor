@@ -1,4 +1,5 @@
 import ast
+import tomllib
 from json import JSONDecodeError
 from collections.abc import Iterable
 from pathlib import Path, PureWindowsPath
@@ -10,7 +11,8 @@ from .project import ProjectIndex
 from .walker import sources
 
 
-def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str | Path] = ()) -> ScanResult:
+def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str | Path] = (),
+         config: Path | None = None) -> ScanResult:
     result = ScanResult()
     findings: set[Finding] = set()
     prefixes = []
@@ -21,6 +23,21 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
         elif prefix.parts:
             prefixes.append(prefix.parts)
     project = ProjectIndex(prefixes)
+    if config is not None:
+        try:
+            options = tomllib.loads(config.read_text(encoding="utf-8-sig"))
+            if options.keys() - {"send_functions", "trusted_stores"}:
+                raise ValueError
+            for key, names in options.items():
+                if not isinstance(names, list) or not all(
+                    isinstance(name, str) and all(part.isidentifier() for part in name.split("."))
+                    for name in names
+                ):
+                    raise ValueError
+            project.send_functions.update(options.get("send_functions", []))
+            project.trusted_stores.update(options.get("trusted_stores", []))
+        except (ValueError, OSError):
+            result.diagnostics.append("Invalid or unreadable auditor config")
     for file, text in sources(root, result, max_bytes):
         try:
             sensitive = secrets.detect(file, text)

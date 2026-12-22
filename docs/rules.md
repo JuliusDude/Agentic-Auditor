@@ -71,6 +71,15 @@ This search destination check also inspects explicit `tools` lists on Deep Agent
 
 The supported guard starts the function with `if not approvals.consume(recipient, body)` and rejects by returning a constant, returning without a value or raising an exception. The next statement must send the same two names or literals in order through `outbox.send` or `mailer.send`. The scanner assumes that an external binding named `approvals` is a trusted single-use store. It cannot establish that trust from syntax. Review the store and its bindings independently. A tool parameter named `approvals` or a model-controlled confirmation flag does not qualify.
 
+An exact send guard leaves a low-severity AGT005 documenting the trust assumption. A project-defined store retains high severity unless explicitly trusted. Use an operator-controlled TOML file with `--config policy.toml`. Lists accept direct names or imported qualified symbols. Only authorize a store after checking its implementation.
+
+```toml
+send_functions = ["notifications.deliver"]
+trusted_stores = ["security.approvals"]
+```
+
+SMTP and SMTP_SSL constructors, Slack WebClient chat_postMessage, Telegram Bot send_message and model-controlled bodies on recognized HTTP POST, PUT and PATCH calls also count as sends. Destination control is checked independently by AGT004.
+
 The review-only preview targets the demo's exact direct send and surrounding parameter names.
 
 The rule also checks `os.remove`, `os.unlink`, `os.rmdir` and `shutil.rmtree` in registered tools and supported helpers, even with a fixed path. The recognized guard consumes approval for the fully qualified API name and exact path before the operation, for example `approvals.consume("os.remove", path)`. It must reject in the same way as the send guard and immediately precede the deletion. Extra deletion options such as `dir_fd` are outside the supported approval shape. The check compares the path expression in source and assumes the approval store enforces the same target at runtime. [Python filesystem operations](https://docs.python.org/3/library/os.html#os.remove) · [Python directory tree deletion](https://docs.python.org/3/library/shutil.html#shutil.rmtree)

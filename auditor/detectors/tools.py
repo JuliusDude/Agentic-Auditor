@@ -1,5 +1,5 @@
 import ast
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..finding import Finding, Step
 from ..fixes.generator import approval_preview, operation_preview
@@ -44,7 +44,7 @@ class Capability:
         return self.approval_line is not None
 
 
-def approved(fn, body, call, api):
+def approved(fn, body, call, api, store):
     """Recognize a fail-closed check covering the operation and its exact operands."""
     if api in FILESYSTEM_APPROVALS:
         _, parameters = FILESYSTEM_APPROVALS[api]
@@ -61,8 +61,8 @@ def approved(fn, body, call, api):
     if not all(isinstance(arg, (ast.Name, ast.Constant)) for arg in expected):
         return False
     # The approval store must come from outside the tool's own argument list.
-    if any((isinstance(n, ast.arg) and n.arg == "approvals")
-           or (isinstance(n, ast.Name) and n.id == "approvals" and isinstance(n.ctx, ast.Store))
+    if any((isinstance(n, ast.arg) and n.arg == store)
+           or (isinstance(n, ast.Name) and n.id == store and isinstance(n.ctx, ast.Store))
            for n in ast.walk(fn)):
         return False
     guard = body[0]
@@ -74,7 +74,7 @@ def approved(fn, body, call, api):
             and (stop.value is None or isinstance(stop.value, ast.Constant)))):
         return False
     check = guard.test.operand
-    return (isinstance(check, ast.Call) and ast.unparse(check.func) == "approvals.consume"
+    return (isinstance(check, ast.Call) and ast.unparse(check.func) == f"{store}.consume"
             and not check.keywords and len(check.args) == len(expected)
             and all(ast.dump(a) == ast.dump(b) for a, b in zip(check.args, expected)))
 
@@ -87,12 +87,13 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
     parameters = Parameters(fn, scope, warn, local, context_first=context_first, methods=methods)
     parameters.run()
     args = {arg.arg for arg in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
-    for owner, call, api, via, operation_file in parameters.approval_calls:
+    for owner, call, api, via, owner_scope in parameters.approval_calls:
+        operation_file = owner_scope.file
         risk = FILESYSTEM_APPROVALS[api][0] if api in FILESYSTEM_APPROVALS else SEND
         body = owner.body[int(ast.get_docstring(owner) is not None):]
         index = next((i for i, stmt in enumerate(body) if isinstance(stmt, (ast.Expr, ast.Return))
                       and stmt.value is call), None)
-        if index is None and risk == SEND:
+        if index is None and api in {"outbox.send", "mailer.send"}:
             warn(call, "unsupported nested send operation", operation_file)
             continue
         demo_shape = (
@@ -100,7 +101,30 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
             and ast.unparse(call) == "outbox.send(recipient, body)"
             and not fn.args.vararg and not fn.args.kwarg
         )
-        approval_line = body[0].lineno if index == 1 and approved(owner, body, call, api) else None
+        approval_line = None
+        if index == 1:
+            project = owner_scope.project
+            trusted = project.trusted_stores if project else set()
+            stores = {"approvals", *(name for name in trusted if "." not in name)}
+            stores.update(alias for alias, name in owner_scope.aliases.items() if name in trusted)
+            for store in sorted(stores):
+                if not approved(owner, body, call, api, store):
+                    continue
+                imported = owner_scope.imports.get(store)
+                local_store = (imported and project and imported.module in project.by_name) or any(
+                    isinstance(n, ast.Name) and n.id == store and isinstance(n.ctx, ast.Store)
+                    or isinstance(n, ast.ClassDef) and n.name == store
+                    for n in ast.walk(owner_scope.module.tree))
+                identifier = owner_scope.aliases.get(store, store)
+                explicit = identifier in trusted or (not imported and store in trusted)
+                if local_store and not explicit:
+                    risk = replace(risk, explanation="Project-defined approval store requires independent review.")
+                else:
+                    approval_line = body[0].lineno
+                    if risk == SEND and not explicit:
+                        risk = replace(risk, severity="low", label="Guarded outbound send",
+                                       explanation="The guard assumes a trusted single-use approval store.")
+                break
         found.append(Capability(fn.name, registration, call.lineno, risk,
                                 approval_line=approval_line, preview=demo_shape and index == 0, via=via,
                                 file=operation_file or file, registration_file=registration_file))
@@ -121,7 +145,7 @@ def standalone_findings(cls, scope, warn, local):
             continue
         for cap in inspect_tool(fn, cls.lineno, False, scope, warn, local,
                                 file=scope.file, context_first=True, methods=methods):
-            if not cap.guarded:
+            if not cap.guarded or cap.risk.severity == "low":
                 yield finding(scope.file, cap, None, fn, scope.aliases, standalone=cls)
 
 
@@ -132,7 +156,7 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases, 
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
-    elif risk in {DELETE, REPLACE}:
+    elif risk.rule == "AGT005":
         preview = None
     else:
         preview = operation_preview(file, source, line, risk.rule, fn, aliases)

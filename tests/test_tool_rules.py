@@ -81,7 +81,7 @@ def test_registered_tool_operation(rule, body, severity):
     "paths = {'report': 'report.txt'}\nopen(paths.get(value, 'no-match.txt'))",
     "requests.get('https://example.invalid/', params={'q': value})",
     "if flag:\n    value = 'fixed'\nelse:\n    value = 'other'\nrequests.get(value)",
-    "httpx.post(url='https://example.invalid/', data=value)",
+    "httpx.post(url='https://example.invalid/', data='fixed')",
     "requests.request(value, 'https://example.invalid/')",
     "urls = {'help': 'https://help.invalid/'}\nrequests.get(urls[value])",
     "logger.send(value)",

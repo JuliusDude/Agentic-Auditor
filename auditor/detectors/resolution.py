@@ -21,6 +21,11 @@ RETRIEVER_CONSTRUCTORS = {
 }
 OBJECT_FACTORIES = {
     **CLIENTS,
+    "smtplib.SMTP": "smtp",
+    "smtplib.SMTP_SSL": "smtp",
+    "slack_sdk.WebClient": "@slack",
+    "slack_sdk.web.async_client.AsyncWebClient": "@slack",
+    "telegram.Bot": "@telegram",
     **dict.fromkeys(RETRIEVER_CONSTRUCTORS, RETRIEVER),
     "github.Github": GITHUB_CLIENT,
     "github.MainClass.Github": GITHUB_CLIENT,
@@ -30,7 +35,7 @@ OBJECT_FACTORIES = {
     "tavily.TavilyClient": TAVILY,
 }
 CLIENT_OBJECTS = set(OBJECT_FACTORIES.values())
-SEND_APIS = {"outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
+SEND_APIS = {"@slack.chat_postMessage", "@telegram.send_message", "outbox.send", "smtp.sendmail", "smtp.send_message", "mailer.send"}
 DELETE_APIS = {"os.remove", "os.unlink", "os.rmdir", "shutil.rmtree"}
 REPLACE_API = "os.replace"
 APPROVAL_APIS = SEND_APIS | DELETE_APIS | {REPLACE_API}

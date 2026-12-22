@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Propagate inputs through unpacking, loops, comprehensions and mutations. 14 focused and 462 total tests passed. Next, inspect sends and approvals.
+Resolve SMTP and messaging sends, HTTP bodies and explicit approval policy. 20 focused and 468 total tests passed. Next, extend operation coverage.
 
 ## Decisions and limits
 

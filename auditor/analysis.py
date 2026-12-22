@@ -195,7 +195,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 local = {name for name, line in transforms.items() if line < fn.lineno}
                 for cap in tools.inspect_tool(fn, decorator.lineno, has_store, scope, warn,
                                               local, file=file, registration_file=file):
-                    if not cap.guarded:
+                    if not cap.guarded or cap.risk.severity == "low":
                         yield tools.finding(file, cap, source, fn, scope.aliases)
                 continue
             method = PYDANTIC.tool_method(decorator)
@@ -214,7 +214,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                                       context_first=method.attr == "tool", methods=methods)
             yield from binding.add_tool(method.value.id, fn, caps, scope, warn)
             for cap in caps:
-                if not cap.guarded:
+                if not cap.guarded or cap.risk.severity == "low":
                     yield tools.finding(file, cap, source, fn, scope.aliases)
 
     warned_loops = set()
@@ -254,7 +254,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 warn(fn, "unsupported loop in Deep Agents tool result", owner.file)
             yield from binding.add_tool(target, fn, caps, tool_scope, warn)
             for cap in caps:
-                if not cap.guarded:
+                if not cap.guarded or cap.risk.severity == "low":
                     yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
 
     def register_deep(call, scope, target):

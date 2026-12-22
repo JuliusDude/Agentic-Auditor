@@ -175,7 +175,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 ## Review of b7f7e5f
 
 - [x] R0 Track unpacking, loops, comprehensions, mutations and unsupported targets.
-- [ ] R1 Resolve sends and verify approval trust.
+- [x] R1 Resolve sends and verify approval trust.
 - [ ] R2 Cover missing operations with operand controls.
 - [ ] R3 Expose exclusions and secret suppressions.
 - [ ] R4 Verify held-out cases and refresh the README.
@@ -197,6 +197,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- R1 Resolve SMTP and messaging sends, HTTP bodies and explicit approval policy. 20 focused and 468 total tests passed.
 
 - R0 Propagate inputs through unpacking, loops, comprehensions and mutations. 14 focused and 462 total tests passed.
 

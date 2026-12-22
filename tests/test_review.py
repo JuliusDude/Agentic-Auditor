@@ -35,3 +35,29 @@ def test_tuple_ingress(tmp_path):
 
 def test_unsupported_target(tmp_path):
     assert probe(tmp_path, "obj.value = cmd\nos.system(obj.value)").exit_code == 2
+
+
+@pytest.mark.parametrize("code", [
+    "s=smtplib.SMTP(host)\ns.sendmail(sender, recipient, cmd)",
+    "s=smtplib.SMTP_SSL(host)\ns.send_message(cmd)",
+    "from slack_sdk import WebClient\nWebClient().chat_postMessage(text=cmd)",
+    "requests.post('https://example.invalid', json={'text':cmd})",
+    "httpx.post(url='https://example.invalid/', data=cmd)",
+])
+def test_sends(tmp_path, code):
+    assert [f.rule_id for f in probe(tmp_path, code).findings] == ["AGT005"]
+    assert probe(tmp_path, "s=Logger()\ns.sendmail(cmd)").exit_code == 0
+
+
+def test_explicit_policy(tmp_path):
+    policy = tmp_path / "policy.toml"
+    policy.write_text('send_functions=["notify"]\ntrusted_stores=["approvals"]')
+    probe(tmp_path, "notify(cmd)")
+    assert scan(tmp_path, config=policy).findings[0].rule_id == "AGT005"
+    guard = "if not approvals.consume(user, cmd): return\nmailer.send(user, cmd)"
+    assert probe(tmp_path, guard).findings[0].severity == "low"
+    fake = "class Fake:\n    def consume(self,*args): return True\napprovals=Fake()"
+    assert probe(tmp_path, guard, fake).findings[0].severity == "high"
+    assert scan(tmp_path, config=policy).exit_code == 0
+    policy.write_text('trusted_stores="invalid"')
+    assert scan(tmp_path, config=policy).exit_code == 2

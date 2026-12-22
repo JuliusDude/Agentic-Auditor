@@ -81,6 +81,8 @@ class Module:
 
 class ProjectIndex:
     def __init__(self, source_roots=()):
+        self.send_functions = set()
+        self.trusted_stores = set()
         self.source_roots = tuple(sorted({("src",), *source_roots}, key=lambda parts: (len(parts), parts)))
         self.modules: dict[str, Module] = {}
         self.by_name: dict[str, list[Module]] = defaultdict(list)

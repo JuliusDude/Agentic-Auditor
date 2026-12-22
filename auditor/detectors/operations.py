@@ -303,8 +303,15 @@ class Parameters(ast.NodeVisitor):
             return Value(search=("response", source))
         if name.endswith(".get") and args and receiver.search is not None:
             return search_field(receiver, args[0])
-        if name in APPROVAL_APIS and name not in self.local:
-            self.approval_calls.append((self.fn, node, name, self.via, self.scope.file))
+        module, _, method_name = name.rpartition(".")
+        offset = 2 if method_name == "request" else 1
+        if method_name == "request":
+            method_name = str((args[0] if args else kwargs.get("method", UNKNOWN)).literal).lower()
+        body = [*args[offset:], *(kwargs[k] for k in ("data", "json", "content", "files", "body") if k in kwargs)]
+        write = module in CLIENTS and method_name in {"post", "put", "patch"} and combine(body).inputs
+        configured = self.scope.project and name in self.scope.project.send_functions
+        if (name in APPROVAL_APIS and name not in self.local) or write or configured:
+            self.approval_calls.append((self.fn, node, name, self.via, self.scope))
         method = (self.methods or {}).get(name)
         if name.startswith("@tool.deps.") and method is None:
             self.warn(node, "unresolved dependency method", self.scope.file)
