@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified all four historical locations twice, with ten unreviewed extras. All 401 tests and 126 synthetic labels passed. The separate public set retained 20 of 33 supported observations. Next, push and verify hosted CI.
+Section 15 is complete. At f2e5a7a all ten hosted wheel builds, installs, test suites and CLI checks passed. Scan and gate passed. Archive 17511549572 matched its digest and contained valid nine-rule SARIF and Markdown. Start section 16 with Pydantic main guards.
 
 ## Decisions and limits
 
@@ -14,6 +14,6 @@ Verified all four historical locations twice, with ten unreviewed extras. All 40
 
 ## Last verified
 
-The [release recheck](tracker.md#verification-log) at `aa0e2e0` passed all ten hosted Windows and Ubuntu jobs for Python 3.11 through 3.15. The archive digest matched. SARIF and Markdown reported a complete scan of 22 scanner files with zero findings.
+Section 15 passed 401 tests and all 126 original synthetic labels. The [historical recheck](../public-repository-evaluation.md#section-15-standalone-recheck) matched four of four targeted review locations. Ten additional locations remain unlabelled. The separate public set still has 20 supported observations of 33, with four partial scopes.
 
-All 29 focused checks, 373 local tests and 126 synthetic labels passed. The [section 11 recheck](../public-repository-evaluation.md#section-11-release-results) covers 20 of 33 observations. Eleven scopes completed and four were partial. Only AGT004 has a labelled positive. Keep the [section 7 baseline](../../evaluation/baseline-section-7.json) and original classifications frozen. AGT008 and AGT009 inspect recognized MCP command lines. Runtime tool discovery remains partial.
+At `f2e5a7a`, the [matrix](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50974294198) passed all Windows and Ubuntu jobs on Python 3.11 through 3.15. The [report archive](https://github.com/JuliusDude/Agentic-Auditor/actions/runs/50974294202/artifacts/17511549572) matched SHA-256 `32eed1a1f99615a7064807cb88b9015c4619f3dfd40358f0da7377b3a260b469`. Both reports showed 22 files scanned and zero findings in auditor/.
