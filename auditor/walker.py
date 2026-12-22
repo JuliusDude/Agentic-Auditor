@@ -12,7 +12,9 @@ EXCLUDE = {
 }
 
 
-def sources(root: Path, result: ScanResult, limit: int) -> Iterator[tuple[str, str]]:
+def sources(root: Path, result: ScanResult, limit: int, include_dirs=()) -> Iterator[tuple[str, str]]:
+    excluded = EXCLUDE.difference(name.lower() for name in include_dirs)
+
     def visit(path: Path):
         name = path.relative_to(root).as_posix()
         try:
@@ -20,18 +22,22 @@ def sources(root: Path, result: ScanResult, limit: int) -> Iterator[tuple[str, s
             if stat.S_ISLNK(info.st_mode) or (
                 getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
             ):
+                result.skipped.append(name)
                 result.excluded += 1
                 return
             if stat.S_ISDIR(info.st_mode):
-                if path != root and path.name.lower() in EXCLUDE:
+                if path != root and path.name.lower() in excluded:
+                    result.skipped.append(name)
                     result.excluded += 1
                     return
                 for child in sorted(path.iterdir(), key=lambda p: p.name):
                     yield from visit(child)
                 return
             if not stat.S_ISREG(info.st_mode) or not (
-                path.suffix.lower() == ".py" or path.name.lower() in {".env", "mcp.json"}
+                path.suffix.lower() == ".py" or path.name.lower().startswith(".env.")
+                or path.name.lower() in {".env", "mcp.json"}
             ):
+                result.skipped.append(name)
                 result.excluded += 1
                 return
             with path.open("rb") as stream:

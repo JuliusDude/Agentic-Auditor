@@ -14,6 +14,9 @@ def main(argv=None) -> int:
     commands = parser.add_subparsers(required=True)
     command = commands.add_parser("scan", description=COVERAGE, help="Analyze a local directory without running it")
     command.add_argument("path", type=Path)
+    command.add_argument("--strict-secrets", action="store_true", help="Ignore secret allowlist comments")
+    command.add_argument("--include-dir", action="append", default=[], metavar="NAME",
+                         help="Scan an excluded directory name, e.g. build (repeatable)")
     command.add_argument("--config", type=Path, help="Operator-selected TOML policy")
     command.add_argument("--show-fixes", action="store_true")
     command.add_argument("--markdown", type=Path, metavar="NEW_REPORT")
@@ -29,7 +32,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.max_bytes < 1:
         parser.error("--max-bytes must be positive")
-    result = scan(args.path, max_bytes=args.max_bytes, source_roots=args.source_root, config=args.config)
+    result = scan(args.path, max_bytes=args.max_bytes, source_roots=args.source_root, config=args.config,
+                  strict_secrets=args.strict_secrets, include_dirs=args.include_dir)
     print(render(result, show_fixes=args.show_fixes), end="")
     if args.markdown:
         try:

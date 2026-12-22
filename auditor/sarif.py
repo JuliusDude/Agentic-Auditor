@@ -48,6 +48,8 @@ def render_sarif(result: ScanResult) -> str:
         results.append(entry)
 
     invocation = {"executionSuccessful": not result.diagnostics}
+    if result.skipped:
+        invocation["properties"] = {"skippedPaths": result.skipped}
     if result.diagnostics:
         invocation["toolExecutionNotifications"] = [
             {"level": "warning", "message": {"text": message}}

@@ -37,6 +37,7 @@ class ScanResult:
     diagnostics: list[str] = field(default_factory=list)
     scanned: int = 0
     excluded: int = 0
+    skipped: list[str] = field(default_factory=list)
 
     @property
     def exit_code(self) -> int:

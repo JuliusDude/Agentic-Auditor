@@ -14,6 +14,7 @@ def render(result: ScanResult, *, markdown=False, show_fixes=False) -> str:
         f"| Findings: {len(result.findings)}",
         f"Coverage: {COVERAGE}",
     ]
+    lines.extend(f"Skipped: {path}" for path in result.skipped)
     for finding in result.findings:
         lines.extend([
             "",

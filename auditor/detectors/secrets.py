@@ -67,7 +67,7 @@ def python_credential_lines(source: str) -> set[int]:
     return found
 
 
-def detect(file: str, source: str) -> list[Finding]:
+def detect(file: str, source: str, *, strict=False) -> list[Finding]:
     # Pinned detect-secrets 1.5.0. Its line processor lets us reuse the bounded
     # input without reopening a path or reading a target-supplied baseline.
     from detect_secrets.core.scan import _process_line_based_plugins
@@ -78,6 +78,8 @@ def detect(file: str, source: str) -> list[Finding]:
     screened = TUTORIAL_LITERAL.sub("''", source) if file.lower().endswith(".py") else source
     with default_settings() as settings:
         settings.disable_filters("detect_secrets.filters.common.is_ignored_due_to_verification_policies")
+        if strict:
+            settings.disable_filters("detect_secrets.filters.allowlist.is_line_allowlisted")
         matches = _process_line_based_plugins(
             lines=list(enumerate(screened.splitlines(), 1)), filename=file,
         )

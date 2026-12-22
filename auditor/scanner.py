@@ -12,7 +12,7 @@ from .walker import sources
 
 
 def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str | Path] = (),
-         config: Path | None = None) -> ScanResult:
+         config: Path | None = None, include_dirs: Iterable[str] = (), strict_secrets=False) -> ScanResult:
     result = ScanResult()
     findings: set[Finding] = set()
     prefixes = []
@@ -38,9 +38,9 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
             project.trusted_stores.update(options.get("trusted_stores", []))
         except (ValueError, OSError):
             result.diagnostics.append("Invalid or unreadable auditor config")
-    for file, text in sources(root, result, max_bytes):
+    for file, text in sources(root, result, max_bytes, include_dirs):
         try:
-            sensitive = secrets.detect(file, text)
+            sensitive = secrets.detect(file, text, strict=True) if strict_secrets else secrets.detect(file, text)
             findings.update(sensitive)
         except Exception:
             # A third-party exception can contain the matched credential.

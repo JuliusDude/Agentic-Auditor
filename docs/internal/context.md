@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Check combined shell flags, exec paths, pickle inputs, aiohttp and file copies. 26 focused and 474 total tests passed. Next, expose exclusions and suppressions.
+Expose skipped paths, directory overrides, strict secret checks and environment variants. 28 focused and 476 total tests passed. Next, validate held-out agent examples and document limitations.
 
 ## Decisions and limits
 

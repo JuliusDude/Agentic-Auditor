@@ -74,3 +74,30 @@ def test_explicit_policy(tmp_path):
 def test_operation_operands(tmp_path, rule, code):
     assert [f.rule_id for f in probe(tmp_path, code).findings] == [rule]
     assert probe(tmp_path, code.replace('cmd', "'fixed'")).exit_code == 0
+
+
+def test_secret_pragma_and_env_variant(tmp_path, capsys):
+    from auditor.cli import main
+
+    path = tmp_path / ".env.production"
+    sample = 'API_KEY="synthetic6AbC8822zz"'
+    path.write_text(sample)
+    assert scan(tmp_path).findings[0].rule_id == "AGT007"
+    path.write_text(sample + " # pragma: allowlist secret")
+    assert scan(tmp_path).exit_code == 0
+    assert main(["scan", str(tmp_path), "--strict-secrets"]) == 1
+    output = capsys.readouterr().out
+    assert "AGT007" in output and "synthetic6" not in output
+
+
+def test_skipped_paths_and_override(tmp_path, capsys):
+    from auditor.cli import main
+
+    folder = tmp_path / "build"
+    folder.mkdir()
+    probe(folder, "os.system(cmd)")
+    (tmp_path / "empty.py").touch()
+    assert main(["scan", str(tmp_path)]) == 0
+    assert "Skipped: build" in capsys.readouterr().out
+    assert main(["scan", str(tmp_path), "--include-dir", "build"]) == 1
+    assert "AGT001" in capsys.readouterr().out
