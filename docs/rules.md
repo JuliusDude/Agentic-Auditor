@@ -63,7 +63,7 @@ Prefer fixed destinations and separate query parameters. Model data passed only 
 
 AGT004 also follows a recognized `TavilyClient.search` response from `results` to the `url` field of a result, through supported indexing, loops, and helper arguments. The external search call appears in the trace even when the search query is fixed. Selecting from a literal destination map or sending a result URL only as query data does not trigger this destination check. [Tavily Python SDK](https://docs.tavily.com/sdk/python/reference#tavily-search)
 
-This search destination check also inspects explicit `tools` lists on Deep Agents `create_deep_agent` calls. Those calls retain partial-coverage diagnostics for the broader SDK behavior.
+This search destination check also inspects explicit `tools` lists on Deep Agents `create_deep_agent` calls. Explicit parent tools and named, literal subagent dictionaries have separate registrations. AGT006 reports potential delegation from an invocation to a child and direct external tool returns from a child to parent tools. These paths do not establish a runtime delegation decision. Dynamic registrations and loop-built tool results remain partial.
 
 ## AGT005 · Unapproved privileged operation
 
@@ -146,4 +146,4 @@ The rules use names and syntax without runtime type resolution. Cross-file analy
 
 LangGraph analysis follows named StateGraph nodes, explicit edges, finite conditional destinations, and direct dictionary updates into ToolNode messages on compiled invoke or awaited ainvoke. Paths describe possible reachability. The scanner does not simulate reducers or runtime branch choices. Unknown routes, missing endpoints, unsupported calls and traversal beyond 256 distinct node states produce partial diagnostics.
 
-Calls through recognized imports of Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and unsupported Pydantic AI calls produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)
+Unresolved calls through recognized imports of Deep Agents `create_deep_agent`, unresolved OpenAI Agents SDK entry points, and unsupported Pydantic AI calls produce partial-scan diagnostics with the call location. The diagnostic identifies a coverage gap in framework analysis. [Pinned diagnostic recheck](public-repository-evaluation.md#coverage-diagnostic-recheck)

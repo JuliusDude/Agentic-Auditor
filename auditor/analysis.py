@@ -7,7 +7,7 @@ from . import state_graph
 from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
-from .finding import Finding
+from .finding import Finding, Step
 from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, TOOL_BASES, Adapter
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
@@ -277,6 +277,13 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 child = AgentBinding(LANGCHAIN, [])
                 parent.children[name.value] = (config.lineno, child)
                 yield from register_tools(refs, spec["tools"], scope, child, name.value, True)
+                for owner, line, origin, producer in child.results:
+                    trace = flows.source_trace(owner, origin) + (
+                        Step("tool_result", owner, line, f"Return from {producer} to {name.value}"),
+                        Step("tool_result", file, config.lineno, f"Possible return from {name.value} to {target}"),
+                    )
+                    for cap in parent.capabilities:
+                        yield flows.linked_finding(owner, line, target, cap, trace)
         scope.agents[target] = parent
 
     def warn_unhandled_calls(node, scope, handled=None):
@@ -486,7 +493,17 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 else:
                     for origin in sources.origins(payload):
                         if origin.is_content:
-                            for cap in scope.agents[name].capabilities:
+                            agent = scope.agents[name]
+                            for child, (line, delegate) in agent.children.items():
+                                trace = flows.source_trace(file, origin) + (
+                                    Step("message", origin.message_file or file,
+                                         origin.message or call.lineno, "Message content"),
+                                    Step("invoke", file, call.lineno, f"Input to {name}"),
+                                    Step("delegation", file, line, f"{name} may delegate to {child}"),
+                                )
+                                for cap in delegate.capabilities:
+                                    yield flows.linked_finding(file, call.lineno, child, cap, trace)
+                            for cap in agent.capabilities:
                                 yield flows.finding(file, origin, call.lineno, name, cap)
             warn_unhandled_calls(value, scope, handled)
             if target:
