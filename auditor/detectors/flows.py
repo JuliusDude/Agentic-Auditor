@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from ..finding import Finding, Step
 from .operations import imports as python_imports
 from .resolution import EMAIL_PARSER, GITHUB_REPOSITORY, MAX_DEPTH, RETRIEVER
-from .resolution import alias_for, bind, client_arguments, qualified
+from .resolution import alias_for, bind, client_arguments, qualified, unpack
 from .tools import Capability
 
 
@@ -191,6 +191,17 @@ class Sources:
                 self.returned(stmt.body, bound, aliases, depth, imports)
             elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
                 targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+                if len(targets) == 1 and isinstance(targets[0], (ast.List, ast.Tuple)):
+                    pairs = [(item, self.origins(expr, bound, aliases, depth, imports))
+                             for item, expr in unpack(targets[0], stmt.value)]
+                    for item, origins in pairs:
+                        if isinstance(item, ast.Name):
+                            bound[item.id] = origins
+                            aliases.pop(item.id, None)
+                            imports.pop(item.id, None)
+                        elif origins:
+                            self.warn(item, "unsupported helper content assignment", self.scope.file)
+                    continue
                 if len(targets) != 1 or not isinstance(targets[0], ast.Name):
                     return set(), None
                 name = targets[0].id

@@ -101,3 +101,15 @@ def test_skipped_paths_and_override(tmp_path, capsys):
     assert "Skipped: build" in capsys.readouterr().out
     assert main(["scan", str(tmp_path), "--include-dir", "build"]) == 1
     assert "AGT001" in capsys.readouterr().out
+
+
+def test_helper_unpacking(tmp_path):
+    helper = "def fetch():\n    page, _ = requests.get(url).text, 0\n    return page"
+    result = probe(tmp_path, "os.system(cmd)", helper, "agent.invoke({'messages':[fetch()]})")
+    assert {f.rule_id for f in result.findings} == {"AGT001", "AGT006"}
+
+
+def test_pattern_binding_keeps_independent_findings(tmp_path):
+    result = probe(tmp_path, "os.system(cmd)\nmatch cmd:\n    case [part]: os.system(part)")
+    assert result.exit_code == 2
+    assert result.findings[0].rule_id == "AGT001"

@@ -471,11 +471,18 @@ class Parameters(ast.NodeVisitor):
 
     visit_SetComp = visit_DictComp = visit_GeneratorExp = visit_ListComp
 
+    def visit_Match(self, node):
+        value = self.visit(node.subject)
+        if value.inputs or value.external:
+            self.warn(node, "unsupported input pattern binding", self.scope.file)
+        for case in node.cases:
+            self.visit(case)
+        return UNKNOWN
+
     def visit_AnnAssign(self, node):
         if node.value:
             value = self.visit(node.value)
-            if isinstance(node.target, ast.Name):
-                self.assign(node.target.id, node.value, value)
+            self.bind_target(node.target, value, node.value)
         return UNKNOWN
 
     def visit_If(self, node):
