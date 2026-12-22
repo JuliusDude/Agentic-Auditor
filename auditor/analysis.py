@@ -54,6 +54,7 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    maps: dict[str, ast.Dict] = field(default_factory=dict)
     tool_nodes: dict[str, ast.Call] = field(default_factory=dict)
     graphs: dict[str, state_graph.Builder] = field(default_factory=dict)
     classes: dict[str, ast.ClassDef] = field(default_factory=dict)
@@ -86,7 +87,10 @@ class Scope:
         copies = {id(agent): replace(agent, capabilities=agent.capabilities.copy(), results=agent.results.copy(),
                                      registered=agent.registered.copy())
                   for agent in self.agents.values()}
-        return Scope(aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
+        graphs = {id(g): g.snapshot() for g in self.graphs.values()}
+        return Scope(maps=self.maps.copy(), tool_nodes=self.tool_nodes.copy(),
+                     graphs={n: graphs[id(g)] for n, g in self.graphs.items()},
+                     aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
                      functions=self.functions.copy(), lists=self.lists.copy(),
                      classes=self.classes.copy(), tool_classes=self.tool_classes.copy(), imports=self.imports.copy(),
                      agents={name: copies[id(agent)] for name, agent in self.agents.items()},
@@ -97,6 +101,7 @@ class Scope:
         self.imports.pop(name, None)
         self.tool_classes.pop(name, None)
         self.classes.pop(name, None)
+        self.maps.pop(name, None)
         self.graphs.pop(name, None)
         self.tool_nodes.pop(name, None)
         self.fixed_maps.discard(name)
@@ -336,7 +341,22 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.forget(target)
                 scope.tool_nodes[target] = value
                 continue
-            builder = state_graph.receiver(value, scope)
+            graph_call = value.value if isinstance(value, ast.Await) else value
+            builder = state_graph.receiver(graph_call, scope)
+            if builder and builder.compiled:
+                if graph_call.func.attr == ("invoke" if value is graph_call else "ainvoke"):
+                    yield from builder.invoke(graph_call, scope, warn)
+                else:
+                    warn(graph_call, "unsupported compiled graph method")
+                if target:
+                    scope.forget(target)
+                continue
+            if builder and graph_call.func.attr == "compile":
+                if target:
+                    scope.forget(target)
+                    scope.graphs[target] = builder.snapshot()
+                    scope.graphs[target].compiled = True
+                continue
             if builder and value.func.attr in {"add_edge", "set_entry_point", "set_finish_point"}:
                 builder.add_edge(value, scope, warn)
                 if target:
@@ -431,6 +451,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.origins[target] = origins
                 if isinstance(value, (ast.List, ast.Tuple)):
                     scope.lists[target] = value
+                if isinstance(value, ast.Dict):
+                    scope.maps[target] = value
                 if operations.fixed_map(value):
                     scope.fixed_maps.add(target)
 

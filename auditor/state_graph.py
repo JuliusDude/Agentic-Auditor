@@ -2,10 +2,10 @@
 
 import ast
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .detectors.tools import Capability
-from .detectors.flows import Sources
+from .detectors.flows import Sources, finding
 
 
 @dataclass
@@ -36,6 +36,32 @@ class Builder:
     nodes: dict[str, Node] = field(default_factory=dict)
 
     edges: dict[str, list[str]] = field(default_factory=dict)
+
+    compiled: bool = False
+
+    def snapshot(self):
+        return replace(self, nodes=self.nodes.copy(), edges={k: v.copy() for k, v in self.edges.items()})
+
+    def invoke(self, call, scope, warn):
+        payload = call.args[0] if call.args else next(
+            (kw.value for kw in call.keywords if kw.arg == "input"), None)
+        if isinstance(payload, ast.Name):
+            payload = scope.maps.get(payload.id)
+        if not isinstance(payload, ast.Dict):
+            warn(call, "unresolved graph input")
+            return
+        fields = {}
+        sources = Sources(scope, warn)
+        for key, value in zip(payload.keys, payload.values):
+            if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                fields[key.value] = sources.origins(value)
+            else:
+                warn(call, "dynamic graph input key")
+        for path, origins in self.paths(fields, scope, warn):
+            for origin in origins:
+                if origin.is_content:
+                    for cap in path[-1].capabilities:
+                        yield finding(scope.file, origin, call.lineno, call.func.value.id, cap)
 
     def add_edge(self, call, scope, warn):
         names = []

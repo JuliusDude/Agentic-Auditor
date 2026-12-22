@@ -151,7 +151,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 17.1 Recognize StateGraph construction and aliases with lookalike controls.
 - [x] 17.2 Index node and tool registrations. Verify graph ownership.
 - [x] 17.3 Follow edges and state updates with bounded traversal. Test cycles.
-- [ ] 17.4 Trace external content across nodes and check unrelated paths.
+- [x] 17.4 Trace external content across nodes and check unrelated paths.
 - [ ] 17.5 Export graph evidence and verify deterministic DOT.
 - [ ] 17.6 Retain findings on unresolved dynamic graphs and verify partial status.
 
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 17.4 Link external graph state to reachable compiled ToolNodes. 8 focused and 419 total tests passed.
 
 - 17.3 Traverse explicit edges and per-key graph state with cycle and budget limits. 5 focused and 416 total tests passed.
 

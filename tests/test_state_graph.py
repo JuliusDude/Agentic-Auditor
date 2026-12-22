@@ -59,3 +59,35 @@ def test_state_transfer_reaches_fixed_point():
     paths = list(builder.paths({"text": {"external"}}, scope, pytest.fail))
     assert len(paths) == 1
     assert paths[0][1] == {"external"}
+
+
+FLOW = """import requests
+def read(path): return open(path)
+def copy(state):
+    text = state["text"]
+    return {"messages": [text]}
+g = Builder(State)
+g.add_node(copy)
+g.add_node("tools", ToolNode([read]))
+g.add_edge(START, "copy")
+g.add_edge("copy", "tools")
+app = g.compile()
+"""
+
+
+@pytest.mark.parametrize("key, expected", [("text", 1), ("other", 0)])
+def test_compiled_graph_ingress(tmp_path, key, expected):
+    result = graph(tmp_path, FLOW + f"""async def run():
+    payload = {{"{key}": requests.get(url).text}}
+    return await app.ainvoke(input=payload)
+""")
+    assert not result.diagnostics
+    assert sum(f.rule_id == "AGT006" for f in result.findings) == expected
+
+
+def test_compile_freezes_edges(tmp_path):
+    code = FLOW.replace('g.add_edge("copy", "tools")', '')
+    result = graph(tmp_path, code + """g.add_edge("copy", "tools")
+app.invoke({"text": requests.get(url).text})
+""")
+    assert [f.rule_id for f in result.findings] == ["AGT003"]
