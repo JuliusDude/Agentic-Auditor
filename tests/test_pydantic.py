@@ -138,3 +138,17 @@ def search(ctx, text): return ctx.deps.db.lookup(text)
 """)
     assert result.exit_code == 2
     assert "unresolved dependency" in result.diagnostics[0]
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+@pytest.mark.parametrize("consumer", ["bot", "other"])
+def test_instance_result_ownership(tmp_path, reverse, consumer):
+    producer = "@bot.tool_plain\ndef page(): return requests.get(url).text\n"
+    reader = f"@{consumer}.tool\ndef read(ctx, path): return open(path)\n"
+    result = analyze(tmp_path, "bot = Bot(model)\nother = Bot(model)\n" +
+                     (reader + producer if reverse else producer + reader))
+    assert not result.diagnostics
+    flows = [f for f in result.findings if f.rule_id == "AGT006"]
+    assert len(flows) == int(consumer == "bot")
+    if flows:
+        assert [s.kind for s in flows[0].trace] == ["source", "tool_result", "registration", "operation"]

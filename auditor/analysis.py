@@ -1,7 +1,7 @@
 """Static analysis of straight-line agent setup and registered capabilities."""
 
 import ast
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
@@ -27,6 +27,24 @@ class AgentBinding:
     adapter: Adapter
     capabilities: list[tools.Capability]
     deps_type: str | None = None
+    registered: set[ast.AST] = field(default_factory=set)
+    results: list[tuple[str, int, flows.Origin, str]] = field(default_factory=list)
+
+    def add_tool(self, agent, fn, caps, scope, warn):
+        if fn in self.registered:
+            return
+        self.registered.add(fn)
+        for file, line, origin, producer in self.results:
+            for cap in caps:
+                yield flows.result_finding(file, line, origin, agent, producer, cap)
+        origins, line = flows.Sources(scope, warn).tool_result(fn)
+        for origin in origins:
+            if origin.source_object:
+                continue
+            self.results.append((scope.file, line, origin, fn.name))
+            for cap in self.capabilities:
+                yield flows.result_finding(scope.file, line, origin, agent, fn.name, cap)
+        self.capabilities.extend(caps)
 
 
 @dataclass
@@ -62,7 +80,8 @@ class Scope:
         return None
 
     def fork(self):
-        copies = {id(agent): AgentBinding(agent.adapter, agent.capabilities.copy(), agent.deps_type)
+        copies = {id(agent): replace(agent, capabilities=agent.capabilities.copy(), results=agent.results.copy(),
+                                     registered=agent.registered.copy())
                   for agent in self.agents.values()}
         return Scope(aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
                      functions=self.functions.copy(), lists=self.lists.copy(),
@@ -166,7 +185,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             caps = tools.inspect_tool(fn, decorator.lineno, has_store, scope, warn, local,
                                       file=file, registration_file=file,
                                       context_first=method.attr == "tool", methods=methods)
-            binding.capabilities.extend(caps)
+            yield from binding.add_tool(method.value.id, fn, caps, scope, warn)
             for cap in caps:
                 if not cap.guarded:
                     yield tools.finding(file, cap, source, fn, scope.aliases)
@@ -288,8 +307,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     if not deep_entry:
                         warn(value, "unresolved agent or tool list")
                     continue
-                capabilities = []
-                registered_functions = []
+                binding = AgentBinding(adapter, [])
+                if adapter is PYDANTIC:
+                    binding.deps_type = next((kw.value.id for kw in value.keywords
+                                              if kw.arg == "deps_type" and isinstance(kw.value, ast.Name)), None)
                 for ref in registration.elts:
                     owner = module
                     if isinstance(ref, ast.Name) and ref.id in scope.functions:
@@ -315,27 +336,17 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                         if len(decorators) != 1 or not adapter.is_tool_decorator(decorators[0], tool_scope.aliases):
                             warn(ref, "unsupported OpenAI tool decorator")
                             continue
-                    registered_functions.append((owner, fn, tool_scope))
-                    for cap in tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
-                                                  local, file=owner.file, registration_file=file):
-                        if deep_entry and not cap.sources:
-                            continue
-                        capabilities.append((fn, cap))
+                    caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
+                                              local, file=owner.file, registration_file=file)
+                    if deep_entry:
+                        caps = [cap for cap in caps if cap.sources]
+                    else:
+                        yield from binding.add_tool(target, fn, caps, tool_scope, warn)
+                    for cap in caps:
                         if not cap.guarded:
                             yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
-                if deep_entry:
-                    continue
-                if capabilities:
-                    for owner, fn, tool_scope in registered_functions:
-                        origins, line = flows.Sources(tool_scope, warn).tool_result(fn)
-                        for origin in origins:
-                            if not origin.source_object:
-                                for consumer, cap in capabilities:
-                                    if consumer is not fn:
-                                        yield flows.result_finding(owner.file, line, origin, target, fn.name, cap)
-                deps = next((kw.value.id for kw in value.keywords
-                             if kw.arg == "deps_type" and isinstance(kw.value, ast.Name)), None)
-                scope.agents[target] = AgentBinding(adapter, [cap for _, cap in capabilities], deps)
+                if not deep_entry:
+                    scope.agents[target] = binding
                 continue
             call = value.value if isinstance(value, ast.Await) else value
             handled = None
