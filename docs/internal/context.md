@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Verified the frozen label and manifest digests, three Git revisions and the advisory-informed support criteria before any scoring. Next, compare all three snapshots.
+Compare frozen scanner revisions with separate coverage and supported accuracy. 3 focused and 448 total tests passed. Next, reproduce the comparison twice and publish per-rule results.
 
 ## Decisions and limits
 
