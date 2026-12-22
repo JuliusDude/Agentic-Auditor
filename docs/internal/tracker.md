@@ -134,7 +134,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 15.1 Recognize imported LangChain and CrewAI BaseTool classes, aliases and local subclasses. Reject shadowed names and unrelated classes.
 - [x] 15.2 Inspect _run and _arun parameters using existing operation rules. Distinguish standalone evidence from agent registration and exclude instance state.
 - [x] 15.3 Follow bounded instance helper calls and recognized framework wrappers. Verify operand selection and source lines.
-- [ ] 15.4 Exercise positive and negative CLI, Markdown, SARIF and graph cases. Verify stable output and document limits.
+- [x] 15.4 Exercise positive and negative CLI, Markdown, SARIF and graph cases. Verify stable output and document limits.
 - [ ] 15.5 Rescore the four frozen historical cases twice. Record additional findings separately and recheck existing benchmarks.
 - [ ] 15.6 Push completed changes and verify hosted installations, tests, scan gate and uploaded reports.
 
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 15.4 Twenty-one focused checks and all 401 tests passed. Repeated CLI, Markdown, SARIF and DOT output matched. Standalone reports had no permission edges or patch previews.
 
 - 15.3 Nineteen focused checks and 399 tests passed. Wrapper operands, keyword binding, fixed arguments, recursion limits and helper trace locations were verified.
 

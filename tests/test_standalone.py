@@ -1,8 +1,10 @@
 import ast
+import json
 
 import pytest
 
 from auditor.analysis import Scope
+from auditor.cli import main
 from auditor.project import Module
 from auditor.scanner import scan
 
@@ -100,3 +102,41 @@ def test_recursive_method_is_bounded(tmp_path):
 """)
     assert result.exit_code == 2
     assert "helper analysis limit" in result.diagnostics[0]
+
+
+def test_cli_standalone_is_not_a_permission(tmp_path, capsys):
+    root = tmp_path / "source"
+    root.mkdir()
+    (root / "tool.py").write_text("""from crewai.tools import BaseTool
+class Fetch(BaseTool):
+    def _run(self, **kwargs):
+        return requests.get(kwargs.get('url', self.default))
+bot = create_agent(model, tools=[])
+bot.invoke(requests.get(url).text)
+""")
+
+    def reports(prefix):
+        md, sarif, dot = [tmp_path / (prefix + suffix) for suffix in (".md", ".sarif", ".dot")]
+        assert main(["scan", str(root), "--show-fixes", "--markdown", str(md),
+                     "--sarif", str(sarif), "--graph", str(dot)]) == 1
+        return (capsys.readouterr().out, md.read_bytes(), sarif.read_bytes(), dot.read_bytes())
+
+    first = reports("first")
+    assert first == reports("second")
+    terminal, markdown, sarif, graph = first
+    for report in (terminal, markdown.decode()):
+        assert "Standalone tool Fetch._run" in report
+        assert "Preview only" not in report
+    item, = json.loads(sarif)["runs"][0]["results"]
+    assert item["ruleId"] == "AGT004"
+    assert "unconfirmed" in item["message"]["text"]
+    steps = item["codeFlows"][0]["threadFlows"][0]["locations"]
+    assert steps[0]["kinds"] == ["tool_definition"]
+    assert b"Fetch" not in graph and b" -> " not in graph
+
+
+def test_local_module_lookalike(tmp_path):
+    (tmp_path / "langchain_core").mkdir()
+    (tmp_path / "langchain_core/tools.py").write_text("class BaseTool: pass")
+    result = scan_tool(tmp_path, "class Read(BaseTool):\n    def _run(self, name): return open(name)")
+    assert result.exit_code == 0

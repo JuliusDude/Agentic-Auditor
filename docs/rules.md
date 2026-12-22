@@ -19,7 +19,13 @@ The model must read [context.md](internal/context.md), [bugs.md](internal/bugs.m
 
 ## How tool findings work
 
-AGT001–005 require a function in the tool list of a supported agent factory. The scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Repeat `--source-root RELATIVE_DIRECTORY` to index additional import roots within the scanned tree. Duplicate module names are reported as ambiguous when used. The scan's file scope and exclusions apply to all configured roots.
+AGT001–005 inspect registered functions and standalone tool definitions. For standalone analysis, the scanner recognizes explicit imports of LangChain and CrewAI `BaseTool`, including aliases and same-scope subclasses. It checks directly defined `_run` and `_arun` instance methods. The receiver and callback manager are excluded from model input. Keyword dictionaries are treated as potential inputs.
+
+Direct calls to methods defined on the same class share the helper depth and call limits. Recognized wrapper conventions include `self.process.run`, `self.db.run`, `self.db.run_no_throw` and HTTP methods on `self.requests_wrapper`. These are syntax-based review candidates. Runtime policy, instance configuration, inherited helper dispatch and dynamically constructed tools can affect actual exposure.
+
+Standalone findings identify the defining method and mark registration as unconfirmed. They carry no fix preview. AGT006 paths and permission edges require separate agent evidence.
+
+For explicitly registered tools, the scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Repeat `--source-root RELATIVE_DIRECTORY` to index additional import roots within the scanned tree. Duplicate module names are reported as ambiguous when used. The scan's file scope and exclusions apply to all configured roots.
 
 AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
 

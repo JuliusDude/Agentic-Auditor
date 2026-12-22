@@ -18,7 +18,7 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT008 | MCP terminal server explicitly permits commands by default | Critical |
 | AGT009 | MCP filesystem server exposes a volume or share root | High |
 
-AGT001–005 check functions registered with a supported agent, including tools imported from local modules. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
+AGT001–005 inspect registered functions and standalone LangChain and CrewAI `BaseTool` methods. Standalone reports mark agent registration as unconfirmed. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
 ## Recorded model replay
 

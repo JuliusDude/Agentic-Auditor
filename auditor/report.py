@@ -2,7 +2,7 @@ from .finding import ScanResult
 from .sarif import RULES
 
 
-COVERAGE = ("Python tools, LangChain and OpenAI agent flows, credentials and MCP configurations "
+COVERAGE = ("Registered and standalone Python tools, LangChain, OpenAI and Pydantic AI flows, credentials and MCP configurations "
             f"({min(RULES)}-{max(RULES)})")
 
 
