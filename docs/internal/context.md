@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Recognize imported StateGraph constructors and builder aliases. 45 focused and 413 total tests passed. Next, index graph nodes and tool ownership.
+Index named graph nodes and ToolNode capabilities per builder. 4 focused and 415 total tests passed. Next, traverse static edges and state updates.
 
 ## Decisions and limits
 

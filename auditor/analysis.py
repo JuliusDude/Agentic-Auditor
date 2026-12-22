@@ -54,6 +54,7 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    tool_nodes: dict[str, ast.Call] = field(default_factory=dict)
     graphs: dict[str, state_graph.Builder] = field(default_factory=dict)
     classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     tool_classes: dict[str, ast.ClassDef] = field(default_factory=dict)
@@ -97,6 +98,7 @@ class Scope:
         self.tool_classes.pop(name, None)
         self.classes.pop(name, None)
         self.graphs.pop(name, None)
+        self.tool_nodes.pop(name, None)
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
@@ -192,6 +194,43 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
             for cap in caps:
                 if not cap.guarded:
                     yield tools.finding(file, cap, source, fn, scope.aliases)
+
+    def register_tools(registration, value, scope, binding, target, deep_entry=False):
+        adapter = binding.adapter
+        for ref in registration.elts:
+            owner = module
+            if isinstance(ref, ast.Name) and ref.id in scope.functions:
+                fn, store = scope.functions[ref.id]
+                tool_scope = scope
+                local = {name for name, line in transforms.items() if line < value.lineno}
+            else:
+                try:
+                    resolved = project.resolve(ref, scope.imports) if project is not None else None
+                except AmbiguousImport as error:
+                    warn(ref, f"ambiguous registered tool module: {error}")
+                    continue
+                if resolved is None:
+                    warn(ref, "unresolved registered tool")
+                    continue
+                owner, fn = resolved
+                store = False
+                tool_scope = module_scope(owner, project)
+                local = set(local_transforms(owner.tree))
+
+            if adapter is OPENAI:
+                decorators = fn.decorator_list
+                if len(decorators) != 1 or not adapter.is_tool_decorator(decorators[0], tool_scope.aliases):
+                    warn(ref, "unsupported OpenAI tool decorator")
+                    continue
+            caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
+                                      local, file=owner.file, registration_file=file)
+            if deep_entry:
+                caps = [cap for cap in caps if cap.sources]
+            else:
+                yield from binding.add_tool(target, fn, caps, tool_scope, warn)
+            for cap in caps:
+                if not cap.guarded:
+                    yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
 
     def warn_unhandled_calls(node, scope, handled=None):
         for call in ast.walk(node):
@@ -293,6 +332,21 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 scope.forget(target)
                 scope.graphs[target] = builder
                 continue
+            if target and state_graph.tool_node(value, scope):
+                scope.forget(target)
+                scope.tool_nodes[target] = value
+                continue
+            builder = state_graph.receiver(value, scope)
+            if builder and value.func.attr == "add_node":
+                node = builder.add_node(value, scope, warn)
+                if node and node.tools is not None:
+                    binding = AgentBinding(LANGCHAIN, [])
+                    yield from register_tools(node.tools, value, scope, binding, node.name)
+                    node.capabilities = binding.capabilities
+                if target:
+                    scope.forget(target)
+                    scope.graphs[target] = builder
+                continue
             sources = flows.Sources(scope, warn)
             factory = operations.qualified(value.func, scope.aliases) if isinstance(value, ast.Call) else None
             deep_entry = (factory == "deepagents.create_deep_agent"
@@ -323,40 +377,7 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 if adapter is PYDANTIC:
                     binding.deps_type = next((kw.value.id for kw in value.keywords
                                               if kw.arg == "deps_type" and isinstance(kw.value, ast.Name)), None)
-                for ref in registration.elts:
-                    owner = module
-                    if isinstance(ref, ast.Name) and ref.id in scope.functions:
-                        fn, store = scope.functions[ref.id]
-                        tool_scope = scope
-                        local = {name for name, line in transforms.items() if line < value.lineno}
-                    else:
-                        try:
-                            resolved = project.resolve(ref, scope.imports) if project is not None else None
-                        except AmbiguousImport as error:
-                            warn(ref, f"ambiguous registered tool module: {error}")
-                            continue
-                        if resolved is None:
-                            warn(ref, "unresolved registered tool")
-                            continue
-                        owner, fn = resolved
-                        store = False
-                        tool_scope = module_scope(owner, project)
-                        local = set(local_transforms(owner.tree))
-
-                    if adapter is OPENAI:
-                        decorators = fn.decorator_list
-                        if len(decorators) != 1 or not adapter.is_tool_decorator(decorators[0], tool_scope.aliases):
-                            warn(ref, "unsupported OpenAI tool decorator")
-                            continue
-                    caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
-                                              local, file=owner.file, registration_file=file)
-                    if deep_entry:
-                        caps = [cap for cap in caps if cap.sources]
-                    else:
-                        yield from binding.add_tool(target, fn, caps, tool_scope, warn)
-                    for cap in caps:
-                        if not cap.guarded:
-                            yield tools.finding(owner.file, cap, owner.source, fn, tool_scope.aliases)
+                yield from register_tools(registration, value, scope, binding, target, deep_entry)
                 if not deep_entry:
                     scope.agents[target] = binding
                 continue
