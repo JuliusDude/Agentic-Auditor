@@ -52,3 +52,13 @@ agent = create_deep_agent(tools=[read], subagents=[
     linked, = [f for f in result.findings if f.rule_id == "AGT006"]
     assert [(s.file, s.line) for s in linked.trace] == [
         ("sources.py", 3), ("sources.py", 3), ("deep.py", 7), ("deep.py", 6), ("deep.py", 3)]
+
+
+def test_report_identifies_supported_frameworks(tmp_path):
+    from auditor.report import render
+
+    result = deep(tmp_path, "agent = create_deep_agent(tools=[])")
+    for markdown in (False, True):
+        report = render(result, markdown=markdown)
+        for name in ("LangGraph", "Deep Agents", "FastMCP", "Pydantic AI"):
+            assert name in report

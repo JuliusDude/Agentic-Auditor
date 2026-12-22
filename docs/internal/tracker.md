@@ -161,8 +161,8 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] 18.2 Trace delegation and returned content with source locations.
 - [x] 18.3 Resolve static MCP registrations and verify runtime-only diagnostics.
 - [x] 18.4 Extend MCP configuration patterns with restricted and ambiguous controls.
-
-- [ ] 18.5 Verify the pushed matrix and inspect the hosted report archive.
+- [x] 18.5 Align CLI and Markdown coverage with the supported framework subset.
+- [ ] 18.6 Verify the pushed matrix and inspect the hosted report archive.
 
 ## 19. Independent benchmarking
 
@@ -189,6 +189,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 18.5 Update framework coverage in CLI, Markdown and README. 15 focused and 445 total tests passed.
 
 - 18.4 Recognize explicit npm exec and uv tool launches with restricted controls. 50 focused and 444 total tests passed.
 

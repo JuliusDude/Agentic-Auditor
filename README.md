@@ -1,6 +1,6 @@
 # Agentic Auditor
 
-An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to the capabilities of the receiving LangChain or OpenAI agent. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
+An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to available tools in supported LangChain, OpenAI Agents SDK, Pydantic AI, LangGraph and Deep Agents code. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
 
 [Product pitch deck](docs/agentic-auditor-pitch.pptx) · [Architecture](docs/internal/IMPLEMENTATION_PLAN.md#release-architecture) · [Release validation](docs/release-validation.md#sections-10-and-11)
 
@@ -18,7 +18,7 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT008 | MCP terminal server explicitly permits commands by default | Critical |
 | AGT009 | MCP filesystem server exposes a volume or share root | High |
 
-AGT001–005 inspect registered functions and standalone LangChain and CrewAI `BaseTool` methods. Standalone reports mark agent registration as unconfirmed. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
+AGT001–005 inspect registered functions including explicit FastMCP tools and standalone LangChain and CrewAI `BaseTool` methods. Standalone reports mark agent registration as unconfirmed. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
 
 ## Recorded model replay
 
@@ -85,7 +85,7 @@ From the checkout, run the hand-labelled Python examples through the offline sca
 uv run --offline python -m evaluation.run all
 ```
 
-The release passed 373 tests and matched all 126 synthetic labels. The [public review](docs/public-repository-evaluation.md#section-11-release-results) covered 20 of 33 observations across 15 selected repository scopes. Four scans were partial. The only labelled positive was an HTTP destination case.
+The scanner matched all 126 synthetic labels. The [latest public review](docs/public-repository-evaluation.md#section-18-registration-recheck) covered 23 of 33 observations across 15 selected repository scopes. Two scans were partial. The only labelled positive was an HTTP destination case.
 
 Six of 28 reviewed fixture findings received a patch preview. All six patches applied, cleared their target finding and passed the approved-input check. See the [per-rule remediation results](docs/evaluation.md#per-rule-remediation-rates).
 

@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Recognize explicit npm exec and uv tool launches with restricted controls. 50 focused and 444 total tests passed. Next, verify hosted CI and reports.
+Update framework coverage in CLI, Markdown and README. 15 focused and 445 total tests passed. Next, verify hosted CI and reports.
 
 ## Decisions and limits
 
