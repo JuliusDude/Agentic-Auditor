@@ -148,7 +148,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 
 ## 17. LangGraph support
 
-- [ ] 17.1 Recognize StateGraph construction and aliases with lookalike controls.
+- [x] 17.1 Recognize StateGraph construction and aliases with lookalike controls.
 - [ ] 17.2 Index node and tool registrations. Verify graph ownership.
 - [ ] 17.3 Follow edges and state updates with bounded traversal. Test cycles.
 - [ ] 17.4 Trace external content across nodes and check unrelated paths.
@@ -187,6 +187,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 17.1 Recognize imported StateGraph constructors and builder aliases. 45 focused and 413 total tests passed.
 
 - 16.5 Two pinned runs matched. Both Pydantic files completed and supported observations rose to 21 of 33.
 

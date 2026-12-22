@@ -3,6 +3,7 @@
 import ast
 from dataclasses import dataclass, field, replace
 
+from . import state_graph
 from .detectors import flows, operations, tools
 from .detectors.local_methods import local_transforms
 from .detectors.resolution import alias_for
@@ -53,6 +54,7 @@ class Scope:
     fixed_maps: set[str] = field(default_factory=set)
     functions: dict = field(default_factory=dict)
     lists: dict = field(default_factory=dict)
+    graphs: dict[str, state_graph.Builder] = field(default_factory=dict)
     classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     tool_classes: dict[str, ast.ClassDef] = field(default_factory=dict)
     agents: dict[str, AgentBinding] = field(default_factory=dict)
@@ -94,6 +96,7 @@ class Scope:
         self.imports.pop(name, None)
         self.tool_classes.pop(name, None)
         self.classes.pop(name, None)
+        self.graphs.pop(name, None)
         self.fixed_maps.discard(name)
         for bindings in (self.functions, self.lists, self.agents, self.origins):
             bindings.pop(name, None)
@@ -280,6 +283,15 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 continue
             value = statement.value
             if value is None:
+                continue
+            if target and isinstance(value, ast.Call) and state_graph.constructor(value, scope):
+                scope.forget(target)
+                scope.graphs[target] = state_graph.Builder(value.lineno)
+                continue
+            if target and isinstance(value, ast.Name) and value.id in scope.graphs:
+                builder = scope.graphs[value.id]
+                scope.forget(target)
+                scope.graphs[target] = builder
                 continue
             sources = flows.Sources(scope, warn)
             factory = operations.qualified(value.func, scope.aliases) if isinstance(value, ast.Call) else None
