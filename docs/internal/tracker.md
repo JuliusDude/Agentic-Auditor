@@ -179,7 +179,7 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] R2 Cover missing operations with operand controls.
 - [x] R3 Expose exclusions and secret suppressions.
 - [x] R0b Cover unpacked helper returns and flag unresolved match bindings.
-- [ ] R4 Verify held-out cases and refresh the README.
+- [x] R4 Verify held-out cases and refresh the README.
 
 ## 20. Product polish and release
 
@@ -198,6 +198,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- R4 Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9.
 
 - R0b Preserve content through helper unpacking and flag unsupported match captures. 30 focused and 478 total tests passed.
 

@@ -15,7 +15,15 @@ Section 18 resolves named subagents and direct returns. The pinned search tool a
 - **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#section-11-release-results)
 - **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
 
+### Approval notices affect historical labels
+
+Review R4 reproduced three AGT005 false positives against the original labels. See docs/evaluation.md and tests/test_evaluation.py. The low-severity notice surfaces the unverified store assumption. Streaming and handoff controls remain partial.
+
 ## Resolved issues
+
+### Missing operations and excluded files
+
+Review R1 through R3 cover send constructors, store trust, additional operation operands, environment variants, strict secret checks and directory overrides. Run tests/test_review.py for all 30 review regressions. The full suite passed 478 tests.
 
 ### Tool arguments lost during assignment
 

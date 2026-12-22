@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Preserve content through helper unpacking and flag unsupported match captures. 30 focused and 478 total tests passed. Next, confirm the tutorial controls and README.
+Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. Resume section 20 with graph navigation.
 
 ## Decisions and limits
 

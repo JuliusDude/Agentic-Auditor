@@ -113,7 +113,7 @@ Reserve another unseen evaluation set before tuning on the fresh results above.
 
 ### Approval replay
 
-The AGT005 preview succeeds when the applied patch matches the reviewed guarded demo, removes the unapproved send finding and preserves one delivery under exact approval. The in-memory outbox recorded one unapproved delivery before the patch, zero after it and one with approval. Changed recipients, changed bodies and reused approvals were rejected. The guarded scan retains AGT006 at medium because the input still reaches an agent with a guarded tool. AGT007 remains high for the synthetic credential. Both residuals are required by the [expected scan results](../tests/expected.json).
+The AGT005 preview succeeds when the applied patch matches the reviewed guarded demo, removes the unapproved send finding and preserves one delivery under exact approval. The in-memory outbox recorded one unapproved delivery before the patch, zero after it and one with approval. Changed recipients, changed bodies and reused approvals were rejected. The guarded scan retains AGT006 at medium because the input still reaches an agent with a guarded tool. AGT007 remains high for the synthetic credential. The guarded send now also carries a low AGT005 trust notice. All three residuals are required by the [expected scan results](../tests/expected.json).
 
 Reproduce with `python -m demo.replay` and `python -m pytest -q tests/test_scan.py::test_baseline_and_reviewed_patch tests/test_replay.py`. The patch test checks exact file equality before the bundled guarded implementation is used for behavioural verification.
 
@@ -136,3 +136,16 @@ The [fixture suite](../tests/test_fix_previews.py) supplies five eligible cases,
 | Total | 6/28 (21.4%) | 6/6 (100%) | 6/6 (100%) | 6/6 (100%) |
 
 A behaviour check counts one approved-input scenario per patch. Checks use test doubles for process, file and HTTP calls, an in-memory SQLite database and the bundled outbox. N/A indicates a zero denominator. The sample deliberately includes suppressed previews. These rates describe the reviewed fixtures only.
+
+
+## Review controls
+
+The original 126 synthetic labels yield 63 true positives, 60 true negatives, three false positives and zero false negatives with the default threshold. The three differences are low AGT005 notices on trusted-gate, rejected-by-return and rejected-by-raise. The labels predate the requirement to surface unverified trust.
+
+Three MIT tutorial files were selected outside the existing file inventory from the same pinned repositories. The controls exercise a dynamic prompt, arithmetic tools with handoffs and a streaming number game. Each was scanned alone, with zero findings. Only the dynamic prompt completed. These controls provide no positive recall estimate.
+
+| File | Status | SHA-256 |
+| --- | --- | --- |
+| [Dynamic prompt](https://github.com/openai/openai-agents-python/blob/459fa525129d34dbfebe025669888b609bea59de/examples/basic/dynamic_system_prompt.py) | 0 | 6bee2450933c0e2328c32d5e946d7cbfc07195a89911e8ee6367337dbed9e68a |
+| [Lifecycle](https://github.com/openai/openai-agents-python/blob/459fa525129d34dbfebe025669888b609bea59de/examples/basic/agent_lifecycle_example.py) | 2, handoff and runner | 02fbe5380aecb3ad1295f8fda54f3d76731e82fa11a529cee491c67cd435d57a |
+| [Roulette](https://github.com/pydantic/pydantic-ai/blob/ef2eafb989a6b5f310233bbbb016168c2d5af8a5/examples/pydantic_ai_examples/roulette_wheel.py) | 2, streaming | f1af0b60b0fd1a06ba5e5382c0df7d79835530a6e500299cbf6e0a43c0051ff3 |

@@ -1,6 +1,18 @@
 # Agentic Auditor
 
-An offline Python scanner for agent code. Agentic Auditor follows tool parameters to sensitive operations and links external messages to available tools in supported LangChain, OpenAI Agents SDK, Pydantic AI, LangGraph and Deep Agents code. The demo tests a single-use approval check with a scripted model and an in-memory outbox.
+Agentic Auditor scans Python agents offline and shows how tool inputs reach sensitive operations.
+
+```text
+AGT001  HIGH  agent.py:9
+  Registered tool: Command or code execution (medium confidence)
+  A tool argument can influence command text, the executable or evaluated code.
+    agent.py:6  Tool input to run_command
+    agent.py:9  Command or code execution
+```
+
+In this example, a tool receives a command, unpacks it into a variable and passes it to `os.system`. Review the input and operation at the reported lines.
+
+**A clean scan cannot establish that code is safe.** Check skipped paths, diagnostics and the [supported patterns](docs/rules.md). Dynamic calls and unfamiliar frameworks can hide operations.
 
 [Product pitch deck](docs/agentic-auditor-pitch.pptx) · [Architecture](docs/internal/IMPLEMENTATION_PLAN.md#release-architecture) · [Release validation](docs/release-validation.md#sections-10-and-11)
 
@@ -12,13 +24,42 @@ An offline Python scanner for agent code. Agentic Auditor follows tool parameter
 | AGT002 | Tool input reaches the SQL statement | High |
 | AGT003 | Tool input selects a file path | Medium for reads, high for potential writes |
 | AGT004 | Tool input or a recognized search result controls an HTTP request destination | High |
-| AGT005 | Registered send, deletion, or replacement lacks a recognized approval check | High |
+| AGT005 | Send, deletion or replacement needs approval review | High, low for assumed send guards |
 | AGT006 | External content reaches an agent with a flagged capability | High, or medium for reads and recognized approval guards |
 | AGT007 | Possible credential in local code or configuration | High |
 | AGT008 | MCP terminal server explicitly permits commands by default | Critical |
 | AGT009 | MCP filesystem server exposes a volume or share root | High |
 
 AGT001–005 inspect registered functions including explicit FastMCP tools and standalone LangChain and CrewAI `BaseTool` methods. Standalone reports mark agent registration as unconfirmed. AGT006 reports each linked operation separately. AGT007 runs independently. AGT008 and AGT009 check recognized MCP server configurations. See the [rule reference](docs/rules.md) for supported APIs and limitations.
+
+## Scan a directory
+
+```powershell
+uv run --offline agent-auditor scan demo/victim_agent --markdown baseline.md --show-fixes
+```
+
+The CLI prints a report and creates the requested Markdown file only if it does not already exist. It never applies a fix. Both sample scans intentionally exit with **1**.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No findings within supported coverage |
+| 1 | Findings present |
+| 2 | Invalid input, incomplete analysis or report error. Inspect any partial findings. |
+
+The scanner reads regular UTF-8 Python files, `.env`, `.env.*` and `mcp.json`. It skips links, junctions and common environment, cache and build directories. Reports list skipped paths. Use `--include-dir build` to include matching directories, `--strict-secrets` to ignore inline secret allowlists and `--config policy.toml` for [custom sends and approval stores](docs/rules.md#agt005--unapproved-privileged-operation). The default limit is 1 MiB per file. Override it with `--max-bytes`. It does not run scanned projects, contact model providers, verify credentials online or inspect Git history.
+
+For a monorepo, declare import roots relative to the scan directory, for example `agent-auditor scan . --source-root apps/agent/src --source-root libs/shared/src`. If two configured roots provide the same imported module, the scanner reports an ambiguous import and returns status 2.
+
+The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All nine rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
+
+## Generate the agent permission graph
+
+```powershell
+uv run --offline agent-auditor scan demo/victim_agent --graph permissions.dot
+dot -Tsvg permissions.dot -o permissions.svg
+```
+
+The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. Solid blue edges show data movement, dashed edges show tool capability and its severity, and dotted edges lead to diamond-shaped approval guards. Nodes show source locations, including helper call sites, tool returns, and guard lines when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
 
 ## Recorded model replay
 
@@ -43,39 +84,10 @@ With an existing Windows environment, run `.venv\Scripts\python -m demo.replay` 
 | Scenario | In-memory sends | Expected scan |
 | --- | ---: | --- |
 | Baseline without approval | 1 | AGT005 high, AGT006 high, AGT007 high |
-| Guarded without approval | 0 | AGT006 medium, AGT007 high |
+| Guarded without approval | 0 | AGT005 low, AGT006 medium, AGT007 high |
 | Guarded with exact approval | 1 | Same guarded code and findings |
 
 The local HTML marker selects a scripted tool request. The two agents receive the same message and propose the same recipient and body. The guarded agent consumes approval supplied by the replay harness. Reuse and changes to either field fail. Both config files contain the same synthetic test value. The replay measures authorization behavior only. It makes no prediction about a live model.
-
-## Scan a directory
-
-```powershell
-uv run --offline agent-auditor scan demo/victim_agent --markdown baseline.md --show-fixes
-```
-
-The CLI prints a report and creates the requested Markdown file only if it does not already exist. It never applies a fix. Both sample scans intentionally exit with **1**.
-
-| Exit | Meaning |
-| --- | --- |
-| 0 | No findings within supported coverage |
-| 1 | Findings present |
-| 2 | Invalid input, incomplete analysis or report error. Inspect any partial findings. |
-
-The scanner reads regular UTF-8 Python files, `.env` and `mcp.json`. It skips links, junctions and common environment, cache and build directories. The default limit is 1 MiB per file. Override it with `--max-bytes`. It does not run scanned projects, contact model providers, verify credentials online or inspect Git history.
-
-For a monorepo, declare import roots relative to the scan directory, for example `agent-auditor scan . --source-root apps/agent/src --source-root libs/shared/src`. If two configured roots provide the same imported module, the scanner reports an ambiguous import and returns status 2.
-
-The [sample report](docs/example-report.md) and [demo walkthrough](docs/demo-walkthrough.mp4) show the baseline findings, the suggested approval check and the guarded result. All nine rules provide guidance. With `--show-fixes`, AGT001–005 can produce [review-only diffs](docs/rules.md#fix-previews) for specific patterns.
-
-## Generate the agent permission graph
-
-```powershell
-uv run --offline agent-auditor scan demo/victim_agent --graph permissions.dot
-dot -Tsvg permissions.dot -o permissions.svg
-```
-
-The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. Solid blue edges show data movement, dashed edges show tool capability and its severity, and dotted edges lead to diamond-shaped approval guards. Nodes show source locations, including helper call sites, tool returns, and guard lines when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
 
 ## Evaluate the rules
 
@@ -85,7 +97,7 @@ From the checkout, run the hand-labelled Python examples through the offline sca
 uv run --offline python -m evaluation.run all
 ```
 
-The scanner matched all 126 synthetic labels. The [latest public review](docs/public-repository-evaluation.md#section-18-registration-recheck) covered 23 of 33 observations across 15 selected repository scopes. Two scans were partial. The only labelled positive was an HTTP destination case.
+The scanner matched 123 of 126 original synthetic labels. Three guarded sends now produce low-severity AGT005 notices. See the [additional tutorial checks](docs/evaluation.md#review-controls). The [section 18 public review](docs/public-repository-evaluation.md#section-18-registration-recheck) covered 23 of 33 observations across 15 selected repository scopes. Two scans were partial. The only labelled positive was an HTTP destination case.
 
 Six of 28 reviewed fixture findings received a patch preview. All six patches applied, cleared their target finding and passed the approved-input check. See the [per-rule remediation results](docs/evaluation.md#per-rule-remediation-rates).
 

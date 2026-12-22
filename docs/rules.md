@@ -27,7 +27,7 @@ Standalone findings identify the defining method and mark registration as unconf
 
 For explicitly registered tools, the scanner supports list and tuple literals and names bound to those literals. It can resolve direct local imports, aliases, module-qualified references and explicit package re-exports. It builds the module index from the scan root and a top-level `src` directory when present. Repeat `--source-root RELATIVE_DIRECTORY` to index additional import roots within the scanned tree. Duplicate module names are reported as ambiguous when used. The scan's file scope and exclusions apply to all configured roots.
 
-AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
+AGT001–004 follow model-visible parameters through local assignments, formatting, concatenation and common expressions. The report shows the parameter declaration and operation lines. The tool analysis follows nested and starred unpacking, loop targets, comprehension variables, assignment expressions and direct list or dictionary mutations through named receivers. Aliased mutations and arbitrary object state can still lose data. Unsupported input attribute writes and match captures produce partial diagnostics. Simple conditional branches retain input that could reach the operation on either branch. Parameters marked with recognizable injected context types such as `ToolRuntime`, `RunnableConfig` and `InjectedToolArg` are excluded.
 
 Selecting a value from a dictionary of fixed literal strings is treated as a constrained choice. A model-controlled fallback to `mapping.get` can still trigger a finding. Review that the mapping is trusted and immutable in practice.
 
@@ -41,6 +41,8 @@ For name collisions such as a local `execute` or `send` method, the scanner chec
 
 **High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters.
 
+Combined shell flags such as `bash -lc`, input-selected execv-family executables and pickle load or loads inputs also receive AGT001 review.
+
 With a fixed program and a list of arguments, ordinary data arguments alone do not trigger this rule when the shell is disabled. The check cannot establish whether those arguments are valid for the chosen program. Prefer library APIs and enforce explicit argument constraints.
 
 ## AGT002 · Dynamic SQL statement
@@ -53,11 +55,11 @@ Keep statement text constant and supply values through driver bindings. A bound 
 
 Check the path argument of `open`, `io.open` and `os.open`, and the receiver of path methods such as `open`, `read_text`, `read_bytes`, `write_text` and `write_bytes`. **Medium** covers reads. **High** covers writes, update modes and unrecognized modes that could permit writing. For `os.open`, only a recognized `os.O_RDONLY` flag is classified as a read.
 
-Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
+The copy, copy2 and copyfile operations in shutil check both path arguments. Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
 
 ## AGT004 · Model-controlled HTTP destination
 
-**High.** Check the URL operand of common `requests` and `httpx` calls, including the second argument of `request(method, url)`. Also check `urllib.request.urlopen` and `urlretrieve`. Supported client construction includes `requests.Session()`, `httpx.Client()` and `httpx.AsyncClient()`, with simple import and method aliases, direct assignments, client context managers and recognizable client arguments to helpers.
+**High.** Check the URL operand of common `requests`, `httpx` and `aiohttp.ClientSession` calls, including the second argument of `request(method, url)`. Also check `urllib.request.urlopen` and `urlretrieve`. Supported client construction includes `requests.Session()`, `httpx.Client()` and `httpx.AsyncClient()`, with simple import and method aliases, direct assignments, client context managers and recognizable client arguments to helpers.
 
 Prefer fixed destinations and separate query parameters. Model data passed only in `params`, headers or a request body does not trigger the URL rule. The scanner also recognizes narrow fixed HTTP(S) query prefixes with dynamic values encoded by a single-argument `urllib.parse.quote`, `quote_plus` or `urlencode` call. A dynamic host, unencoded substitution or custom encoder still needs review. Redirects and network policy require separate checks.
 
