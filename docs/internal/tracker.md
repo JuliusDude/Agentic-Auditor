@@ -190,7 +190,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] A3 Treat `Path.unlink()` as a file write. Keep `os.unlink` bound to its path for AGT005. Two positive and two negative cases plus an `os.unlink` control in tests/test_tool_rules.py and all 497 tests pass. All four evaluation outputs are identical to `main`.
 - [x] A4 Recognize `os.rename`, `os.makedirs` and `os.spawn*` operands. Added `os.mkdir` with the same binding. Six positive cases with fixed-value controls in tests/test_review.py, three negative cases in tests/test_tool_rules.py and all 506 tests pass. All four evaluation outputs are identical to `main`.
 - [x] A5 Treat unsafe `yaml.load` forms as deserialization and exclude safe loaders. A separate AGT001 risk keeps pickle output unchanged. `full_load` and `FullLoader` count as unsafe. Fifteen cases in tests/test_tool_rules.py, including aliases and a local `SafeLoader` lookalike, and all 521 tests pass. All four evaluation outputs are identical to `main`.
-- [ ] A6 Trace `urllib.request.urlopen` content and BeautifulSoup input as external sources.
+- [x] A6 Trace `urllib.request.urlopen` content and BeautifulSoup input as external sources. Covers direct calls, assigned responses and `with` blocks at top level and in helpers, plus `.read()`, `.decode()` and `get_text()`. `urlretrieve` is excluded because it returns a filename. Seven positive and four negative cases in tests/test_review.py and all 532 tests pass. All four evaluation outputs are identical to `main`.
 - [ ] A7 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
 - [ ] A8 Scan `.yml`, `.yaml` and `.envrc` files for credentials and update the README file list.
 

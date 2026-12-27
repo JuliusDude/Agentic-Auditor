@@ -119,3 +119,35 @@ def test_pattern_binding_keeps_independent_findings(tmp_path):
     result = probe(tmp_path, "os.system(cmd)\nmatch cmd:\n    case [part]: os.system(part)")
     assert result.exit_code == 2
     assert result.findings[0].rule_id == "AGT001"
+
+
+URLOPEN = "from urllib.request import urlopen\nfrom bs4 import BeautifulSoup\nimport urllib.request\n"
+
+
+@pytest.mark.parametrize("prefix, suffix", [
+    ("", "agent.invoke({'messages': [urlopen(url).read().decode()]})"),
+    ("", "agent.invoke({'messages': [urllib.request.urlopen(url).read()]})"),
+    ("", "page = urlopen(url)\nagent.invoke({'messages': [page.read().decode('utf-8')]})"),
+    ("", "with urlopen(url) as page:\n    agent.invoke({'messages': [page.read()]})"),
+    ("def fetch(url):\n    with urlopen(url) as page:\n        return page.read().decode()\n",
+     "agent.invoke({'messages': [fetch(url)]})"),
+    ("", "soup = BeautifulSoup(urlopen(url).read(), 'html.parser')\n"
+         "agent.invoke({'messages': [soup.get_text()]})"),
+    ("", "html = requests.get(url).text\nagent.invoke({'messages': [BeautifulSoup(html).text]})"),
+])
+def test_urlopen_and_soup_sources(tmp_path, prefix, suffix):
+    # Plan A6: page content from urllib and BeautifulSoup reaches the agent.
+    result = probe(tmp_path, "os.system(cmd)", URLOPEN + prefix, suffix)
+    assert sorted(f.rule_id for f in result.findings) == ["AGT001", "AGT006"], result.diagnostics
+
+
+@pytest.mark.parametrize("suffix", [
+    "urlopen(url).read()\nagent.invoke({'messages': ['fixed']})",
+    "agent.invoke({'messages': [BeautifulSoup('<p>fixed</p>').get_text()]})",
+    "agent.invoke({'messages': [str(urlopen(url).status)]})",
+    "class BeautifulSoup:\n    def __init__(self, text): self.text = 'fixed'\n"
+    "agent.invoke({'messages': [BeautifulSoup(urlopen(url).read()).get_text()]})",
+])
+def test_unused_or_unrelated_page_content(tmp_path, suffix):
+    result = probe(tmp_path, "os.system(cmd)", URLOPEN, suffix)
+    assert [f.rule_id for f in result.findings] == ["AGT001"]

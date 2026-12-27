@@ -361,13 +361,18 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 continue
             if isinstance(statement, (ast.With, ast.AsyncWith)):
                 clients = [alias_for(item.context_expr, scope.aliases) for item in statement.items]
-                if pydantic_scope or all(client in {"requests", "httpx"} for client in clients):
-                    for item, client in zip(statement.items, clients):
+                openers = [flows.is_page_opener(item.context_expr, scope.aliases) for item in statement.items]
+                if pydantic_scope or all(client in {"requests", "httpx"} or opener
+                                         for client, opener in zip(clients, openers)):
+                    for item, client, opener in zip(statement.items, clients, openers):
                         warn_unhandled_calls(item.context_expr, scope)
                         if isinstance(item.optional_vars, ast.Name):
+                            origins = flows.Sources(scope, warn).origins(item.context_expr) if opener else set()
                             scope.forget(item.optional_vars.id)
                             if client:
                                 scope.aliases[item.optional_vars.id] = client
+                            if origins:
+                                scope.origins[item.optional_vars.id] = origins
                     yield from visit(statement.body, scope, has_store)
                     continue
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):

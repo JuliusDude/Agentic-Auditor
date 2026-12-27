@@ -12,6 +12,7 @@ RETRIEVED_DOCUMENTS = "Retrieved document content"
 HTTP_CONTENT = "External page text"
 EMAIL_CONTENT = "Parsed email content"
 UPLOADED_CONTENT = "Uploaded file content"
+URLOPEN = "urllib.request.urlopen"
 EMAIL_INPUTS = {
     "email.message_from_bytes": "s",
     "email.message_from_string": "s",
@@ -62,8 +63,13 @@ class Sources:
             return {Origin(expr.value.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
         if isinstance(expr, ast.Call):
             callee = qualified(expr.func, aliases)
-            if callee in {"requests.get", "httpx.get"}:
+            if callee in {"requests.get", "httpx.get", URLOPEN}:
                 return {Origin(expr.lineno, file=self.scope.file, source_object=True)}
+            if callee == "bs4.BeautifulSoup":
+                # Parsed markup keeps the source of the document it was built from.
+                markup = expr.args[0] if expr.args else next(
+                    (kw.value for kw in expr.keywords if kw.arg == "markup"), None)
+                return trace(markup) if markup is not None else set()
             if callee == f"{RETRIEVER}.invoke":
                 return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
             if callee in GITHUB_CONTENT:
@@ -83,8 +89,16 @@ class Sources:
                             for origin in trace(expr.func.value)
                             if origin.label == EMAIL_CONTENT and origin.source_object}
                 if method in {"read", "getvalue", "decode"}:
-                    return {replace(origin, source_object=False) for origin in trace(expr.func.value)
-                            if origin.label == UPLOADED_CONTENT and origin.source_object == (method != "decode")}
+                    origins = trace(expr.func.value)
+                    uploaded = {replace(origin, source_object=False) for origin in origins
+                                if origin.label == UPLOADED_CONTENT
+                                and origin.source_object == (method != "decode")}
+                    # A response body read from urlopen, or decoded page bytes.
+                    page = {replace(origin, source_object=False) for origin in origins
+                            if origin.label == HTTP_CONTENT and method in {"read", "decode"}}
+                    return uploaded | page
+                if method == "get_text":
+                    return trace(expr.func.value)
                 if expr.func.attr == "format":
                     parts = [expr.func.value, *expr.args, *(kw.value for kw in expr.keywords)]
                     return set().union(*(trace(part) for part in parts))
@@ -183,9 +197,17 @@ class Sources:
             elif isinstance(stmt, (ast.With, ast.AsyncWith)) and len(stmt.items) == 1:
                 item = stmt.items[0]
                 client = alias_for(item.context_expr, aliases)
-                if not (client in {"requests", "httpx"} and isinstance(item.optional_vars, ast.Name)):
+                if not isinstance(item.optional_vars, ast.Name):
                     return set(), None
-                aliases[item.optional_vars.id] = client
+                name = item.optional_vars.id
+                if is_page_opener(item.context_expr, aliases):
+                    bound[name] = self.origins(item.context_expr, bound, aliases, depth, imports)
+                    aliases.pop(name, None)
+                    imports.pop(name, None)
+                elif client in {"requests", "httpx"}:
+                    aliases[name] = client
+                else:
+                    return set(), None
                 if stmt.body and isinstance(stmt.body[-1], ast.Return):
                     return self.returned(stmt.body, bound, aliases, depth, imports)
                 self.returned(stmt.body, bound, aliases, depth, imports)
@@ -214,6 +236,11 @@ class Sources:
             elif not isinstance(stmt, ast.Expr):
                 return set(), None
         return set(), None
+
+
+def is_page_opener(expr, aliases):
+    """A urlopen call used as a context manager yields the response object."""
+    return isinstance(expr, ast.Call) and qualified(expr.func, aliases) == URLOPEN
 
 
 def is_subject(node):
