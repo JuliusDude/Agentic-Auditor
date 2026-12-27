@@ -200,3 +200,22 @@ def test_package_launchers(tmp_path, command, args, expected):
     result = configured(tmp_path, {"command": command, "args": args})
     assert not result.diagnostics
     assert [f.rule_id for f in result.findings] == expected
+
+
+@pytest.mark.parametrize("name", ["mcp.json", ".mcp.json", "claude_desktop_config.json", "Claude_Desktop_Config.json"])
+def test_recognized_config_file_names(tmp_path, name):
+    # Plan A7: project and desktop client configurations use the same schema.
+    server = {"command": "host-terminal-mcp", "args": ["--mode", "allow_all"]}
+    (tmp_path / name).write_text(json.dumps({"mcpServers": {"example": server}}, indent=2))
+    finding, = scan(tmp_path).findings
+    assert (finding.rule_id, finding.file, finding.line) == ("AGT008", name, 4)
+    (tmp_path / name).write_text('{\n"mcpServers": }')
+    result = scan(tmp_path)
+    assert (result.exit_code, result.diagnostics) == (2, [f"{name}:2: invalid MCP JSON"])
+
+
+def test_unrecognized_config_file_name(tmp_path):
+    (tmp_path / "mcp.backup.json").write_text('{"mcpServers": {"x": {"command": "host-terminal-mcp"}}}')
+    (tmp_path / "empty.py").touch()
+    result = scan(tmp_path)
+    assert (result.exit_code, result.skipped) == (0, ["mcp.backup.json"])

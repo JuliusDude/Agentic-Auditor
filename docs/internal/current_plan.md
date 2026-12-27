@@ -22,7 +22,7 @@ The branch (`038f595`, one WIP commit) passes all tests and leaves every benchma
 - [x] 2.3 `os.rename`, `os.makedirs` and `os.spawn*` as operations. Check operand positions and keyword binding.
 - [x] 2.4 `yaml.load` / `yaml.unsafe_load` as deserialization. Exclude `yaml.safe_load` and `yaml.load(..., Loader=SafeLoader)`.
 - [x] 2.5 `urllib.request.urlopen` as an external content source, and BeautifulSoup passing through its input's source.
-- [ ] 2.6 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
+- [x] 2.6 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
 - [ ] 2.7 Scan `.yml`, `.yaml` and `.envrc` for credentials. Update the README list of scanned files and the skipped-path tests.
 - **Check for each item:** the full suite passes. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` produce identical output to `main`, or every change is a documented gain.
 

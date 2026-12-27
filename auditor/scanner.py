@@ -8,7 +8,7 @@ from .analysis import analyze
 from .detectors import mcp, secrets
 from .finding import Finding, ScanResult
 from .project import ProjectIndex
-from .walker import sources
+from .walker import MCP_CONFIGS, sources
 
 
 def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str | Path] = (),
@@ -46,7 +46,7 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
             # A third-party exception can contain the matched credential.
             result.diagnostics.append(f"{file}: secrets check failed")
             sensitive = None
-        if Path(file).name.lower() == "mcp.json":
+        if Path(file).name.lower() in MCP_CONFIGS:
             try:
                 findings.update(mcp.detect(file, text))
             except JSONDecodeError as error:

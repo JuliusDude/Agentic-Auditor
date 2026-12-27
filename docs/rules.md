@@ -120,7 +120,7 @@ Named FastMCP instances imported from mcp.server.fastmcp or fastmcp support dire
 
 ## AGT008 · Broad MCP shell access (critical)
 
-The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Recognized launchers include uvx and uv tool run with optional --from when the package and executable names match. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
+The scanner checks enabled entries under `mcpServers` and `servers` in `mcp.json`, `.mcp.json` and `claude_desktop_config.json`. A recognized [Host Terminal MCP](https://github.com/ankitaa186/host-terminal-mcp) command with explicit `--mode allow_all` or `--mode=allow_all` permits commands by default. Recognized launchers include uvx and uv tool run with optional --from when the package and executable names match. Server blocklists may still apply. A shell used to start another program provides insufficient evidence. Remote tools and runtime policy are outside this check.
 
 ## AGT009 · Broad MCP filesystem access (high)
 

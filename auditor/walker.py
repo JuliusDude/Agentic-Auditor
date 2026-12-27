@@ -6,6 +6,9 @@ from typing import Iterator
 
 from .finding import ScanResult
 
+# Recognized MCP client configuration files with mcpServers or servers entries.
+MCP_CONFIGS = frozenset({"mcp.json", ".mcp.json", "claude_desktop_config.json"})
+
 EXCLUDE = {
     ".git", ".hg", ".svn", ".venv", "venv", "__pycache__", ".pytest_cache",
     ".uv-cache", ".mypy_cache", ".tox", "node_modules", "build", "dist",
@@ -35,7 +38,7 @@ def sources(root: Path, result: ScanResult, limit: int, include_dirs=()) -> Iter
                 return
             if not stat.S_ISREG(info.st_mode) or not (
                 path.suffix.lower() == ".py" or path.name.lower().startswith(".env.")
-                or path.name.lower() in {".env", "mcp.json"}
+                or path.name.lower() in {".env", *MCP_CONFIGS}
             ):
                 result.skipped.append(name)
                 result.excluded += 1
