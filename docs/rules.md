@@ -90,7 +90,7 @@ For `os.replace`, the guard must call `approvals.consume("os.replace", src, dst)
 
 ## AGT006 · External content reaches an agent with a risky capability
 
-Trace GET responses from supported modules or clients through straight-line assignments, text, content, JSON access, f-strings, `.format`, message dictionaries and simple list appends into the same agent's LangChain invocation or OpenAI Runner input. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
+Trace GET responses from supported modules or clients, and `urllib.request.urlopen` responses read directly or from a `with` block, through straight-line assignments, text, content, JSON access, `.read()`, `.decode()`, BeautifulSoup parsing and `get_text()`, f-strings, `.format`, message dictionaries and simple list appends into the same agent's LangChain invocation or OpenAI Runner input. The trace describes the source, message, invocation, registration and operation, with extra steps for recognized helper calls and returns. Registration and operation indicate capability. Static analysis cannot determine whether the model requested the action.
 
 Retrieval coverage includes explicitly constructed LangChain `VectorStoreRetriever` instances. The scanner traces `.invoke()` and directly awaited `.ainvoke()` results, including document `page_content` accessed by index or joined from a simple comprehension. An unused result produces no linked finding. The rule requires retrieved content to reach a recognized agent with a relevant tool.
 
