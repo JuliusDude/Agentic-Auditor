@@ -7,6 +7,12 @@ from ..finding import Finding
 ASSEMBLED_NAMES = {"api_key", "auth_key", "client_secret", "password", "passwd"}
 TOKEN_NAMES = {"access_token"}
 MAX_LITERAL = 512
+ENV_ASSIGNMENT = re.compile(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)")
+# Name endings that identify a credential. A bare KEY or TOKENS suffix is too broad.
+CREDENTIAL_SUFFIXES = (
+    "API_KEY", "SECRET_KEY", "PRIVATE_KEY", "ACCESS_KEY", "AUTH_KEY", "SECRET", "TOKEN",
+    "PASSWORD", "PASSWD", "PWD", "CREDENTIAL", "CREDENTIALS",
+)
 TUTORIAL_LITERAL = re.compile(
     r"""(["'])your_(?:api_key|access_token|password|client_secret)\1""", re.I
 )
@@ -86,7 +92,58 @@ def detect(file: str, source: str, *, strict=False) -> list[Finding]:
         lines = {match.line_number for match in matches}
     if file.lower().endswith(".py"):
         lines.update(python_credential_lines(source))
+    if is_env_file(file):
+        lines.update(env_credential_lines(file, source, strict=strict))
     return [credential_finding(file, number) for number in sorted(lines)]
+
+
+def is_env_file(file: str) -> bool:
+    name = file.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return name in {".env", ".envrc"} or name.startswith(".env.")
+
+
+def env_credential_lines(file: str, source: str, *, strict=False) -> set[int]:
+    """Report unquoted dotenv values. detect-secrets only reports quoted ones there."""
+    from types import SimpleNamespace
+    from detect_secrets.filters.allowlist import is_line_allowlisted
+
+    found = set()
+    previous = ""
+    for number, line in enumerate(source.splitlines(), 1):
+        value = env_value(line)
+        if (value is not None and plausible_secret(value)
+                and (strict or not is_line_allowlisted(file, line, SimpleNamespace(previous_line=previous)))):
+            found.add(number)
+        previous = line
+    return found
+
+
+def env_value(line: str) -> str | None:
+    """Return the value of a credential-named assignment, or None."""
+    match = ENV_ASSIGNMENT.fullmatch(line)
+    if not match or not credential_name(match.group(1)):
+        return None
+    raw = match.group(2).strip()
+    if raw[:1] in {"'", '"'}:
+        end = raw.find(raw[0], 1)
+        return raw[1:end] if end > 0 else None
+    # An unquoted value ends at whitespace followed by a comment.
+    return re.split(r"\s+#", raw, maxsplit=1)[0].strip()
+
+
+def credential_name(name: str) -> bool:
+    upper = name.upper()
+    return upper.endswith("APIKEY") or any(
+        upper == suffix or upper.endswith("_" + suffix) for suffix in CREDENTIAL_SUFFIXES)
+
+
+def plausible_secret(value: str) -> bool:
+    """Skip references, command substitution, placeholders and short or repetitive values."""
+    if value.startswith("$") or "${" in value or "$(" in value:
+        return False
+    if re.match(r"(?:your|example|placeholder|replace|changeme|dummy)(?:[_-]|$)", value, re.I):
+        return False
+    return len(set(value)) >= 6 and re.fullmatch(r"[^\s<>\x00-\x1f]{8,512}", value) is not None
 
 
 def credential_finding(file, number):

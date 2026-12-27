@@ -163,3 +163,71 @@ def test_line_context_does_not_hide_credentials(tmp_path, name, line, strict):
     (tmp_path / name).write_text(line + "\n")
     finding, = scan(tmp_path, strict_secrets=strict).findings
     assert (finding.rule_id, finding.line) == ("AGT007", 1)
+
+
+ENV_VALUE = "zQ7xFg9aX4Hk2nT8sYp3"
+
+
+@pytest.mark.parametrize("name", [".env", ".env.production", ".envrc"])
+@pytest.mark.parametrize("line", [
+    f"OPENAI_API_KEY={ENV_VALUE}",
+    f"export GITHUB_TOKEN={ENV_VALUE}",
+    f"  DB_PASSWORD = {ENV_VALUE}  # local only",
+    f"AWS_SECRET_ACCESS_KEY={ENV_VALUE}",
+    f"client_secret={ENV_VALUE}",
+    f"STRIPE_SECRET={ENV_VALUE}",
+])
+def test_unquoted_env_credentials(tmp_path, name, line):
+    # Plan A9: detect-secrets reports only quoted values in these files.
+    (tmp_path / name).write_text(f"# settings\nDEBUG=true\n{line}\n")
+    result = scan(tmp_path)
+    finding, = result.findings
+    assert (finding.rule_id, finding.file, finding.line) == ("AGT007", name, 3)
+    assert ENV_VALUE not in repr(result)
+    assert ENV_VALUE not in render(result, markdown=True, show_fixes=True)
+
+
+@pytest.mark.parametrize("line", [
+    "OPENAI_API_KEY=",
+    "OPENAI_API_KEY=${OPENAI_API_KEY}",
+    "OPENAI_API_KEY=$OPENAI_API_KEY",
+    "export OPENAI_API_KEY=$(op read op://vault/openai)",
+    "OPENAI_API_KEY=your_api_key_here",
+    "OPENAI_API_KEY=changeme",
+    "OPENAI_API_KEY=<your-key>",
+    "OPENAI_API_KEY=xxxxxxxxxxxxxxxx",
+    "DB_PASSWORD=short",
+    "PASSWORD_MIN_LENGTH=12345678",
+    "TOKEN_URL=https://auth.example.invalid/token",
+    "SORT_KEY=created_at_descending",
+    "MAX_TOKENS=4096",
+    f"# OPENAI_API_KEY={ENV_VALUE}x",
+    f"OPENAI_API_KEY={ENV_VALUE}  # pragma: allowlist secret",
+    f"# pragma: allowlist nextline secret\nOPENAI_API_KEY={ENV_VALUE}",
+])
+def test_unquoted_env_non_credentials(tmp_path, line):
+    (tmp_path / ".env").write_text(line + "\n")
+    result = scan(tmp_path)
+    if line.startswith("# OPENAI"):
+        # A commented value stays visible to the existing line plugins only.
+        assert all(f.line == 1 for f in result.findings)
+        return
+    assert not result.findings, line
+
+
+def test_unquoted_env_strict_ignores_pragma(tmp_path):
+    (tmp_path / ".env").write_text(f"OPENAI_API_KEY={ENV_VALUE}  # pragma: allowlist secret\n")
+    assert scan(tmp_path).exit_code == 0
+    assert [f.line for f in scan(tmp_path, strict_secrets=True).findings] == [1]
+
+
+def test_env_quoted_and_unquoted_share_one_finding(tmp_path):
+    (tmp_path / ".env").write_text(f'API_KEY="{ENV_VALUE}"\n')
+    assert [f.line for f in scan(tmp_path).findings] == [1]
+
+
+def test_unquoted_assignments_outside_env_files(tmp_path):
+    # Shell-style parsing applies only to dotenv and direnv files. In Python
+    # an unquoted right-hand side is a name, not a value.
+    (tmp_path / "settings.py").write_text("OPENAI_API_KEY=loaded_from_vault_client\n")
+    assert scan(tmp_path).exit_code == 0

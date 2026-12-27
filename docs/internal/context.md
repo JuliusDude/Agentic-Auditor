@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A8 are complete on branch `audit-follow-up` with 543 tests and unchanged evaluation outputs. It is not yet merged or pushed. Resume at A9, unquoted `.env` credentials, in the [current plan](current_plan.md), then continue section 20 with graph navigation.
+Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A9 are complete on `main` with 580 tests and unchanged evaluation outputs. A9 reports unquoted dotenv credentials, which the pinned benchmarks do not contain. Resume section 20 with graph navigation, as listed in the [current plan](current_plan.md).
 
 ## Decisions and limits
 

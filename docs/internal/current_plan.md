@@ -26,7 +26,7 @@ The branch (`038f595`, one WIP commit) passes all tests and leaves every benchma
 - [x] 2.7 Scan `.yml`, `.yaml` and `.envrc` for credentials. Update the README list of scanned files and the skipped-path tests.
 - **Check for each item:** the full suite passes. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` produce identical output to `main`, or every change is a documented gain.
 - **Result:** done on branch `audit-follow-up` with one commit per item. All 543 tests pass, and all four evaluation outputs are identical to `main` after every item.
-- [ ] 2.8 (A9, found during 2.7) Report unquoted `KEY=value` and `export KEY=value` credentials in `.env`, `.env.*` and `.envrc`. detect-secrets only reports quoted values there. See [bugs.md](bugs.md#unquoted-env-values-are-not-reported). Check keyword names, `${NAME}` references, empty values, placeholders and allowlist pragmas, with and without `--strict-secrets`.
+- [x] 2.8 (A9, found during 2.7) Report unquoted `KEY=value` and `export KEY=value` credentials in `.env`, `.env.*` and `.envrc`. detect-secrets only reports quoted values there. See [bugs.md](bugs.md#unquoted-env-values-were-not-reported). Check keyword names, `${NAME}` references, empty values, placeholders and allowlist pragmas, with and without `--strict-secrets`.
 
 ## 3. Changes from the branch to leave out
 
