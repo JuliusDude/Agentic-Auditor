@@ -8,6 +8,8 @@ from .finding import ScanResult
 
 # Recognized MCP client configuration files with mcpServers or servers entries.
 MCP_CONFIGS = frozenset({"mcp.json", ".mcp.json", "claude_desktop_config.json"})
+# Configuration files checked only for credentials (AGT007).
+CREDENTIAL_SUFFIXES = frozenset({".yml", ".yaml"})
 
 EXCLUDE = {
     ".git", ".hg", ".svn", ".venv", "venv", "__pycache__", ".pytest_cache",
@@ -37,8 +39,8 @@ def sources(root: Path, result: ScanResult, limit: int, include_dirs=()) -> Iter
                     yield from visit(child)
                 return
             if not stat.S_ISREG(info.st_mode) or not (
-                path.suffix.lower() == ".py" or path.name.lower().startswith(".env.")
-                or path.name.lower() in {".env", *MCP_CONFIGS}
+                path.suffix.lower() in {".py", *CREDENTIAL_SUFFIXES} or path.name.lower().startswith(".env.")
+                or path.name.lower() in {".env", ".envrc", *MCP_CONFIGS}
             ):
                 result.skipped.append(name)
                 result.excluded += 1

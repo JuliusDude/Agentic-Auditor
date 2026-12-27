@@ -108,7 +108,7 @@ The upload adapter follows `streamlit.file_uploader` through `read()` and `getva
 
 ## AGT007 · Suspected local credential
 
-Use the pinned detect-secrets line processor with verification disabled. Report the file and one-based line once per match location. Omit the matched value. Local presence provides no evidence of commit history or credential validity. The demo's synthetic config deliberately exercises this rule.
+Use the pinned detect-secrets line processor with verification disabled on Python, `.env`, `.env.*`, `.envrc`, `.yml`, `.yaml` and MCP configuration files. Report the file and one-based line once per match location. Environment references such as `${NAME}` and CI secret expressions are not values. Omit the matched value. Local presence provides no evidence of commit history or credential validity. The demo's synthetic config deliberately exercises this rule.
 
 Python assignments also receive two syntax checks. The scanner recognizes bounded literal concatenation and literal `.join` expressions assigned to common password, application-key and client-secret names. It also checks an `access_token` assignment for a token-shaped string with mixed letters and digits. The checks use literal syntax and length limits. Runtime values, environment lookups and other token formats remain outside these checks.
 

@@ -125,6 +125,31 @@ def test_exact_tutorial_placeholders_only(tmp_path, value, expected):
     assert len(result.findings) == expected
 
 
+@pytest.mark.parametrize("name, text, line", [
+    ("config.yaml", "database:\n  password: Zq7vR2mXp9LkT4wB\n", 2),
+    ("deploy/values.YML", "auth:\n  api_key: 'zQ7xFg9aX4Hk2nT8sYp3'\n", 2),
+    (".envrc", 'export OPENAI_API_KEY="zQ7xFg9aX4Hk2nT8sYp3"\n', 1),
+    ("compose.yml", "environment:\n  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n", None),
+    ("ci.yaml", "env:\n  API_KEY: ${{ secrets.API_KEY }}\n", None),
+])
+def test_yaml_and_envrc_credentials(tmp_path, name, text, line):
+    # Plan A8: YAML and direnv files are checked for credentials only.
+    target = tmp_path / name
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(text)
+    result = scan(tmp_path)
+    assert not result.skipped and not result.diagnostics
+    assert [(f.rule_id, f.file.replace("\\", "/"), f.line) for f in result.findings] == (
+        [("AGT007", name, line)] if line else [])
+    assert "zQ7xFg9aX4Hk2nT8sYp3" not in render(result, markdown=True, show_fixes=True)
+
+
+def test_yaml_backup_names_stay_skipped(tmp_path):
+    (tmp_path / "config.yaml.bak").write_text("password: Zq7vR2mXp9LkT4wB\n")
+    (tmp_path / "empty.py").touch()
+    assert (scan(tmp_path).exit_code, scan(tmp_path).skipped) == (0, ["config.yaml.bak"])
+
+
 @pytest.mark.parametrize("name, line", [
     ("settings.py", "# aws_secret_access_key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'"),
     ("settings.py", 'github_token = "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"'),
