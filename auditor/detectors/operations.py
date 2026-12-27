@@ -29,6 +29,11 @@ DESERIALIZE = Risk(
     "Tool input reaches a deserializer capable of executing code.",
     "Use a data-only format such as JSON and validate its schema.",
 )
+YAML_LOAD = Risk(
+    "AGT001", "Unsafe YAML deserialization",
+    "Tool input reaches a YAML loader that can construct arbitrary Python objects.",
+    "Use yaml.safe_load or pass Loader=yaml.SafeLoader and validate the schema.",
+)
 SQL = Risk(
     "AGT002", "Dynamic SQL statement",
     "A tool argument reaches the SQL statement itself.",
@@ -136,6 +141,8 @@ PROCESS = {f"subprocess.{name}" for name in (
     "run", "Popen", "call", "check_call", "check_output",
 )}
 SHELL = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput"}
+UNSAFE_YAML = {"yaml.unsafe_load", "yaml.unsafe_load_all", "yaml.full_load", "yaml.full_load_all"}
+SAFE_YAML_LOADERS = {"yaml.SafeLoader", "yaml.CSafeLoader", "yaml.BaseLoader", "yaml.CBaseLoader"}
 SPAWN = {f"os.spawn{suffix}" for suffix in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")}
 ASYNC_SHELL = {"asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell"}
 CLIENTS = {"aiohttp", "requests", "requests.api", "httpx"}
@@ -156,6 +163,14 @@ def classify(name: str, receiver: Value, args: list[Value],
     module, _, method = name.rpartition(".")
     if name in {"pickle.loads", "pickle.load"}:
         return DESERIALIZE, argument(0, "data", "file")
+    if name in UNSAFE_YAML:
+        return YAML_LOAD, argument(0, "stream")
+    if name in {"yaml.load", "yaml.load_all"}:
+        # Only a recognized safe loader clears the call. A missing loader is
+        # unsafe before PyYAML 5.1 and an error from 6.0.
+        if argument(1, "Loader").literal in SAFE_YAML_LOADERS:
+            return None
+        return YAML_LOAD, argument(0, "stream")
     if name in {"os.execv", "os.execve", "os.execvp", "os.execvpe"}:
         return COMMAND, argument(0, "path", "file")
     if name in SPAWN:
@@ -280,11 +295,14 @@ class Parameters(ast.NodeVisitor):
         return Value(literal=node.value) if isinstance(node.value, (str, bool)) else UNKNOWN
 
     def visit_Name(self, node):
+        if node.id not in self.values and self.aliases.get(node.id) in SAFE_YAML_LOADERS:
+            return Value(literal=self.aliases[node.id])
         return self.values.get(node.id, UNKNOWN)
 
     def visit_Attribute(self, node):
-        if qualified(node, self.aliases) == "os.O_RDONLY":
-            return Value(literal="os.O_RDONLY")
+        name = qualified(node, self.aliases)
+        if name == "os.O_RDONLY" or name in SAFE_YAML_LOADERS:
+            return Value(literal=name)
         return self.visit(node.value)
 
     def visit_List(self, node):

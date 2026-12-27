@@ -20,7 +20,7 @@ The branch (`038f595`, one WIP commit) passes all tests and leaves every benchma
 - [x] 2.1 `node -e` / `--eval` as an interpreter flag for AGT001.
 - [x] 2.2 `Path.unlink()` as a file write. Check that `os.unlink` still reaches AGT005 with its path operand, not the `os` receiver.
 - [x] 2.3 `os.rename`, `os.makedirs` and `os.spawn*` as operations. Check operand positions and keyword binding.
-- [ ] 2.4 `yaml.load` / `yaml.unsafe_load` as deserialization. Exclude `yaml.safe_load` and `yaml.load(..., Loader=SafeLoader)`.
+- [x] 2.4 `yaml.load` / `yaml.unsafe_load` as deserialization. Exclude `yaml.safe_load` and `yaml.load(..., Loader=SafeLoader)`.
 - [ ] 2.5 `urllib.request.urlopen` as an external content source, and BeautifulSoup passing through its input's source.
 - [ ] 2.6 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
 - [ ] 2.7 Scan `.yml`, `.yaml` and `.envrc` for credentials. Update the README list of scanned files and the skipped-path tests.

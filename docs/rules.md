@@ -41,7 +41,7 @@ For name collisions such as a local `execute` or `send` method, the scanner chec
 
 **High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters and `-e`, `--eval`, `-p` or `--print` for `node`.
 
-Combined shell flags such as `bash -lc`, input-selected execv-family and spawn-family executables and pickle load or loads inputs also receive AGT001 review.
+Combined shell flags such as `bash -lc`, input-selected execv-family and spawn-family executables and pickle load or loads inputs also receive AGT001 review. YAML input to `yaml.unsafe_load`, `yaml.full_load`, their `_all` forms, or `yaml.load` and `yaml.load_all` without `SafeLoader`, `CSafeLoader`, `BaseLoader` or `CBaseLoader` from PyYAML is reported as unsafe YAML deserialization.
 
 With a fixed program and a list of arguments, ordinary data arguments alone do not trigger this rule when the shell is disabled. The check cannot establish whether those arguments are valid for the chosen program. Prefer library APIs and enforce explicit argument constraints.
 

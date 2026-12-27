@@ -104,6 +104,29 @@ def test_restricted_or_unrelated_arguments(body):
     assert tool_findings(body) == []
 
 
+@pytest.mark.parametrize(("imports", "body", "expected"), [
+    ("import yaml", "yaml.load(value)", 1),
+    ("import yaml", "yaml.load(value, Loader=yaml.Loader)", 1),
+    ("import yaml", "yaml.load(value, yaml.UnsafeLoader)", 1),
+    ("import yaml", "yaml.load_all(value, Loader=yaml.FullLoader)", 1),
+    ("import yaml", "yaml.unsafe_load(value)", 1),
+    ("import yaml", "yaml.full_load(stream=value)", 1),
+    ("import yaml as y", "y.unsafe_load_all(value)", 1),
+    ("from yaml import load, Loader", "load(value, Loader=Loader)", 1),
+    ("class SafeLoader: pass\nimport yaml", "yaml.load(value, Loader=SafeLoader)", 1),
+    ("import yaml", "yaml.safe_load(value)", 0),
+    ("import yaml", "yaml.load(value, Loader=yaml.SafeLoader)", 0),
+    ("import yaml", "yaml.load(value, yaml.CSafeLoader)", 0),
+    ("import yaml", "yaml.load_all(value, Loader=yaml.BaseLoader)", 0),
+    ("from yaml import load, SafeLoader as Safe", "load(value, Loader=Safe)", 0),
+    ("import yaml", "yaml.unsafe_load('fixed: 1')", 0),
+])
+def test_yaml_loaders(imports, body, expected):
+    findings = tool_findings(body, imports=imports)
+    assert [(f.rule_id, f.evidence) for f in findings] == [
+        ("AGT001", "Registered tool: Unsafe YAML deserialization")] * expected
+
+
 def test_os_unlink_stays_a_deletion_review():
     # Plan A3: the Path.unlink write rule must not claim the os module function.
     assert [f.rule_id for f in tool_findings("os.unlink(value)", imports="import os")] == ["AGT005"]
