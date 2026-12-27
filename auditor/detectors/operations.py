@@ -140,6 +140,8 @@ ASYNC_SHELL = {"asyncio.create_subprocess_shell", "asyncio.subprocess.create_sub
 CLIENTS = {"aiohttp", "requests", "requests.api", "httpx"}
 METHODS = {"get", "post", "put", "delete", "patch", "head", "options", "request", "stream"}
 INTERPRETERS = {"sh", "bash", "zsh", "cmd", "powershell", "pwsh", "python", "python3"}
+# Case-sensitive flags whose next argument is evaluated source code.
+EVAL_FLAGS = {name: {"-e", "--eval", "-p", "--print"} for name in ("node", "nodejs")}
 
 
 def classify(name: str, receiver: Value, args: list[Value],
@@ -283,7 +285,8 @@ class Parameters(ast.NodeVisitor):
             flag = str(values[1].literal)
             combined = executable in {"bash", "sh", "zsh", "ksh", "dash"} and re.fullmatch(
                 r"-[a-zA-Z]*c[a-zA-Z]*", flag)
-            if combined or (executable in INTERPRETERS and flag.lower() in {"/c", "-c", "-command"}):
+            if (combined or (executable in INTERPRETERS and flag.lower() in {"/c", "-c", "-command"})
+                    or flag in EVAL_FLAGS.get(executable, ())):
                 program = combine([program, values[2]])
         return Value(combine(values).inputs, program=program)
 

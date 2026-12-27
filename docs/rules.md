@@ -39,7 +39,7 @@ For name collisions such as a local `execute` or `send` method, the scanner chec
 
 ## AGT001 · Command or code execution
 
-**High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters.
+**High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters and `-e`, `--eval`, `-p` or `--print` for `node`.
 
 Combined shell flags such as `bash -lc`, input-selected execv-family executables and pickle load or loads inputs also receive AGT001 review.
 
