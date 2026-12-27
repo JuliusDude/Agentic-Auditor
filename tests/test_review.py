@@ -70,6 +70,12 @@ def test_explicit_policy(tmp_path):
     ("AGT004", "aiohttp.ClientSession().get(cmd)"),
     ("AGT003", "shutil.copy(cmd,'fixed')"),
     ("AGT003", "shutil.copy('fixed',cmd)"),
+    ("AGT001", "os.spawnv(os.P_WAIT, cmd, ['app'])"),
+    ("AGT001", "os.spawnlp(os.P_NOWAIT, cmd, 'app', '--help')"),
+    ("AGT003", "os.rename(cmd, 'fixed')"),
+    ("AGT003", "os.rename(src='fixed', dst=cmd)"),
+    ("AGT003", "os.makedirs(cmd, exist_ok=True)"),
+    ("AGT003", "os.mkdir(path=cmd)"),
 ])
 def test_operation_operands(tmp_path, rule, code):
     assert [f.rule_id for f in probe(tmp_path, code).findings] == [rule]

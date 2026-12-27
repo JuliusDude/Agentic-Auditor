@@ -41,7 +41,7 @@ For name collisions such as a local `execute` or `send` method, the scanner chec
 
 **High.** Check command text passed to `os.system`, `os.popen`, subprocess shell helpers, `asyncio.create_subprocess_shell`, `eval` and `exec`. For the asynchronous shell call, the checker follows the command argument through import aliases and direct `await` expressions. Check `subprocess.run`, `Popen`, `call`, `check_call` and `check_output` for a model-selected executable, shell command or executable override. Recognize direct command flags such as `-c` for common interpreters and `-e`, `--eval`, `-p` or `--print` for `node`.
 
-Combined shell flags such as `bash -lc`, input-selected execv-family executables and pickle load or loads inputs also receive AGT001 review.
+Combined shell flags such as `bash -lc`, input-selected execv-family and spawn-family executables and pickle load or loads inputs also receive AGT001 review.
 
 With a fixed program and a list of arguments, ordinary data arguments alone do not trigger this rule when the shell is disabled. The check cannot establish whether those arguments are valid for the chosen program. Prefer library APIs and enforce explicit argument constraints.
 
@@ -55,7 +55,7 @@ Keep statement text constant and supply values through driver bindings. A bound 
 
 Check the path argument of `open`, `io.open` and `os.open`, and the receiver of path methods such as `open`, `read_text`, `read_bytes`, `write_text`, `write_bytes` and `unlink`. **Medium** covers reads. **High** covers writes, `Path.unlink` deletions, update modes and unrecognized modes that could permit writing. The `os.unlink` function remains an AGT005 deletion review. For `os.open`, only a recognized `os.O_RDONLY` flag is classified as a read.
 
-The copy, copy2 and copyfile operations in shutil check both path arguments. Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
+The copy, copy2 and copyfile operations in shutil check both path arguments. `os.rename` is a write when either path comes from input, and `os.makedirs` and `os.mkdir` are writes for the created path. Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
 
 ## AGT004 · Model-controlled HTTP destination
 

@@ -136,6 +136,7 @@ PROCESS = {f"subprocess.{name}" for name in (
     "run", "Popen", "call", "check_call", "check_output",
 )}
 SHELL = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput"}
+SPAWN = {f"os.spawn{suffix}" for suffix in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")}
 ASYNC_SHELL = {"asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell"}
 CLIENTS = {"aiohttp", "requests", "requests.api", "httpx"}
 METHODS = {"get", "post", "put", "delete", "patch", "head", "options", "request", "stream"}
@@ -157,6 +158,15 @@ def classify(name: str, receiver: Value, args: list[Value],
         return DESERIALIZE, argument(0, "data", "file")
     if name in {"os.execv", "os.execve", "os.execvp", "os.execvpe"}:
         return COMMAND, argument(0, "path", "file")
+    if name in SPAWN:
+        # The first argument is the wait mode. The executable follows it.
+        return COMMAND, argument(1, "path", "file")
+    if name == "os.rename":
+        # Either operand selects a file that is moved or overwritten.
+        operands = (argument(0, "src"), argument(1, "dst"))
+        return WRITE, combine(value for value in operands if not value.checked_path)
+    if name in {"os.makedirs", "os.mkdir"}:
+        return WRITE, argument(0, "name", "path")
     if name in {"shutil.copy", "shutil.copy2", "shutil.copyfile"}:
         src, dst = argument(0, "src"), argument(1, "dst")
         return (WRITE, dst) if dst.inputs and not dst.checked_path else (READ, src)
