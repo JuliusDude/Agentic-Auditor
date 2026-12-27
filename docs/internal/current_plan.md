@@ -18,7 +18,7 @@ Snapshot from the 2026-12-27 audit. `main` is at `61e9a50`, in sync with `origin
 The branch (`038f595`, one WIP commit) passes all tests and leaves every benchmark unchanged. It also hides real findings (see section 3). Port only the items below onto a fresh branch from `main`, one commit per item, each with a positive case and a negative control.
 
 - [x] 2.1 `node -e` / `--eval` as an interpreter flag for AGT001.
-- [ ] 2.2 `Path.unlink()` as a file write. Check that `os.unlink` still reaches AGT005 with its path operand, not the `os` receiver.
+- [x] 2.2 `Path.unlink()` as a file write. Check that `os.unlink` still reaches AGT005 with its path operand, not the `os` receiver.
 - [ ] 2.3 `os.rename`, `os.makedirs` and `os.spawn*` as operations. Check operand positions and keyword binding.
 - [ ] 2.4 `yaml.load` / `yaml.unsafe_load` as deserialization. Exclude `yaml.safe_load` and `yaml.load(..., Loader=SafeLoader)`.
 - [ ] 2.5 `urllib.request.urlopen` as an external content source, and BeautifulSoup passing through its input's source.

@@ -187,6 +187,9 @@ def classify(name: str, receiver: Value, args: list[Value],
         return READ if read else WRITE, path
     if method in {"read_text", "read_bytes", "write_text", "write_bytes"}:
         return READ if method.startswith("read") else WRITE, receiver
+    # Path.unlink deletes its receiver. os.unlink is a deletion API under AGT005.
+    if method == "unlink" and module != "os":
+        return WRITE, receiver
     if module in CLIENTS and method in METHODS:
         return HTTP, argument(int(method in {"request", "stream"}), "url")
     if name in {"urllib.request.urlopen", "urllib.request.urlretrieve"}:

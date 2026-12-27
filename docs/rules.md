@@ -53,7 +53,7 @@ Keep statement text constant and supply values through driver bindings. A bound 
 
 ## AGT003 · Model-selected file path
 
-Check the path argument of `open`, `io.open` and `os.open`, and the receiver of path methods such as `open`, `read_text`, `read_bytes`, `write_text` and `write_bytes`. **Medium** covers reads. **High** covers writes, update modes and unrecognized modes that could permit writing. For `os.open`, only a recognized `os.O_RDONLY` flag is classified as a read.
+Check the path argument of `open`, `io.open` and `os.open`, and the receiver of path methods such as `open`, `read_text`, `read_bytes`, `write_text`, `write_bytes` and `unlink`. **Medium** covers reads. **High** also covers `Path.unlink`, while `os.unlink` remains an AGT005 deletion review. **High** covers writes, update modes and unrecognized modes that could permit writing. For `os.open`, only a recognized `os.O_RDONLY` flag is classified as a read.
 
 The copy, copy2 and copyfile operations in shutil check both path arguments. Writing model-provided data to a fixed path does not trigger a path finding. Joining a model-selected name to a fixed directory can still produce one. A direct membership test against a nonempty literal list, tuple or set of fixed strings restricts the checked name within the allowed branch. A rejection branch ending in `return` or `raise` also restricts the continuation. A log-only check, a dynamic collection or checking another name does not suffice. This exception only affects path operations. Review the approved paths and filesystem permissions independently.
 

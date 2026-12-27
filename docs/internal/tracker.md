@@ -187,7 +187,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 
 - [x] A1 Keep the uncommitted AGT007 line filter out of `main`. Commented keys, 40-hex tokens and keys beside `data:image` must stay detected. The filter is saved in a named stash. Eight new cases in tests/test_rule_integration.py pass on HEAD, six fail with the filter applied, and all 486 tests pass.
 - [x] A2 Interpret `node -e` and `--eval` as evaluated code for AGT001. Added exact, case-sensitive `-e`, `--eval`, `-p` and `--print` flags for `node` and `nodejs`. Three positive and three negative cases in tests/test_tool_rules.py and all 492 tests pass. All four evaluation outputs are identical to `main`.
-- [ ] A3 Treat `Path.unlink()` as a file write. Keep `os.unlink` bound to its path for AGT005.
+- [x] A3 Treat `Path.unlink()` as a file write. Keep `os.unlink` bound to its path for AGT005. Two positive and two negative cases plus an `os.unlink` control in tests/test_tool_rules.py and all 497 tests pass. All four evaluation outputs are identical to `main`.
 - [ ] A4 Recognize `os.rename`, `os.makedirs` and `os.spawn*` operands.
 - [ ] A5 Treat unsafe `yaml.load` forms as deserialization and exclude safe loaders.
 - [ ] A6 Trace `urllib.request.urlopen` content and BeautifulSoup input as external sources.

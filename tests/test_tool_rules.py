@@ -46,6 +46,8 @@ def tool_findings(body, *, imports="", params="value: str", tools="[action]"):
     ("AGT003", "paths = {'a': 'fixed'}\npaths['a'] = value\nopen(paths['a'])", "medium"),
     ("AGT003", "paths = {'a': 'fixed'}\nopen(paths.get('b', value))", "medium"),
     ("AGT003", "mode = 'ab'\nPath(value).open(mode)", "high"),
+    ("AGT003", "Path(value).unlink()", "high"),
+    ("AGT003", "target = Path('cache') / value\ntarget.unlink(missing_ok=True)", "high"),
     ("AGT003", "p: str = os.path.join('docs', value)\nopen(p, 'r')", "medium"),
     ("AGT004", "return requests.get(value).text", "high"),
     ("AGT004", "url = f'https://{value}/'\nrequests.post(url=url, json=data)", "high"),
@@ -83,6 +85,8 @@ def test_registered_tool_operation(rule, body, severity):
     "q = f'SELECT {value}'\nq = 'SELECT 1'\ndb.execute(q)",
     "with open('fixed.txt', 'w') as stream:\n    stream.write(value)",
     "Path('fixed.txt').write_text(value)",
+    "Path('fixed.txt').unlink()",
+    "store.unlink()",
     "paths = {'report': 'report.txt'}\nopen(paths[value])",
     "paths = {'report': 'report.txt'}\nopen(paths.get(value, 'no-match.txt'))",
     "requests.get('https://example.invalid/', params={'q': value})",
@@ -95,6 +99,11 @@ def test_registered_tool_operation(rule, body, severity):
 ])
 def test_restricted_or_unrelated_arguments(body):
     assert tool_findings(body) == []
+
+
+def test_os_unlink_stays_a_deletion_review():
+    # Plan A3: the Path.unlink write rule must not claim the os module function.
+    assert [f.rule_id for f in tool_findings("os.unlink(value)", imports="import os")] == ["AGT005"]
 
 
 @pytest.mark.parametrize(("imports", "body", "rule"), [
