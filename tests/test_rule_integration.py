@@ -123,3 +123,18 @@ def test_exact_tutorial_placeholders_only(tmp_path, value, expected):
     result = scan(tmp_path)
     assert result.exit_code == expected
     assert len(result.findings) == expected
+
+
+@pytest.mark.parametrize("name, line", [
+    ("settings.py", "# aws_secret_access_key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'"),
+    ("settings.py", 'github_token = "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"'),
+    ("settings.py", 'cfg = {"logo": "data:image/png;base64,AAAA", "password": "Xk9#mPq2$vLw8!"}'),
+    (".env", "DATABASE_URL=postgres://admin:Zq7vR2mXp9LkT4wB@localhost:5432/prod"),
+])
+@pytest.mark.parametrize("strict", [False, True])
+def test_line_context_does_not_hide_credentials(tmp_path, name, line, strict):
+    # Comments, hex digests, embedded images and local hosts can share a line
+    # with a real credential. Plan A1 keeps whole-line filters out.
+    (tmp_path / name).write_text(line + "\n")
+    finding, = scan(tmp_path, strict_secrets=strict).findings
+    assert (finding.rule_id, finding.line) == ("AGT007", 1)

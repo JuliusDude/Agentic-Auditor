@@ -1,6 +1,6 @@
 # Agentic Auditor implementation tracker
 
-Work through the unchecked items in order. Items in each milestone are small enough to implement and verify individually. If an item grows, split it here before continuing. Insert new prerequisites above dependent tasks and record any change in priority. Run each item's checks before marking it complete or moving on. See the [implementation workflow](../rules.md#implementation-workflow).
+Work through the unchecked items in order. Items in each milestone are small enough to implement and verify individually. If an item grows, split it here before continuing. Insert new prerequisites above dependent tasks and record any change in priority. Run each item's checks before marking it complete or moving on. See the [implementation workflow](../rules.md#implementation-workflow). The [current plan](current_plan.md) records the next steps from the latest audit.
 
 ## Completed baseline
 
@@ -180,6 +180,19 @@ Already covered by `tests/test_fix_previews.py` and `tests/test_replay.py`: patc
 - [x] R3 Expose exclusions and secret suppressions.
 - [x] R0b Cover unpacked helper returns and flag unresolved match bindings.
 - [x] R4 Verify held-out cases and refresh the README.
+
+## Audit follow-up (2026-12-27)
+
+Inserted before section 20. Details, checks and excluded changes are in the [current plan](current_plan.md#2-bring-over-the-useful-parts-of-review-improvements). Each item must leave all four evaluation outputs identical to `main` or document the gain.
+
+- [x] A1 Keep the uncommitted AGT007 line filter out of `main`. Commented keys, 40-hex tokens and keys beside `data:image` must stay detected. The filter is saved in a named stash. Eight new cases in tests/test_rule_integration.py pass on HEAD, six fail with the filter applied, and all 486 tests pass.
+- [ ] A2 Interpret `node -e` and `--eval` as evaluated code for AGT001.
+- [ ] A3 Treat `Path.unlink()` as a file write. Keep `os.unlink` bound to its path for AGT005.
+- [ ] A4 Recognize `os.rename`, `os.makedirs` and `os.spawn*` operands.
+- [ ] A5 Treat unsafe `yaml.load` forms as deserialization and exclude safe loaders.
+- [ ] A6 Trace `urllib.request.urlopen` content and BeautifulSoup input as external sources.
+- [ ] A7 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
+- [ ] A8 Scan `.yml`, `.yaml` and `.envrc` files for credentials and update the README file list.
 
 ## 20. Product polish and release
 
