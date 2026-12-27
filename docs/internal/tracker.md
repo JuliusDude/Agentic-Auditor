@@ -193,6 +193,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] A6 Trace `urllib.request.urlopen` content and BeautifulSoup input as external sources. Covers direct calls, assigned responses and `with` blocks at top level and in helpers, plus `.read()`, `.decode()` and `get_text()`. `urlretrieve` is excluded because it returns a filename. Seven positive and four negative cases in tests/test_review.py and all 532 tests pass. All four evaluation outputs are identical to `main`.
 - [x] A7 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations. One shared name set in auditor/walker.py drives file selection and the MCP check. Findings, malformed-JSON diagnostics and a skipped lookalike name in tests/test_mcp.py and all 537 tests pass. All four evaluation outputs are identical to `main`.
 - [x] A8 Scan `.yml`, `.yaml` and `.envrc` files for credentials and update the README file list. YAML files run only the credential check. Five cases including environment references and CI secret expressions, a skipped backup name in tests/test_rule_integration.py and all 543 tests pass. All four evaluation outputs are identical to `main`. Found that unquoted `.env` values are missed (A9).
+- [ ] A9 Report unquoted `KEY=value` and `export KEY=value` credentials in `.env`, `.env.*` and `.envrc`. Keep references, empty values, placeholders and allowlist pragmas quiet. [Issue](bugs.md#unquoted-env-values-are-not-reported)
 
 ## 20. Product polish and release
 

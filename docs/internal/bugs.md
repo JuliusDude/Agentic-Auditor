@@ -4,6 +4,15 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
+### Unquoted `.env` values are not reported
+
+Found during [audit follow-up A8](tracker.md#audit-follow-up-2026-12-27). Tracked as A9.
+
+- **Expected** — `OPENAI_API_KEY=zQ7xFg9aX4Hk2nT8sYp3` in `.env`, `.env.*` or `.envrc` reports AGT007, as the quoted form does.
+- **Observed** — detect-secrets 1.5.0 reports `API_KEY="value"` and `export API_KEY="value"` but not `API_KEY=value` or `export API_KEY=value`, for every file name tried. Its keyword plugin needs quotes outside known file types, and `.env` maps to its generic type. Most real `.env` files are unquoted. Existing tests only use quoted values. A URL with an embedded password is still caught by a separate plugin.
+- **Reproduce** — `detect(".env", "OPENAI_API_KEY=zQ7xFg9aX4Hk2nT8sYp3\n")` in auditor/detectors/secrets.py returns no findings.
+- **Start here** — `detect` and `python_credential_lines` in auditor/detectors/secrets.py. Keep `${NAME}` references, empty values, placeholders and allowlist pragmas quiet. Never place the value in output.
+
 ### Inherited path resolution remains outside standalone coverage
 
 [Section 19](tracker.md#19-independent-benchmarking) leaves all three AGT003 observations unsupported. Two tools use an inherited path resolver and one control uses middleware. Reproduce with python -m evaluation.patched and the pinned cache. See evaluation/patched_labels.json and auditor/detectors/local_methods.py. Keep the frozen support matrix intact when extending coverage.

@@ -25,6 +25,8 @@ The branch (`038f595`, one WIP commit) passes all tests and leaves every benchma
 - [x] 2.6 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
 - [x] 2.7 Scan `.yml`, `.yaml` and `.envrc` for credentials. Update the README list of scanned files and the skipped-path tests.
 - **Check for each item:** the full suite passes. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` produce identical output to `main`, or every change is a documented gain.
+- **Result:** done on branch `audit-follow-up` with one commit per item. All 543 tests pass, and all four evaluation outputs are identical to `main` after every item.
+- [ ] 2.8 (A9, found during 2.7) Report unquoted `KEY=value` and `export KEY=value` credentials in `.env`, `.env.*` and `.envrc`. detect-secrets only reports quoted values there. See [bugs.md](bugs.md#unquoted-env-values-are-not-reported). Check keyword names, `${NAME}` references, empty values, placeholders and allowlist pragmas, with and without `--strict-secrets`.
 
 ## 3. Changes from the branch to leave out
 
@@ -39,7 +41,7 @@ Each of these suppresses a real finding or guesses from a variable name. Do not 
 - Looser config validation for `send_functions` and `trusted_stores`.
 - The `localhost`, `127.0.0.1`, `ollama` and comment-line secret filters.
 
-After step 2 is merged, delete `review-improvements` or tag it for reference.
+After step 2 is merged, delete `review-improvements` or tag it for reference. Merging `audit-follow-up` into `main` and pushing are left for the maintainer.
 
 ## 4. Tracker section 20: product polish and release
 
