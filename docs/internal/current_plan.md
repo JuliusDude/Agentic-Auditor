@@ -46,7 +46,7 @@ Step 2 is on `main`. `review-improvements` was tagged `archive/review-improvemen
 ## 4. Tracker section 20: product polish and release
 
 - [x] 4.1 Interactive permission-graph navigation. Check that each node links to the correct trace location. Done with `--graph-html`; see the tracker verification log.
-- [ ] 4.2 Record a model-selected tool call through the isolated demo outbox. Check approval counts as in section 14.
+- [x] 4.2 Record a model-selected tool call through the isolated demo outbox. Check approval counts as in section 14. Recorded in `demo/live-tool-call.json` with counts 1, 0, 1, 0.
 - [ ] 4.3 Refresh the pitch deck with the verified benchmark figures only.
 - [ ] 4.4 Push the release commits. Check that the hosted matrix (Python 3.11–3.15, Windows and Linux) passes and that the uploaded SARIF and Markdown artifacts validate.
 - [ ] 4.5 Write versioned release notes. Build the wheel and check a clean install outside the checkout.

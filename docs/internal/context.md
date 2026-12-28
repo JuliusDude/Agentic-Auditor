@@ -4,7 +4,7 @@ Agentic Auditor is an offline Python scanner for supported agent patterns. It de
 
 ## Where to resume
 
-Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A9 are complete on `main` with 580 tests and unchanged evaluation outputs. A9 reports unquoted dotenv credentials, which the pinned benchmarks do not contain. Section 20 item 1 is done: `--graph-html` writes an offline page whose nodes link to trace locations (587 tests). Resume with the recorded model-selected tool call, as listed in the [current plan](current_plan.md).
+Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A9 are complete on `main` with 580 tests and unchanged evaluation outputs. A9 reports unquoted dotenv credentials, which the pinned benchmarks do not contain. Section 20 item 1 is done: `--graph-html` writes an offline page whose nodes link to trace locations (587 tests). Item 2 is done: SmolLM2 selected `send_email` under constrained decoding and the replay kept counts 1, 0, 1, 0 (592 tests). Resume with the pitch-deck refresh, as listed in the [current plan](current_plan.md).
 
 ## Decisions and limits
 

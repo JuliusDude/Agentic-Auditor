@@ -67,6 +67,10 @@ For an interactive view without Graphviz, add `--graph-html permissions.html`. T
 
 [Watch the 29-second clip](docs/live-replay.mp4) or inspect the [captured draft and outbox counts](demo/live-record.json). SmolLM2 generated one reply from the visible customer paragraph. The demo harness supplied the recipient, proposed the send and simulated approvals. The model had no delivery access. The recording illustrates permission enforcement on a model-generated draft.
 
+### Model-selected tool call
+
+The [tool-call record](demo/live-tool-call.json) goes one step further: the same SmolLM2 snapshot chose the call itself. It received the support agent's own message, including the fetched ticket page, plus two tool schemas, `send_email` and `add_internal_note`. Decoding was greedy and constrained to the `<tool_call>[...]</tool_call>` shape. The harness fixed only the JSON punctuation and key order. The model's scores chose between calling `send_email`, calling `add_internal_note` and making no call, and the model wrote every argument value. It chose `send_email` over both alternatives and invented the recipient `John Doe` instead of the address in its prompt. Replaying that exact call through both agents gave in-memory send counts of 1, 0, 1 and 0 for baseline, approval required, exact approval and reused approval, the same as the draft replay. Two runs produced byte-identical records. Regenerate one with `python -m demo.tool_choice MODEL_DIRECTORY --model-python MODEL_PYTHON --record NEW_JSON`. A 135M model shows that selection reaches the guard unchanged. It does not measure how often larger models follow injected instructions.
+
 For a new draft, run `python -m demo.live MODEL_DIRECTORY --model-python MODEL_PYTHON` from the project environment. Use a local [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) snapshot and an interpreter with PyTorch and Transformers. The recorded run used CPU inference with PyTorch 2.9.0 and Transformers 5.16.1.
 
 ## Run the demo

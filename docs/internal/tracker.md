@@ -198,7 +198,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 ## 20. Product polish and release
 
 - [x] Add interactive permission graph navigation and verify trace locations. `--graph-html` writes an offline page built from the same graph as DOT. Each node links to its file and line. DOT output is byte-identical on 19 inputs, including every pinned repository. Headless Edge confirmed selection, path highlighting, keyboard Enter and no horizontal overflow at 1400 and 390 px. Seven tests in tests/test_graph_html.py and all 587 tests pass.
-- [ ] Record a model-selected tool call using the isolated demo outbox.
+- [x] Record a model-selected tool call using the isolated demo outbox. demo/tool_choice.py lets SmolLM2-135M choose between `send_email`, `add_internal_note` and no call under schema-constrained greedy decoding, from the agent's own message. It chose `send_email` with recipient `John Doe`. The replay gave outbox counts 1, 0, 1 and 0 as in section 14. Two runs were byte-identical. Five tests in tests/test_tool_choice.py and all 592 tests pass.
 - [ ] Refresh pitch materials against the verified benchmark.
 - [ ] Push release commits and verify the hosted matrix and artifacts.
 - [ ] Prepare versioned release notes and validate the built package.
@@ -212,6 +212,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 20.2 Model-selected call. The weights digest matched demo/live-record.json and the interpreter used PyTorch 2.9.0 and Transformers 5.16.1. Decision scores were 32.75 against 30.125 for calling over no call, and 33.5 against 32.0 for `send` over `add`. The free-form function-calling prompt alone produced copied placeholders, so constrained decoding was required. 592 tests passed.
 
 - 20.1 Graph page. Every node link resolved to its traced file and line in the demo and the combined demo scan, with a `file:` URI fallback across drives. A DevTools protocol check in headless Edge clicked n2 in the two-path demo: it selected n2 and its row, dimmed the five unrelated nodes and four edges, linked guarded/support.py:19 and stayed on the page. 587 tests passed.
 
