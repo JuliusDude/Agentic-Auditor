@@ -56,7 +56,7 @@ Step 2 is on `main`. `review-improvements` was tagged `archive/review-improvemen
 - [x] AGT003 through inherited path resolvers. All three section 19 observations are unsupported (`auditor/detectors/local_methods.py`). Keep the frozen support matrix intact. Done: visible bases resolve, unresolved bases stay conservative, both pinned positives are reported. See the [addendum](../../evaluation/patched_review.md#addendum-inherited-path-resolvers-unscored).
 - [x] Loop-built Deep Agents results now trace (21.2a). The Deep Agents scope completes.
 - [x] Runtime MCP tool list in the LangChain scope resolves through its static FastMCP factory (21.2b). All 15 public scopes complete. Client-based discovery stays partial by design.
-- [ ] AGT005 low-severity approval notices count as two false positives against the original synthetic labels. Decide whether to relabel or keep them as documented.
+- [x] AGT005 low-severity approval notices: keep the frozen labels and report 123 of 126 (maintainer decision, 2026-12-29). Three cases are affected: one held-out and two fresh.
 
 ## 6. Deferred decisions
 

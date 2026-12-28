@@ -208,7 +208,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] 21.1 Resolve `self.` methods through visible base classes. Stop at the first unresolved base. Record the pinned inherited observations without changing the frozen protocol. Nine cases in tests/test_standalone.py and all 601 tests pass. All four evaluation outputs are identical.
 - [x] 21.2a Trace loop-built tool results. Model assignment-only loops, list mutations, try blocks whose branches all return, `chr(n)` join separators and the markdownify and html2text converters. The pinned Deep Agents scope now completes. Eleven cases in tests/test_tool_results.py and all 613 tests pass.
 - [x] 21.2b Runtime MCP tool lists in the LangChain scope. Resolve `MCPAdapter` over a static local FastMCP factory, and keep a diagnostic for any other shape. Six cases in tests/test_mcp.py and all 619 tests pass. All 15 public scopes now complete.
-- [ ] 21.3 Decide how to label the AGT005 low-severity approval notices.
+- [x] 21.3 Decide how to label the AGT005 low-severity approval notices. Maintainer decision (2026-12-29): keep the frozen labels and report 123 of 126, with the three notices documented as intended.
 
 ## Deferred decisions
 

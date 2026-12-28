@@ -4,11 +4,12 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Approval notices affect historical labels
-
-Review R4 reproduced three AGT005 false positives against the original labels. See docs/evaluation.md and tests/test_evaluation.py. The low-severity notice surfaces the unverified store assumption. Streaming and handoff controls remain partial.
-
 ## Resolved issues
+
+### Approval notices affect historical labels (decided: keep)
+
+Review R4 reproduced three AGT005 differences against the original synthetic labels: held-out `trusted-gate`, fresh `rejected-by-return` and fresh `rejected-by-raise`. Sends guarded by `approvals.consume(...)` deliberately receive a low-severity notice that the guard assumes a trusted single-use approval store. On 2026-12-29 the maintainer chose to keep the frozen labels and report 123 of 126. The three notices are intended behaviour, not scanner errors. Do not relabel these cases or rescore them after the fact. Any future change to how notices are scored needs new labels committed before scoring. See docs/evaluation.md and tests/test_evaluation.py.
+
 
 ### Runtime MCP tool list in the LangChain scope was partial
 
