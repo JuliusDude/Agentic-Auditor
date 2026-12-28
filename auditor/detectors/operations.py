@@ -365,7 +365,8 @@ class Parameters(ast.NodeVisitor):
         if name.startswith("@tool.deps.") and method is None:
             self.warn(node, "unresolved dependency method", self.scope.file)
         if method is not None:
-            helper = self.scope, method
+            # Inherited methods from another module carry their defining scope.
+            helper = method if isinstance(method, tuple) else (self.scope, method)
         else:
             helper = self.scope.helper(node.func, self.helpers, self.imports, self.warn)
         if helper is not None:

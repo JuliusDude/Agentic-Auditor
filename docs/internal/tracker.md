@@ -203,6 +203,12 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] Push release commits and verify the hosted matrix and artifacts. Pushed `e631437`. All ten matrix jobs and the scan workflow passed. The downloaded archive matched its digest and its SARIF and Markdown validated. [Release 0.1.0](../release-validation.md#release-010)
 - [x] Prepare versioned release notes and validate the built package. [Release notes](../release-notes.md) for 0.1.0. The wheel installed cleanly outside the checkout and passed the installed-CLI check.
 
+## 21. Open issues after release
+
+- [x] 21.1 Resolve `self.` methods through visible base classes. Stop at the first unresolved base. Record the pinned inherited observations without changing the frozen protocol. Nine cases in tests/test_standalone.py and all 601 tests pass. All four evaluation outputs are identical.
+- [ ] 21.2 Runtime MCP tool lists and loop-built Deep Agents results.
+- [ ] 21.3 Decide how to label the AGT005 low-severity approval notices.
+
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
@@ -212,6 +218,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 21.1 Inherited resolvers. The current scanner reported read.py:39 (medium) and write.py:45 (high) and nothing at file_search.py:38 in the materialized patched scopes. A same-module base returning a fixed path cleared, a base joining the input kept the finding, and an unresolved base listed first kept the conservative result. The real langchain utils.py placed beside the tool kept the finding. 601 tests passed. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` matched the pre-change outputs apart from the scanner commit.
 
 - 20.5 Release notes and package. Built wheel and sdist with uv, inspected the 31 wheel entries, installed into a fresh Python 3.13 venv and ran `tests/check_installed_cli.py` with `-I` from outside the checkout. The installed CLI's SARIF passed OASIS 2.1.0 validation.
 

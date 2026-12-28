@@ -12,6 +12,8 @@ from .frameworks import LANGCHAIN, OPENAI, PYDANTIC, TOOL_BASES, Adapter
 from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 
+# Inheritance chains deeper than this are treated as unresolved.
+MAX_BASE_DEPTH = 8
 SDK_ENTRY_POINTS = {
     "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
@@ -138,6 +140,56 @@ class Scope:
         if is_tool:
             self.tool_classes[node.name] = node
         return is_tool
+
+    def instance_methods(self, node, warn):
+        """Map `@tool.<name>` to the method an instance of `node` would call.
+
+        Bases are searched depth first, left to right. A base that cannot be
+        resolved inside the scan could define any method, so the search stops
+        there: later bases stay hidden and their names keep the conservative
+        treatment of unknown calls. Each method carries its defining scope.
+        """
+        methods = {}
+        seen = {id(node)}
+
+        def collect(scope, cls, depth):
+            for fn in cls.body:
+                if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    methods.setdefault(f"@tool.{fn.name}", (scope, fn))
+            for base in cls.bases:
+                resolved = None if depth >= MAX_BASE_DEPTH else scope.base_class(base, warn)
+                if resolved is None:
+                    return False
+                base_scope, base_cls = resolved
+                if id(base_cls) in seen:
+                    continue
+                seen.add(id(base_cls))
+                if not collect(base_scope, base_cls, depth + 1):
+                    return False
+            return True
+
+        collect(self, node, 0)
+        return methods
+
+    def base_class(self, expr, warn):
+        if isinstance(expr, ast.Name) and expr.id in self.classes:
+            return self, self.classes[expr.id]
+        if self.project is None:
+            return None
+        try:
+            resolved = self.project.resolve(expr, self.imports, kinds=(ast.ClassDef,))
+        except AmbiguousImport as error:
+            warn(expr, f"ambiguous base class module: {error}")
+            return None
+        if resolved is None:
+            return None
+        owner, cls = resolved
+        scope = module_scope(owner, self.project)
+        # Bases of an imported class resolve in its own module.
+        for stmt in owner.tree.body:
+            if isinstance(stmt, ast.ClassDef) and stmt.lineno < cls.lineno:
+                scope.classes[stmt.name] = stmt
+        return scope, cls
 
     def sdk_entry_point(self, expr):
         symbol = self.imported_symbol(expr)

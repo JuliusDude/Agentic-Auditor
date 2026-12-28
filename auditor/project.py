@@ -71,7 +71,7 @@ class Module:
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 names[node.name] = node
             elif isinstance(node, ast.ClassDef):
-                names.pop(node.name, None)
+                names[node.name] = node
             elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete)):
                 for target in getattr(node, "targets", [getattr(node, "target", None)]):
                     if isinstance(target, ast.Name):
@@ -93,8 +93,11 @@ class ProjectIndex:
         for name in module.names:
             self.by_name[name].append(module)
 
-    def resolve(self, expression, bindings):
-        """Resolve a direct imported function or a function on an imported module."""
+    def resolve(self, expression, bindings, kinds=(ast.FunctionDef, ast.AsyncFunctionDef)):
+        """Resolve a direct imported function or a function on an imported module.
+
+        `kinds=(ast.ClassDef,)` resolves an imported class instead.
+        """
         attributes = []
         while isinstance(expression, ast.Attribute):
             attributes.insert(0, expression.attr)
@@ -116,7 +119,7 @@ class ProjectIndex:
                 return None
             candidate = candidates[0]
             symbol = candidate.exports.get(name)
-            if isinstance(symbol, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if isinstance(symbol, kinds):
                 return candidate, symbol
             if not isinstance(symbol, ImportBinding) or symbol.member is None:
                 return None

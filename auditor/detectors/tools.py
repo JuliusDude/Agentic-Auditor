@@ -135,10 +135,9 @@ def inspect_tool(fn, registration: int, has_store: bool, scope, warn,
 
 
 def standalone_findings(cls, scope, warn, local):
-    methods = {f"@tool.{fn.name}": fn for fn in cls.body
-               if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    for fn in methods.values():
-        if fn.name not in {"_run", "_arun"}:
+    methods = scope.instance_methods(cls, warn)
+    for fn in cls.body:
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name not in {"_run", "_arun"}:
             continue
         if fn.decorator_list or not (fn.args.posonlyargs or fn.args.args):
             warn(fn, "unsupported standalone tool method")

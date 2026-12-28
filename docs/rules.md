@@ -21,7 +21,9 @@ The model must read [context.md](internal/context.md), [bugs.md](internal/bugs.m
 
 AGT001–005 inspect registered functions and standalone tool definitions. For standalone analysis, the scanner recognizes explicit imports of LangChain and CrewAI `BaseTool`, including aliases and same-scope subclasses. It checks directly defined `_run` and `_arun` instance methods. The receiver and callback manager are excluded from model input. Keyword dictionaries are treated as potential inputs.
 
-Direct calls to methods defined on the same class share the helper depth and call limits. Recognized wrapper conventions include `self.process.run`, `self.db.run`, `self.db.run_no_throw` and HTTP methods on `self.requests_wrapper`. These are syntax-based review candidates. Runtime policy, instance configuration, inherited helper dispatch and dynamically constructed tools can affect actual exposure.
+Direct calls to methods defined on the same class share the helper depth and call limits. Recognized wrapper conventions include `self.process.run`, `self.db.run`, `self.db.run_no_throw` and HTTP methods on `self.requests_wrapper`. These are syntax-based review candidates.
+
+A `self.method(...)` call also resolves through base classes the scan can see, in the same module or through local imports. Bases are searched depth first from left to right, a subclass definition wins, and each inherited method runs in its defining module. So a base method that returns a fixed path clears the input, and one that joins the input into a path keeps it. When a base cannot be resolved, for example a mixin from an installed package, the search stops there, because that base could define any method. An unresolved method then passes its arguments through, as unknown helpers do. Inheritance deeper than eight levels counts as unresolved. Runtime policy, instance configuration and dynamically constructed tools can still affect actual exposure.
 
 Standalone findings identify the defining method and mark registration as unconfirmed. They carry no fix preview. AGT006 paths and permission edges require separate agent evidence.
 

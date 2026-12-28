@@ -4,10 +4,6 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Inherited path resolution remains outside standalone coverage
-
-[Section 19](tracker.md#19-independent-benchmarking) leaves all three AGT003 observations unsupported. Two tools use an inherited path resolver and one control uses middleware. Reproduce with python -m evaluation.patched and the pinned cache. See evaluation/patched_labels.json and auditor/detectors/local_methods.py. Keep the frozen support matrix intact when extending coverage.
-
 ### Runtime MCP tools and loop-built Deep Agents results remain partial
 
 Section 18 resolves named subagents and direct returns. The pinned search tool assembles its response in a loop at research_agent/tools.py (function starting at line 39). This result and the runtime LangChain tool list remain partial. See tests/test_deep_agents.py and tests/test_mcp.py for supported cases. Static server registration alone does not establish an AGT006 path.
@@ -20,6 +16,10 @@ Section 18 resolves named subagents and direct returns. The pinned search tool a
 Review R4 reproduced three AGT005 false positives against the original labels. See docs/evaluation.md and tests/test_evaluation.py. The low-severity notice surfaces the unverified store assumption. Streaming and handoff controls remain partial.
 
 ## Resolved issues
+
+### Inherited path resolution remained outside standalone coverage
+
+[Section 19](tracker.md#19-independent-benchmarking) left all three AGT003 observations unsupported: two tools used an inherited path resolver and one control used middleware. The current scanner reports both positives at their labelled lines and stays quiet on the middleware control. There the resolver's module is outside the pinned files, so the call passes its argument through. A related false positive was fixed: a visible base method returning a fixed path used to be ignored. `Scope.instance_methods` in auditor/analysis.py now resolves `self.` methods through visible same-module and imported bases. It stops at the first unresolved base. Nine new cases in tests/test_standalone.py pass, along with all 601 tests. All four evaluation outputs are unchanged. The frozen support matrix is untouched. [Unscored addendum](../../evaluation/patched_review.md#addendum-inherited-path-resolvers-unscored)
 
 ### Unquoted `.env` values were not reported
 
