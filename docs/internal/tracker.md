@@ -199,7 +199,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 
 - [x] Add interactive permission graph navigation and verify trace locations. `--graph-html` writes an offline page built from the same graph as DOT. Each node links to its file and line. DOT output is byte-identical on 19 inputs, including every pinned repository. Headless Edge confirmed selection, path highlighting, keyboard Enter and no horizontal overflow at 1400 and 390 px. Seven tests in tests/test_graph_html.py and all 587 tests pass.
 - [x] Record a model-selected tool call using the isolated demo outbox. demo/tool_choice.py lets SmolLM2-135M choose between `send_email`, `add_internal_note` and no call under schema-constrained greedy decoding, from the agent's own message. It chose `send_email` with recipient `John Doe`. The replay gave outbox counts 1, 0, 1 and 0 as in section 14. Two runs were byte-identical. Five tests in tests/test_tool_choice.py and all 592 tests pass.
-- [ ] Refresh pitch materials against the verified benchmark.
+- [x] Refresh pitch materials against the verified benchmark. Slide 7 now reads 592 tests, 123 of 126 synthetic labels and 23 of 33 public observations with two partial scans. Slide 6 lists the five supported frameworks and slide 5 cites the model-selected replay. The hosted CI figure is rechecked in the push item.
 - [ ] Push release commits and verify the hosted matrix and artifacts.
 - [ ] Prepare versioned release notes and validate the built package.
 
@@ -212,6 +212,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 20.3 Pitch deck. Re-ran `evaluation.run all` (123 of 126 across the 28, 42 and 56 splits), `evaluation.real --omit-timing` (23 of 33, 13 complete and 2 partial), `evaluation.patched` (10 of 17 supported, all correct) and `evaluation.historical` (4 of 4) at 4a82db2. Replaced five text runs with python-pptx, kept formatting, and checked all eight slides in a LibreOffice PDF render. The package passed a zip integrity check.
 
 - 20.2 Model-selected call. The weights digest matched demo/live-record.json and the interpreter used PyTorch 2.9.0 and Transformers 5.16.1. Decision scores were 32.75 against 30.125 for calling over no call, and 33.5 against 32.0 for `send` over `add`. The free-form function-calling prompt alone produced copied placeholders, so constrained decoding was required. 592 tests passed.
 
