@@ -197,7 +197,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 
 ## 20. Product polish and release
 
-- [ ] Add interactive permission graph navigation and verify trace locations.
+- [x] Add interactive permission graph navigation and verify trace locations. `--graph-html` writes an offline page built from the same graph as DOT. Each node links to its file and line. DOT output is byte-identical on 19 inputs, including every pinned repository. Headless Edge confirmed selection, path highlighting, keyboard Enter and no horizontal overflow at 1400 and 390 px. Seven tests in tests/test_graph_html.py and all 587 tests pass.
 - [ ] Record a model-selected tool call using the isolated demo outbox.
 - [ ] Refresh pitch materials against the verified benchmark.
 - [ ] Push release commits and verify the hosted matrix and artifacts.
@@ -212,6 +212,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 20.1 Graph page. Every node link resolved to its traced file and line in the demo and the combined demo scan, with a `file:` URI fallback across drives. A DevTools protocol check in headless Edge clicked n2 in the two-path demo: it selected n2 and its row, dimmed the five unrelated nodes and four edges, linked guarded/support.py:19 and stayed on the page. 587 tests passed.
 
 - R4 Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9.
 

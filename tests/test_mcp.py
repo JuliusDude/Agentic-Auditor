@@ -106,12 +106,14 @@ def test_mcp_cli_never_echoes_values(tmp_path, capsys, broken):
     markdown = tmp_path / "report.md"
     sarif = tmp_path / "report.sarif"
     graph = tmp_path / "permissions.dot"
+    page = tmp_path / "permissions.html"
     status = main(["scan", str(target), "--show-fixes", "--markdown", str(markdown),
-                   "--graph", str(graph), "--sarif", str(sarif)])
+                   "--graph", str(graph), "--graph-html", str(page), "--sarif", str(sarif)])
     assert status == (2 if broken else 1)
     streams = capsys.readouterr()
     for output in (streams.out, streams.err, markdown.read_text(encoding="utf8"),
-                   sarif.read_text(encoding="utf8"), graph.read_text(encoding="utf8")):
+                   sarif.read_text(encoding="utf8"), graph.read_text(encoding="utf8"),
+                   page.read_text(encoding="utf8")):
         assert secret not in output
     assert "AGT006" in streams.out
     if not broken:

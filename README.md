@@ -61,6 +61,8 @@ dot -Tsvg permissions.dot -o permissions.svg
 
 The scan writes Graphviz DOT to a new file. The second command uses an optional Graphviz installation. Solid blue edges show data movement, dashed edges show tool capability and its severity, and dotted edges lead to diamond-shaped approval guards. Nodes show source locations, including helper call sites, tool returns, and guard lines when they appear in the finding. Paths come from AGT006 traces, so a graph covers the tools linked to reported flows. A scan with diagnostics marks its graph as partial. See the [sample DOT graph](docs/demo-permissions.dot).
 
+For an interactive view without Graphviz, add `--graph-html permissions.html`. The page is self-contained and works offline. Each step is a link to its file and line, relative to where the page is written (a `file:` URI when the source is on another drive), with `#L<line>` anchors that GitHub honours. Selecting a step highlights the paths through it and lists the AGT006 findings that pass through it. A table below the graph repeats every step and its location for keyboard and screen-reader use. See the [sample page](docs/demo-permissions.html).
+
 ## Recorded model replay
 
 [Watch the 29-second clip](docs/live-replay.mp4) or inspect the [captured draft and outbox counts](demo/live-record.json). SmolLM2 generated one reply from the visible customer paragraph. The demo harness supplied the recipient, proposed the send and simulated approvals. The model had no delivery access. The recording illustrates permission enforcement on a model-generated draft.

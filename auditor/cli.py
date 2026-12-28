@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from .graph import render_graph
+from .graph import render_graph, render_graph_html
 from .finding import SEVERITIES
 from .report import COVERAGE, render
 from .sarif import render_sarif
@@ -22,6 +22,8 @@ def main(argv=None) -> int:
     command.add_argument("--markdown", type=Path, metavar="NEW_REPORT")
     command.add_argument("--graph", type=Path, metavar="NEW_DOT",
                          help="Write linked agent permission paths as Graphviz DOT")
+    command.add_argument("--graph-html", type=Path, metavar="NEW_HTML",
+                         help="Write the permission graph as an offline HTML page linking each step to its source")
     command.add_argument("--sarif", type=Path, metavar="NEW_SARIF",
                          help="Write SARIF 2.1.0 findings and source traces")
     command.add_argument("--max-bytes", type=int, default=1024 * 1024)
@@ -48,6 +50,13 @@ def main(argv=None) -> int:
                 stream.write(render_graph(result))
         except OSError:
             print("Unable to create graph. Choose a new, writable path.", file=sys.stderr)
+            return 2
+    if args.graph_html:
+        try:
+            with args.graph_html.open("x", encoding="utf-8", newline="\n") as stream:
+                stream.write(render_graph_html(result, scan_root=args.path, destination=args.graph_html))
+        except OSError:
+            print("Unable to create graph page. Choose a new, writable path.", file=sys.stderr)
             return 2
     if args.sarif:
         try:

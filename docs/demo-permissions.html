@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Agent permission graph</title>
+<style>
+:root { color-scheme:light dark; --bg:#f8fafc; --fg:#0f172a; --muted:#475569; --panel:#ffffff; --line:#cbd5e1; --data:#1d4ed8; --approval:#6d28d9; --focus:#0ea5e9; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1120; --fg:#e2e8f0; --muted:#94a3b8; --panel:#111827; --line:#334155; --data:#60a5fa; --approval:#a78bfa; } }
+* { box-sizing:border-box; }
+body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, sans-serif; }
+h1 { font-size:20px; margin:0 0 4px; }
+.hint, .where, td:nth-child(2) { color:var(--muted); }
+.notice { border-left:4px solid #a15c07; padding:6px 10px; background:var(--panel); }
+.layout { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) 300px; align-items:start; }
+@media (max-width: 1100px) { .layout { grid-template-columns:minmax(0,1fr); } }
+.canvas { overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+svg { display:block; }
+.node rect { fill:var(--panel); stroke:var(--line); stroke-width:1.5; }
+.node[data-severity="high"] rect, .node[data-severity="critical"] rect { stroke:#b91c1c; }
+.node.approval rect { stroke:var(--approval); stroke-dasharray:4 3; }
+.node text { fill:var(--fg); font-size:13px; }
+.node .where { fill:var(--muted); font-size:11px; font-family:ui-monospace, monospace; }
+.node:focus { outline:none; } .node:focus rect, .node.selected rect { stroke:var(--focus); stroke-width:3; }
+.edge { fill:none; stroke-width:2; } .edge.data { stroke:var(--data); }
+.edge.capability { stroke-dasharray:6 4; } .edge.approval { stroke:var(--approval); stroke-dasharray:2 3; }
+.dim { opacity:.2; }
+aside, table { background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+aside { padding:12px; } aside h2 { font-size:15px; margin:0 0 8px; } aside ul { padding-left:18px; margin:4px 0; }
+.rows { margin-top:16px; overflow-x:auto; } table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+a { color:var(--data); } tr.selected { outline:2px solid var(--focus); }
+</style>
+</head>
+<body>
+<h1>Agent permission graph</h1>
+<p class="hint">Select a step to highlight its paths. Each step links to its source location. Data edges are solid, capability edges dashed and approval edges dotted.</p>
+
+<div class="layout">
+<div class="canvas" role="group" aria-label="Permission paths"><svg viewBox="0 0 1462 88" width="1462" height="88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs><path class="edge data" data-from="n0" data-to="n1" d="M246,44 C281,44 281,44 316,44" marker-end="url(#arrow)"><title>data</title></path><path class="edge data" data-from="n1" data-to="n2" d="M546,44 C581,44 581,44 616,44" marker-end="url(#arrow)"><title>data</title></path><path class="edge capability" data-from="n2" data-to="n3" style="stroke:#b91c1c" d="M846,44 C881,44 881,44 916,44" marker-end="url(#arrow)"><title>capability (high)</title></path><path class="edge capability" data-from="n3" data-to="n4" style="stroke:#b91c1c" d="M1146,44 C1181,44 1181,44 1216,44" marker-end="url(#arrow)"><title>capability (high)</title></path><a class="node source" id="n0" href="../demo/victim_agent/support.py#L15" data-severity="high"><title>External page text (support.py:15)</title><rect x="16" y="16" width="230" height="56" rx="6"/><text x="28" y="39" class="label">External page text</text><text x="28" y="58" class="where">support.py:15</text></a><a class="node message" id="n1" href="../demo/victim_agent/support.py#L16" data-severity="high"><title>Message content (support.py:16)</title><rect x="316" y="16" width="230" height="56" rx="6"/><text x="328" y="39" class="label">Message content</text><text x="328" y="58" class="where">support.py:16</text></a><a class="node invoke" id="n2" href="../demo/victim_agent/support.py#L17" data-severity="high"><title>Input to support_agent (support.py:17)</title><rect x="616" y="16" width="230" height="56" rx="28"/><text x="628" y="39" class="label">Input to support_agent</text><text x="628" y="58" class="where">support.py:17</text></a><a class="node registration" id="n3" href="../demo/victim_agent/support.py#L14" data-severity="high"><title>support_agent has send_email (support.py:14)</title><rect x="916" y="16" width="230" height="56" rx="6"/><text x="928" y="39" class="label">support_agent has send_email</text><text x="928" y="58" class="where">support.py:14</text></a><a class="node operation" id="n4" href="../demo/victim_agent/support.py#L11" data-severity="high"><title>Outbound send (support.py:11)</title><rect x="1216" y="16" width="230" height="56" rx="6"/><text x="1228" y="39" class="label">Outbound send</text><text x="1228" y="58" class="where">support.py:11</text></a></svg></div>
+<aside aria-live="polite"><h2 id="detail-title">No step selected</h2><div id="detail"><p class="hint">Click a step, or focus one with Tab and press Enter.</p></div></aside>
+</div>
+<div class="rows"><table><thead><tr><th>Step</th><th>Kind</th><th>Location</th></tr></thead><tbody><tr data-node="n0"><td>External page text</td><td>source</td><td><a href="../demo/victim_agent/support.py#L15">support.py:15</a></td></tr><tr data-node="n1"><td>Message content</td><td>message</td><td><a href="../demo/victim_agent/support.py#L16">support.py:16</a></td></tr><tr data-node="n2"><td>Input to support_agent</td><td>invoke</td><td><a href="../demo/victim_agent/support.py#L17">support.py:17</a></td></tr><tr data-node="n3"><td>support_agent has send_email</td><td>registration</td><td><a href="../demo/victim_agent/support.py#L14">support.py:14</a></td></tr><tr data-node="n4"><td>Outbound send</td><td>operation</td><td><a href="../demo/victim_agent/support.py#L11">support.py:11</a></td></tr></tbody></table></div>
+<script type="application/json" id="graph-data">{"edges": [["n0", "n1", "data"], ["n1", "n2", "data"], ["n2", "n3", "capability (high)"], ["n3", "n4", "capability (high)"]], "nodes": {"n0": {"href": "../demo/victim_agent/support.py#L15", "kind": "source", "label": "External page text", "location": "support.py:15", "paths": ["high from support.py:15"]}, "n1": {"href": "../demo/victim_agent/support.py#L16", "kind": "message", "label": "Message content", "location": "support.py:16", "paths": ["high from support.py:15"]}, "n2": {"href": "../demo/victim_agent/support.py#L17", "kind": "invoke", "label": "Input to support_agent", "location": "support.py:17", "paths": ["high from support.py:15"]}, "n3": {"href": "../demo/victim_agent/support.py#L14", "kind": "registration", "label": "support_agent has send_email", "location": "support.py:14", "paths": ["high from support.py:15"]}, "n4": {"href": "../demo/victim_agent/support.py#L11", "kind": "operation", "label": "Outbound send", "location": "support.py:11", "paths": ["high from support.py:15"]}}}</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("graph-data").textContent);
+  var edges = data.edges;
+  function walk(start, forward) {
+    var seen = {}, stack = [start];
+    while (stack.length) {
+      var id = stack.pop();
+      if (seen[id]) continue;
+      seen[id] = true;
+      edges.forEach(function (e) { if ((forward ? e[0] : e[1]) === id) stack.push(forward ? e[1] : e[0]); });
+    }
+    return seen;
+  }
+  function item(text) { var li = document.createElement("li"); li.textContent = text; return li; }
+  function select(id) {
+    var node = data.nodes[id];
+    if (!node) return;
+    var on = Object.assign(walk(id, true), walk(id, false));
+    document.querySelectorAll(".node").forEach(function (el) {
+      el.classList.toggle("dim", !on[el.id]); el.classList.toggle("selected", el.id === id);
+    });
+    document.querySelectorAll(".edge").forEach(function (el) {
+      el.classList.toggle("dim", !(on[el.dataset.from] && on[el.dataset.to]));
+    });
+    document.querySelectorAll("tr[data-node]").forEach(function (el) { el.classList.toggle("selected", el.dataset.node === id); });
+    document.getElementById("detail-title").textContent = node.label;
+    var box = document.getElementById("detail");
+    box.textContent = "";
+    var where = document.createElement("p"), link = document.createElement("a");
+    link.href = node.href; link.textContent = "Open " + node.location;
+    where.appendChild(link); box.appendChild(where);
+    var kind = document.createElement("p"); kind.className = "hint"; kind.textContent = "Kind: " + node.kind; box.appendChild(kind);
+    var list = document.createElement("ul");
+    node.paths.forEach(function (p) { list.appendChild(item("AGT006 " + p)); });
+    box.appendChild(list);
+  }
+  document.querySelectorAll(".node").forEach(function (el) {
+    el.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault(); select(el.id);
+    });
+    el.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(el.id); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 # Agentic Auditor project context
 
-Agentic Auditor is an offline Python scanner for supported agent patterns. It detects AGT001–009, produces terminal and Markdown reports, offers review-only diffs for supported AGT001–005 cases, and exports reported AGT006 paths as Graphviz DOT. The bundled support-agent replay uses a scripted model and an in-memory outbox.
+Agentic Auditor is an offline Python scanner for supported agent patterns. It detects AGT001–009, produces terminal and Markdown reports, offers review-only diffs for supported AGT001–005 cases, and exports reported AGT006 paths as Graphviz DOT or an offline HTML page. The bundled support-agent replay uses a scripted model and an in-memory outbox.
 
 ## Where to resume
 
-Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A9 are complete on `main` with 580 tests and unchanged evaluation outputs. A9 reports unquoted dotenv credentials, which the pinned benchmarks do not contain. Resume section 20 with graph navigation, as listed in the [current plan](current_plan.md).
+Review complete with 478 tests, 123 of 126 original labels and three hash-verified tutorial controls. Two controls returned partial diagnostics. The exact tuple probe reports AGT001 on line 9. The 2026-12-27 audit inserted an audit follow-up milestone before section 20. A1 through A9 are complete on `main` with 580 tests and unchanged evaluation outputs. A9 reports unquoted dotenv credentials, which the pinned benchmarks do not contain. Section 20 item 1 is done: `--graph-html` writes an offline page whose nodes link to trace locations (587 tests). Resume with the recorded model-selected tool call, as listed in the [current plan](current_plan.md).
 
 ## Decisions and limits
 
