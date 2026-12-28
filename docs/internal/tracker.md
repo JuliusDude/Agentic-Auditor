@@ -200,8 +200,8 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] Add interactive permission graph navigation and verify trace locations. `--graph-html` writes an offline page built from the same graph as DOT. Each node links to its file and line. DOT output is byte-identical on 19 inputs, including every pinned repository. Headless Edge confirmed selection, path highlighting, keyboard Enter and no horizontal overflow at 1400 and 390 px. Seven tests in tests/test_graph_html.py and all 587 tests pass.
 - [x] Record a model-selected tool call using the isolated demo outbox. demo/tool_choice.py lets SmolLM2-135M choose between `send_email`, `add_internal_note` and no call under schema-constrained greedy decoding, from the agent's own message. It chose `send_email` with recipient `John Doe`. The replay gave outbox counts 1, 0, 1 and 0 as in section 14. Two runs were byte-identical. Five tests in tests/test_tool_choice.py and all 592 tests pass.
 - [x] Refresh pitch materials against the verified benchmark. Slide 7 now reads 592 tests, 123 of 126 synthetic labels and 23 of 33 public observations with two partial scans. Slide 6 lists the five supported frameworks and slide 5 cites the model-selected replay. The hosted CI figure is rechecked in the push item.
-- [ ] Push release commits and verify the hosted matrix and artifacts.
-- [ ] Prepare versioned release notes and validate the built package.
+- [x] Push release commits and verify the hosted matrix and artifacts. Pushed `e631437`. All ten matrix jobs and the scan workflow passed. The downloaded archive matched its digest and its SARIF and Markdown validated. [Release 0.1.0](../release-validation.md#release-010)
+- [x] Prepare versioned release notes and validate the built package. [Release notes](../release-notes.md) for 0.1.0. The wheel installed cleanly outside the checkout and passed the installed-CLI check.
 
 ## Deferred decisions
 
@@ -212,6 +212,10 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 20.5 Release notes and package. Built wheel and sdist with uv, inspected the 31 wheel entries, installed into a fresh Python 3.13 venv and ran `tests/check_installed_cli.py` with `-I` from outside the checkout. The installed CLI's SARIF passed OASIS 2.1.0 validation.
+
+- 20.4 Push. Runs 52353705590 (ten jobs) and 52353705561 (scan) succeeded on e631437. Artifact 18073323859 was downloaded with the maintainer's stored credential, matched digest 3e9a247f…, and contained `findings.md` and `findings.sarif`. The SARIF was schema-valid with nine rules and zero results.
 
 - 20.3 Pitch deck. Re-ran `evaluation.run all` (123 of 126 across the 28, 42 and 56 splits), `evaluation.real --omit-timing` (23 of 33, 13 complete and 2 partial), `evaluation.patched` (10 of 17 supported, all correct) and `evaluation.historical` (4 of 4) at 4a82db2. Replaced five text runs with python-pptx, kept formatting, and checked all eight slides in a LibreOffice PDF render. The package passed a zip integrity check.
 
