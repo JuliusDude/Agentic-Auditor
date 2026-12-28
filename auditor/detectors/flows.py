@@ -19,6 +19,10 @@ EMAIL_INPUTS = {
     f"{EMAIL_PARSER}.parsebytes": "text",
     f"{EMAIL_PARSER}.parsestr": "text",
 }
+# Text conversions that keep the converted document's content.
+CONVERTERS = {"markdownify.markdownify", "markdownify.MarkdownConverter.convert", "html2text.html2text"}
+# Mutations that add an argument's content to a list in a tool result.
+LIST_ADDS = {"append", "extend", "insert"}
 GITHUB_CONTENT = {
     f"{GITHUB_REPOSITORY}.get_issue": "GitHub issue content",
     f"{GITHUB_REPOSITORY}.get_pull": "GitHub pull request content",
@@ -47,6 +51,8 @@ class Sources:
         self.scope = scope
         self.warn = warn
         self.budget = budget if budget is not None else [64]
+        # Loops in a traced return path that could not be modelled.
+        self.unsupported_loops = []
 
     def origins(self, expr, bindings=None, aliases=None, depth=0, imports=None) -> set[Origin]:
         bindings = self.scope.origins if bindings is None else bindings
@@ -70,6 +76,8 @@ class Sources:
                 markup = expr.args[0] if expr.args else next(
                     (kw.value for kw in expr.keywords if kw.arg == "markup"), None)
                 return trace(markup) if markup is not None else set()
+            if callee in CONVERTERS and len(expr.args) == 1 and not expr.keywords:
+                return trace(expr.args[0])
             if callee == f"{RETRIEVER}.invoke":
                 return {Origin(expr.lineno, file=self.scope.file, label=RETRIEVED_DOCUMENTS)}
             if callee in GITHUB_CONTENT:
@@ -105,9 +113,7 @@ class Sources:
                 if expr.func.attr == "json":
                     return {replace(origin, source_object=False) if origin.label == HTTP_CONTENT else origin
                             for origin in trace(expr.func.value)}
-                if (expr.func.attr == "join" and isinstance(expr.func.value, ast.Constant)
-                        and isinstance(expr.func.value.value, str)
-                        and len(expr.args) == 1 and not expr.keywords):
+                if expr.func.attr == "join" and is_separator(expr.func.value) and len(expr.args) == 1 and not expr.keywords:
                     return trace(expr.args[0])
             helper = self.scope.helper(expr.func, self.scope.functions, imports, self.warn)
             if helper is not None and not (isinstance(expr.func, ast.Name) and expr.func.id in bindings):
@@ -125,6 +131,7 @@ class Sources:
                 self.budget[0] -= 1
                 clients = client_arguments(fn, expr, aliases)
                 child = Sources(scope, self.warn, self.budget)
+                child.unsupported_loops = self.unsupported_loops
                 returned = child.helper(fn, bound, clients, depth + 1)
                 step = (self.scope.file, expr.lineno, fn.name)
                 return {replace(o, via=o.via + (step,)) for o in returned}
@@ -233,9 +240,96 @@ class Sources:
                 imports.pop(name, None)
                 if alias:
                     aliases[name] = alias
-            elif not isinstance(stmt, ast.Expr):
+            elif isinstance(stmt, ast.While):
+                self.unsupported_loops.append(stmt)
+                return set(), None
+            elif isinstance(stmt, (ast.For, ast.AsyncFor)):
+                if not self.loop(stmt, bound, aliases, depth, imports):
+                    self.unsupported_loops.append(stmt)
+                    return set(), None
+            elif isinstance(stmt, ast.Try):
+                return self.attempt(stmt, bound, aliases, depth, imports)
+            elif isinstance(stmt, ast.Expr):
+                self.mutation(stmt.value, bound, aliases, depth, imports)
+            else:
                 return set(), None
         return set(), None
+
+    def mutation(self, expr, bound, aliases, depth, imports):
+        """Add appended content to a bound list, such as `parts.append(text)`."""
+        if (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute)
+                and expr.func.attr in LIST_ADDS and isinstance(expr.func.value, ast.Name)
+                and expr.func.value.id in bound and not expr.keywords):
+            added = set().union(*(self.origins(arg, bound, aliases, depth, imports) for arg in expr.args))
+            bound[expr.func.value.id] = bound[expr.func.value.id] | added
+
+    def loop(self, stmt, bound, aliases, depth, imports):
+        """Accumulate a for loop that only assigns, mutates lists or calls.
+
+        The body may run any number of times, so names keep the union of their
+        values before and after each pass. Two passes carry a value from one
+        iteration into the next statement that reads it.
+        """
+        if stmt.orelse or not isinstance(stmt.target, (ast.Name, ast.Tuple, ast.List)):
+            return False
+        allowed = (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Expr)
+        if not all(isinstance(child, allowed) for child in stmt.body):
+            return False
+        items = self.origins(stmt.iter, bound, aliases, depth, imports)
+        targets = [stmt.target] if isinstance(stmt.target, ast.Name) else list(stmt.target.elts)
+        if not all(isinstance(target, ast.Name) for target in targets):
+            return False
+        loop_names = {target.id for target in targets}
+        for child in stmt.body:
+            if isinstance(child, ast.Expr):
+                continue
+            if isinstance(child, ast.AnnAssign) and child.value is None:
+                return False
+            nodes = child.targets if isinstance(child, ast.Assign) else [child.target]
+            if len(nodes) != 1 or not isinstance(nodes[0], ast.Name):
+                return False
+            loop_names.add(nodes[0].id)
+        for name in loop_names:
+            aliases.pop(name, None)
+            imports.pop(name, None)
+        for target in targets:
+            bound[target.id] = bound.get(target.id, set()) | items
+        for _ in range(2):
+            for child in stmt.body:
+                if isinstance(child, ast.Expr):
+                    self.mutation(child.value, bound, aliases, depth, imports)
+                    continue
+                name = (child.targets[0] if isinstance(child, ast.Assign) else child.target).id
+                value = self.origins(child.value, bound, aliases, depth, imports)
+                if isinstance(child, ast.AugAssign):
+                    value |= bound.get(name, set())
+                bound[name] = bound.get(name, set()) | value
+        return True
+
+    def attempt(self, stmt, bound, aliases, depth, imports):
+        """Return the union of a try body and its handlers when each ends in a return."""
+        branches = [stmt.body, *(handler.body for handler in stmt.handlers)]
+        if stmt.orelse or stmt.finalbody or not all(branch and isinstance(branch[-1], ast.Return)
+                                                    for branch in branches):
+            return set(), None
+        origins, line = self.returned(stmt.body, bound, aliases, depth, imports)
+        if line is None:
+            return set(), None
+        for handler in stmt.handlers:
+            local = dict(bound)
+            if handler.name:
+                local[handler.name] = set()
+            handled, _ = self.returned(handler.body, local, dict(aliases), depth, dict(imports))
+            origins |= handled
+        return origins, line
+
+
+def is_separator(expr):
+    """A literal string or `chr(n)` used as the separator in `sep.join(parts)`."""
+    if isinstance(expr, ast.Constant):
+        return isinstance(expr.value, str)
+    return (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id == "chr"
+            and len(expr.args) == 1 and isinstance(expr.args[0], ast.Constant) and not expr.keywords)
 
 
 def is_page_opener(expr, aliases):

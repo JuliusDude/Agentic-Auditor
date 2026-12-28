@@ -58,8 +58,9 @@ def test_pinned_deep_agents_destination_is_reported():
     repo = next(item for item in repos if item["id"] == "deepagents")
     report, = evaluate(cache, [repo], labels, timings=False)["repositories"]
     assert next(label["outcome"] for label in report["labels"] if label["id"] == "da-result-url") == "TP"
-    assert report["exit_code"] == 2
-    assert any("unsupported loop in Deep Agents tool result" in d for d in report["diagnostics"])
+    # Section 21.2 models the loop that builds the search result, so the scope completes.
+    assert report["exit_code"] == 1
+    assert report["diagnostics"] == []
     assert not report["unadjudicated"]
 
 

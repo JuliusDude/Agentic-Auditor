@@ -142,3 +142,8 @@ Two untimed runs agree on 23 of 33 supported observations and 13 of 15 complete 
 ## Section 19 patched controls
 
 The [separate historical comparison](../evaluation/patched_review.md) freezes 17 labels before scoring. Both later revisions matched all ten supported labels (58.8% coverage). Seven observations remain unsupported and nine additional alerts are unreviewed. This purposive review overlaps previously studied tools and cannot establish general accuracy.
+
+## Section 21 loop-built result recheck
+
+Two untimed runs agreed. The Deep Agents scope now scans completely: the search tool's loop-built result is traced and no longer produces the partial diagnostic. Complete scopes rose from 13 to 14 of 15. Supported observations stay at 23 of 33, because `da-tool-result` is frozen as unsupported. The scope raised no new alerts and the labelled AGT004 positive still matches. The traced result reaches no risky tool on the same agent, so no AGT006 finding follows. The LangChain runtime MCP tool list remains the only partial scope.
+

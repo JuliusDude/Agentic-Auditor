@@ -206,7 +206,8 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 ## 21. Open issues after release
 
 - [x] 21.1 Resolve `self.` methods through visible base classes. Stop at the first unresolved base. Record the pinned inherited observations without changing the frozen protocol. Nine cases in tests/test_standalone.py and all 601 tests pass. All four evaluation outputs are identical.
-- [ ] 21.2 Runtime MCP tool lists and loop-built Deep Agents results.
+- [x] 21.2a Trace loop-built tool results. Model assignment-only loops, list mutations, try blocks whose branches all return, `chr(n)` join separators and the markdownify and html2text converters. The pinned Deep Agents scope now completes. Eleven cases in tests/test_tool_results.py and all 613 tests pass.
+- [ ] 21.2b Runtime MCP tool lists in the LangChain MCP scope.
 - [ ] 21.3 Decide how to label the AGT005 low-severity approval notices.
 
 ## Deferred decisions
@@ -218,6 +219,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 21.2a Loop-built results. `evaluation.real --omit-timing` moved deepagents from status 2 to 1 with no diagnostics. Complete scopes went from 13 to 14 and supported observations stayed at 23. No unadjudicated alerts appeared and the result was identical across two runs. `evaluation.run all`, `evaluation.patched` and `evaluation.historical` were unchanged. 613 tests passed.
 
 - 21.1 Inherited resolvers. The current scanner reported read.py:39 (medium) and write.py:45 (high) and nothing at file_search.py:38 in the materialized patched scopes. A same-module base returning a fixed path cleared, a base joining the input kept the finding, and an unresolved base listed first kept the conservative result. The real langchain utils.py placed beside the tool kept the finding. 601 tests passed. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` matched the pre-change outputs apart from the scanner commit.
 

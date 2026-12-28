@@ -300,10 +300,13 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     continue
             caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                       local, file=owner.file, registration_file=file)
-            if deep_entry and fn not in warned_loops and any(
-                    isinstance(stmt, (ast.For, ast.AsyncFor, ast.While)) for stmt in fn.body):
-                warned_loops.add(fn)
-                warn(fn, "unsupported loop in Deep Agents tool result", owner.file)
+            if deep_entry and fn not in warned_loops:
+                # Trace the result once without diagnostics; add_tool reports those.
+                probe = flows.Sources(tool_scope, lambda *args, **kwargs: None)
+                probe.tool_result(fn)
+                if probe.unsupported_loops:
+                    warned_loops.add(fn)
+                    warn(fn, "unsupported loop in Deep Agents tool result", owner.file)
             yield from binding.add_tool(target, fn, caps, tool_scope, warn)
             for cap in caps:
                 if not cap.guarded or cap.risk.severity == "low":

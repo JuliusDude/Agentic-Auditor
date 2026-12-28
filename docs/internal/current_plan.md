@@ -54,7 +54,8 @@ Step 2 is on `main`. `review-improvements` was tagged `archive/review-improvemen
 ## 5. Open issues (from `bugs.md`)
 
 - [x] AGT003 through inherited path resolvers. All three section 19 observations are unsupported (`auditor/detectors/local_methods.py`). Keep the frozen support matrix intact. Done: visible bases resolve, unresolved bases stay conservative, both pinned positives are reported. See the [addendum](../../evaluation/patched_review.md#addendum-inherited-path-resolvers-unscored).
-- [ ] Runtime MCP tool lists and loop-built Deep Agents results remain partial (`auditor/analysis.py`, `auditor/detectors/flows.py`).
+- [x] Loop-built Deep Agents results now trace (21.2a). The Deep Agents scope completes.
+- [ ] Runtime MCP tool lists remain partial (21.2b, `auditor/analysis.py`).
 - [ ] AGT005 low-severity approval notices count as two false positives against the original synthetic labels. Decide whether to relabel or keep them as documented.
 
 ## 6. Deferred decisions

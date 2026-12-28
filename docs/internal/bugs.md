@@ -4,18 +4,23 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Runtime MCP tools and loop-built Deep Agents results remain partial
+### Runtime MCP tool lists remain partial
 
-Section 18 resolves named subagents and direct returns. The pinned search tool assembles its response in a loop at research_agent/tools.py (function starting at line 39). This result and the runtime LangChain tool list remain partial. See tests/test_deep_agents.py and tests/test_mcp.py for supported cases. Static server registration alone does not establish an AGT006 path.
+The LangChain MCP scope builds its tool list at runtime, so registration cannot be resolved statically. Static server registration alone does not establish an AGT006 path. See tests/test_mcp.py for supported cases.
 
-- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation recheck](../public-repository-evaluation.md#section-11-release-results)
-- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py) and [tool-result tracing](../../auditor/detectors/flows.py). [Sections 6 through 8](tracker.md#6-framework-conformance-fixtures) cover conformance and OpenAI registration. Runtime MCP discovery remains partial.
+- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation](../public-repository-evaluation.md#section-21-loop-built-result-recheck)
+- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py).
 
 ### Approval notices affect historical labels
 
 Review R4 reproduced three AGT005 false positives against the original labels. See docs/evaluation.md and tests/test_evaluation.py. The low-severity notice surfaces the unverified store assumption. Streaming and handoff controls remain partial.
 
 ## Resolved issues
+
+### Loop-built Deep Agents results were partial
+
+The pinned search tool at research_agent/tools.py:39 built its result in a loop, so tool-result tracing stopped. Four gaps were involved: the `for` loop, list appends, `chr(10).join(...)`, and a `try` helper returning `markdownify(response.text)`. `Sources.returned` in auditor/detectors/flows.py now models assignment-only loops, list mutations, try blocks whose branches all return, literal and `chr(n)` join separators, and the two converters. Unmodelled loops still raise the Deep Agents diagnostic. Eleven new cases in tests/test_tool_results.py pass, along with all 613 tests. In the public evaluation, complete scopes rose from 13 to 14 with no new alerts. The other three evaluations are unchanged.
+
 
 ### Inherited path resolution remained outside standalone coverage
 
