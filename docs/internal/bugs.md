@@ -4,18 +4,16 @@ Use this index to find affected code, reproduction notes, and related tracker it
 
 ## Open issues
 
-### Runtime MCP tool lists remain partial
-
-The LangChain MCP scope builds its tool list at runtime, so registration cannot be resolved statically. Static server registration alone does not establish an AGT006 path. See tests/test_mcp.py for supported cases.
-
-- **Reproduce** — Run `python -m evaluation.real --omit-timing` with the pinned cache. [Public evaluation](../public-repository-evaluation.md#section-21-loop-built-result-recheck)
-- **Start here** — [Agent registration and SDK diagnostics](../../auditor/analysis.py).
-
 ### Approval notices affect historical labels
 
 Review R4 reproduced three AGT005 false positives against the original labels. See docs/evaluation.md and tests/test_evaluation.py. The low-severity notice surfaces the unverified store assumption. Streaming and handoff controls remain partial.
 
 ## Resolved issues
+
+### Runtime MCP tool list in the LangChain scope was partial
+
+destructive_interrupt.py:59 created an agent from `await adapter.list_tools()` on `MCPAdapter(files_server())`, which left the scope partial. The analysis now resolves an adapter whose argument is a local FastMCP factory of fixed shape, binds the listed tools to the factory's decorated functions and analyzes them as registered tools. Mounted servers, stacked decorators and external factories keep the runtime discovery diagnostic. MultiServerMCPClient and ClientSession discovery stays partial. Six new cases in tests/test_mcp.py pass, along with all 619 tests. All 15 public scopes now complete with no new alerts. The other three evaluations are unchanged.
+
 
 ### Loop-built Deep Agents results were partial
 

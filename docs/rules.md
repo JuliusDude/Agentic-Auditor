@@ -118,7 +118,7 @@ In MCP server configurations, AGT007 checks credential names in `env`, paired or
 
 ### Python MCP registration
 
-Named FastMCP instances imported from mcp.server.fastmcp or fastmcp support direct tool decorators and add_tool registrations. These expose operations without establishing an agent input path. Runtime tool discovery through recognized MultiServerMCPClient or ClientSession instances remains partial. The scanner never starts or queries an MCP server.
+Named FastMCP instances imported from mcp.server.fastmcp or fastmcp support direct tool decorators and add_tool registrations. These expose operations without establishing an agent input path. Runtime tool discovery through recognized MultiServerMCPClient or ClientSession instances remains partial. `langchain.mcp.MCPAdapter(factory())` is resolved when `factory` is a local function with a fixed shape: it creates one FastMCP server, registers nested functions with a single `@server.tool` decorator and returns that server. `await adapter.list_tools()` then stands for exactly those functions, so an agent created with the list receives their capabilities and AGT006 paths. Any other factory, such as one that mounts servers, stacks decorators or is imported from an installed package, produces a runtime MCP tool discovery diagnostic. The scanner never starts or queries an MCP server.
 
 ## AGT008 · Broad MCP shell access (critical)
 

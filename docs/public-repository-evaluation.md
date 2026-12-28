@@ -147,3 +147,5 @@ The [separate historical comparison](../evaluation/patched_review.md) freezes 17
 
 Two untimed runs agreed. The Deep Agents scope now scans completely: the search tool's loop-built result is traced and no longer produces the partial diagnostic. Complete scopes rose from 13 to 14 of 15. Supported observations stay at 23 of 33, because `da-tool-result` is frozen as unsupported. The scope raised no new alerts and the labelled AGT004 positive still matches. The traced result reaches no risky tool on the same agent, so no AGT006 finding follows. The LangChain runtime MCP tool list remains the only partial scope.
 
+A second change resolves `MCPAdapter(files_server())` in the LangChain scope through the static FastMCP factory in `_servers.py`. That scope now completes with status 0, so all 15 scopes complete. Supported observations stay at 23 because `lc-dynamic-mcp` is frozen as unsupported. The resolved `delete_file` tool is a stub, so no alert appears and the `lc-approval` negative still holds. Two untimed runs agreed.
+

@@ -207,7 +207,7 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 
 - [x] 21.1 Resolve `self.` methods through visible base classes. Stop at the first unresolved base. Record the pinned inherited observations without changing the frozen protocol. Nine cases in tests/test_standalone.py and all 601 tests pass. All four evaluation outputs are identical.
 - [x] 21.2a Trace loop-built tool results. Model assignment-only loops, list mutations, try blocks whose branches all return, `chr(n)` join separators and the markdownify and html2text converters. The pinned Deep Agents scope now completes. Eleven cases in tests/test_tool_results.py and all 613 tests pass.
-- [ ] 21.2b Runtime MCP tool lists in the LangChain MCP scope.
+- [x] 21.2b Runtime MCP tool lists in the LangChain scope. Resolve `MCPAdapter` over a static local FastMCP factory, and keep a diagnostic for any other shape. Six cases in tests/test_mcp.py and all 619 tests pass. All 15 public scopes now complete.
 - [ ] 21.3 Decide how to label the AGT005 low-severity approval notices.
 
 ## Deferred decisions
@@ -219,6 +219,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 21.2b MCPAdapter. `evaluation.real --omit-timing` moved the langchain scope from status 2 to 0. Complete scopes went from 14 to 15, supported observations stayed at 23 and no unadjudicated alerts appeared. `evaluation.run all`, `evaluation.patched` and `evaluation.historical` were unchanged. A probe with `os.remove` in the server tool reported AGT005 once and linked AGT006 from fetched page text. 619 tests passed.
 
 - 21.2a Loop-built results. `evaluation.real --omit-timing` moved deepagents from status 2 to 1 with no diagnostics. Complete scopes went from 13 to 14 and supported observations stayed at 23. No unadjudicated alerts appeared and the result was identical across two runs. `evaluation.run all`, `evaluation.patched` and `evaluation.historical` were unchanged. 613 tests passed.
 

@@ -14,6 +14,18 @@ from .project import AmbiguousImport, ImportBinding, Module, ProjectIndex
 
 # Inheritance chains deeper than this are treated as unresolved.
 MAX_BASE_DEPTH = 8
+FASTMCP = {"mcp.server.fastmcp.FastMCP", "fastmcp.FastMCP"}
+MCP_ADAPTER = "langchain.mcp.MCPAdapter"
+
+
+class ResolvedTool(ast.expr):
+    """A tool function found statically behind a runtime tool list."""
+
+    _fields = ()
+
+    def __init__(self, owner, fn, site):
+        super().__init__(lineno=site.lineno, col_offset=site.col_offset)
+        self.owner, self.fn = owner, fn
 SDK_ENTRY_POINTS = {
     "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
@@ -59,6 +71,7 @@ class Scope:
     lists: dict = field(default_factory=dict)
     servers: set[str] = field(default_factory=set)
     mcp_clients: set[str] = field(default_factory=set)
+    mcp_tools: dict[str, tuple] = field(default_factory=dict)
     maps: dict[str, ast.Dict] = field(default_factory=dict)
     tool_nodes: dict[str, ast.Call] = field(default_factory=dict)
     graphs: dict[str, state_graph.Builder] = field(default_factory=dict)
@@ -93,7 +106,7 @@ class Scope:
                                      registered=agent.registered.copy())
                   for agent in self.agents.values()}
         graphs = {id(g): g.snapshot() for g in self.graphs.values()}
-        return Scope(servers=self.servers.copy(), mcp_clients=self.mcp_clients.copy(),
+        return Scope(servers=self.servers.copy(), mcp_clients=self.mcp_clients.copy(), mcp_tools=self.mcp_tools.copy(),
                      maps=self.maps.copy(), tool_nodes=self.tool_nodes.copy(),
                      graphs={n: graphs[id(g)] for n, g in self.graphs.items()},
                      aliases=self.aliases.copy(), fixed_maps=self.fixed_maps.copy(),
@@ -109,6 +122,7 @@ class Scope:
         self.classes.pop(name, None)
         self.servers.discard(name)
         self.mcp_clients.discard(name)
+        self.mcp_tools.pop(name, None)
         self.maps.pop(name, None)
         self.graphs.pop(name, None)
         self.tool_nodes.pop(name, None)
@@ -271,11 +285,54 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
 
     warned_loops = set()
 
+    def static_server_tools(call, scope):
+        """Tools of an in-process FastMCP server passed to MCPAdapter, or None.
+
+        Only a factory that creates one server, registers nested functions with a
+        single `@server.tool` decorator and returns that server is resolved.
+        """
+        if len(call.args) != 1 or call.keywords:
+            return None
+        factory = call.args[0]
+        if not isinstance(factory, ast.Call) or factory.args or factory.keywords:
+            return None
+        helper = scope.helper(factory.func, scope.functions, scope.imports, warn)
+        if helper is None:
+            return None
+        owner_scope, fn = helper
+        server, found = None, []
+        for stmt in fn.body:
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+                continue
+            if isinstance(stmt, (ast.Assign, ast.AnnAssign)) and server is None:
+                targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+                if (len(targets) == 1 and isinstance(targets[0], ast.Name) and isinstance(stmt.value, ast.Call)
+                        and owner_scope.imported_symbol(stmt.value.func) in FASTMCP):
+                    server = targets[0].id
+                    continue
+                return None
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and server is not None:
+                decorator = stmt.decorator_list[0] if len(stmt.decorator_list) == 1 else None
+                method = decorator.func if isinstance(decorator, ast.Call) else decorator
+                if not (isinstance(method, ast.Attribute) and method.attr == "tool"
+                        and isinstance(method.value, ast.Name) and method.value.id == server):
+                    return None
+                found.append(stmt)
+                continue
+            if isinstance(stmt, ast.Return) and isinstance(stmt.value, ast.Name) and stmt.value.id == server:
+                return tuple((owner_scope.module, tool) for tool in found)
+            return None
+        return None
+
     def register_tools(registration, value, scope, binding, target, deep_entry=False):
         adapter = binding.adapter
         for ref in registration.elts:
             owner = module
-            if isinstance(ref, ast.Name) and ref.id in scope.functions:
+            if isinstance(ref, ResolvedTool):
+                owner, fn, store = ref.owner, ref.fn, False
+                tool_scope = scope if owner is module else module_scope(owner, project)
+                local = set(local_transforms(owner.tree))
+            elif isinstance(ref, ast.Name) and ref.id in scope.functions:
                 fn, store = scope.functions[ref.id]
                 tool_scope = scope
                 local = {name for name, line in transforms.items() if line < value.lineno}
@@ -414,6 +471,19 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                             if child.agents.get(name) != scope.agents.get(name):
                                 warn(statement, f"conditional agent binding: {name}")
                 continue
+            if isinstance(statement, (ast.With, ast.AsyncWith)) and all(
+                    isinstance(item.context_expr, ast.Call)
+                    and scope.imported_symbol(item.context_expr.func) == MCP_ADAPTER for item in statement.items):
+                for item in statement.items:
+                    resolved = static_server_tools(item.context_expr, scope)
+                    if isinstance(item.optional_vars, ast.Name):
+                        scope.forget(item.optional_vars.id)
+                        if resolved is None:
+                            warn(item.context_expr, "runtime MCP tool discovery")
+                        else:
+                            scope.mcp_tools[item.optional_vars.id] = resolved
+                yield from visit(statement.body, scope, has_store)
+                continue
             if isinstance(statement, (ast.With, ast.AsyncWith)):
                 clients = [alias_for(item.context_expr, scope.aliases) for item in statement.items]
                 openers = [flows.is_page_opener(item.context_expr, scope.aliases) for item in statement.items]
@@ -478,6 +548,14 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                            or isinstance(value, ast.Name) and value.id in scope.servers):
                 scope.forget(target)
                 scope.servers.add(target)
+                continue
+            listed = value.value if isinstance(value, ast.Await) else None
+            if (target and isinstance(listed, ast.Call) and not listed.args and not listed.keywords
+                    and isinstance(listed.func, ast.Attribute) and listed.func.attr == "list_tools"
+                    and isinstance(listed.func.value, ast.Name) and listed.func.value.id in scope.mcp_tools):
+                found = scope.mcp_tools[listed.func.value.id]
+                scope.forget(target)
+                scope.lists[target] = ast.List(elts=[ResolvedTool(owner, fn, value) for owner, fn in found])
                 continue
             if target and symbol in {"langchain_mcp_adapters.client.MultiServerMCPClient", "mcp.ClientSession"}:
                 scope.forget(target)

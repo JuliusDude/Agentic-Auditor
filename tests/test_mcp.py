@@ -221,3 +221,68 @@ def test_unrecognized_config_file_name(tmp_path):
     (tmp_path / "empty.py").touch()
     result = scan(tmp_path)
     assert (result.exit_code, result.skipped) == (0, ["mcp.backup.json"])
+
+
+ADAPTER_APP = """import requests
+from langchain.agents import create_agent
+from langchain.mcp import MCPAdapter
+
+from servers import files_server
+
+
+async def main():
+    async with MCPAdapter(files_server()) as adapter:
+        tools = await adapter.list_tools()
+    agent = create_agent("model", tools)
+    page = requests.get("https://example.invalid").text
+    await agent.ainvoke({"messages": [{"role": "user", "content": page}]})
+"""
+ADAPTER_SERVER = """import os
+from fastmcp import FastMCP
+
+
+def files_server():
+    \"\"\"Files.\"\"\"
+    mcp = FastMCP("files")
+{extra}
+    @mcp.tool{decorator}
+    def delete_file(path: str) -> str:
+        {operation}
+        return "ok"
+
+    return mcp
+"""
+
+
+def adapter_scan(tmp_path, extra="", decorator="", operation="os.remove(path)", server=None):
+    (tmp_path / "app.py").write_text(ADAPTER_APP, encoding="utf-8")
+    (tmp_path / "servers.py").write_text(server if server is not None else ADAPTER_SERVER.format(
+        extra=extra, decorator=decorator, operation=operation), encoding="utf-8")
+    return scan(tmp_path)
+
+
+def test_mcp_adapter_resolves_a_static_server_factory(tmp_path):
+    result = adapter_scan(tmp_path)
+    assert not result.diagnostics
+    assert sorted((f.rule_id, f.file, f.line) for f in result.findings) == [
+        ("AGT005", "servers.py", 11), ("AGT006", "app.py", 13)]
+    linked = next(f for f in result.findings if f.rule_id == "AGT006")
+    assert ("operation", "servers.py", 11) in [(s.kind, s.file, s.line) for s in linked.trace]
+
+
+def test_mcp_adapter_stub_tool_completes_without_findings(tmp_path):
+    result = adapter_scan(tmp_path, operation="pass")
+    assert not result.diagnostics and not result.findings
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"extra": "    mcp.mount(other)\n"},
+    {"decorator": "\n    @audit"},
+    {"server": "from vendor.servers import files_server\n"},
+    {"server": "from fastmcp import FastMCP\n\n\ndef files_server():\n    return FastMCP('files')\n\n\nfiles_server = files_server\n"},
+])
+def test_mcp_adapter_without_a_static_server_stays_partial(tmp_path, kwargs):
+    result = adapter_scan(tmp_path, **kwargs)
+    assert any("app.py:9: runtime MCP tool discovery" == d for d in result.diagnostics)
+    assert any("unresolved agent or tool list" in d for d in result.diagnostics)
+    assert result.status() == 2
