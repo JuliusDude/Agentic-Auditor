@@ -1,6 +1,6 @@
 # Current plan
 
-Snapshot from the 2026-12-27 audit. `main` is at `61e9a50`, in sync with `origin/main`. All 478 tests pass and the frozen benchmarks match the README. Work through the steps in order. Each step lists the checks that must pass before it is done. Record finished items in [tracker.md](tracker.md) and issues in [bugs.md](bugs.md).
+Snapshot from the 2026-12-27 audit, refreshed 2026-12-28. Steps 1 to 3 are done: the `audit-follow-up` work (A1 to A9) is on `main` at `275e2f7` and all 580 tests pass. The frozen benchmarks still match the README. Work through the steps in order. Each step lists the checks that must pass before it is done. Record finished items in [tracker.md](tracker.md) and issues in [bugs.md](bugs.md).
 
 ## 1. Resolve the uncommitted AGT007 filter on `main`
 
@@ -25,7 +25,7 @@ The branch (`038f595`, one WIP commit) passes all tests and leaves every benchma
 - [x] 2.6 Read `.mcp.json` and `claude_desktop_config.json` as MCP configurations.
 - [x] 2.7 Scan `.yml`, `.yaml` and `.envrc` for credentials. Update the README list of scanned files and the skipped-path tests.
 - **Check for each item:** the full suite passes. `evaluation.run all`, `evaluation.real --omit-timing`, `evaluation.patched` and `evaluation.historical` produce identical output to `main`, or every change is a documented gain.
-- **Result:** done on branch `audit-follow-up` with one commit per item. All 543 tests pass, and all four evaluation outputs are identical to `main` after every item.
+- **Result:** done with one commit per item and now on `main`. All 543 tests passed after 2.7 and all 580 after 2.8. All four evaluation outputs are identical to the pre-audit `main` after every item.
 - [x] 2.8 (A9, found during 2.7) Report unquoted `KEY=value` and `export KEY=value` credentials in `.env`, `.env.*` and `.envrc`. detect-secrets only reports quoted values there. See [bugs.md](bugs.md#unquoted-env-values-were-not-reported). Check keyword names, `${NAME}` references, empty values, placeholders and allowlist pragmas, with and without `--strict-secrets`.
 
 ## 3. Changes from the branch to leave out
@@ -41,7 +41,7 @@ Each of these suppresses a real finding or guesses from a variable name. Do not 
 - Looser config validation for `send_functions` and `trusted_stores`.
 - The `localhost`, `127.0.0.1`, `ollama` and comment-line secret filters.
 
-After step 2 is merged, delete `review-improvements` or tag it for reference. Merging `audit-follow-up` into `main` and pushing are left for the maintainer.
+Step 2 is on `main`. `review-improvements` was tagged `archive/review-improvements` and the branch deleted.
 
 ## 4. Tracker section 20: product polish and release
 
