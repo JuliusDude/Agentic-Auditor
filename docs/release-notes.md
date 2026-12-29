@@ -1,5 +1,28 @@
 # Release notes
 
+## 0.1.1 (2026-12-29)
+
+Coverage fixes from the post-release open issues (tracker section 21). No rule or output format changed.
+
+### Changes
+
+- **Inherited tool methods.** `self.method(...)` calls in standalone tools resolve through base classes visible in the scan, in the same module or through local imports. A visible base method that returns a fixed path no longer produces an AGT003 false positive. Unresolved bases keep the conservative pass-through.
+- **Loop-built tool results.** Tool-result tracing follows assignment-only `for` loops, list appends, `try` blocks whose branches all return, `chr(n)` join separators, and `markdownify` and `html2text`. Loops it cannot model still produce a partial diagnostic in Deep Agents tools.
+- **MCPAdapter tool lists.** `langchain.mcp.MCPAdapter(factory())` resolves when the factory builds a FastMCP server with statically decorated tools. Any other factory shape keeps the runtime-discovery diagnostic.
+
+### Verified results
+
+| Check | Result |
+| --- | --- |
+| Local regression suite | 619 passed |
+| Public repositories | 23 of 33 observations supported. All 15 scans now complete, up from 13. No new alerts. |
+| Synthetic, patched and historical benchmarks | Unchanged from 0.1.0. The AGT005 notice labels stay frozen at 123 of 126 by maintainer decision. |
+| Hosted CI | Ten-job matrix and scan workflow passed on the release commit |
+
+### Known limits
+
+The 0.1.0 limits still apply, except that inherited resolvers, loop-built Deep Agents results and the LangChain MCPAdapter example are no longer partial. Client-based MCP discovery (`MultiServerMCPClient`, `ClientSession`) stays partial. A post-release audit confirmed further detection gaps, including unrecognized registration styles and skipped code locations. Those are scheduled after this release.
+
 ## 0.1.0 (2026-12-28)
 
 First versioned release of Agentic Auditor, an offline static scanner for Python AI agents. It reads source and configuration without importing or running the scanned project and reports how model-controlled input and external content reach privileged operations.

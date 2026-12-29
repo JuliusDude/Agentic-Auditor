@@ -14,7 +14,7 @@ In this example, a tool receives a command, unpacks it into a variable and passe
 
 **A clean scan cannot establish that code is safe.** Check skipped paths, diagnostics and the [supported patterns](docs/rules.md). Dynamic calls and unfamiliar frameworks can hide operations.
 
-[Release notes 0.1.0](docs/release-notes.md) · [Product pitch deck](docs/agentic-auditor-pitch.pptx) · [Architecture](docs/internal/IMPLEMENTATION_PLAN.md#release-architecture) · [Release validation](docs/release-validation.md#sections-10-and-11)
+[Release notes](docs/release-notes.md) · [Product pitch deck](docs/agentic-auditor-pitch.pptx) · [Architecture](docs/internal/IMPLEMENTATION_PLAN.md#release-architecture) · [Release validation](docs/release-validation.md#sections-10-and-11)
 
 ## Rule coverage
 
