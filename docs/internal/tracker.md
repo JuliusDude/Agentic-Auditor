@@ -210,6 +210,27 @@ Inserted before section 20. Details, checks and excluded changes are in the [cur
 - [x] 21.2b Runtime MCP tool lists in the LangChain scope. Resolve `MCPAdapter` over a static local FastMCP factory, and keep a diagnostic for any other shape. Six cases in tests/test_mcp.py and all 619 tests pass. All 15 public scopes now complete.
 - [x] 21.3 Decide how to label the AGT005 low-severity approval notices. Maintainer decision (2026-12-29): keep the frozen labels and report 123 of 126, with the three notices documented as intended.
 
+## 22. Silent passes from the post-release audit
+
+From the 2026-12-29 weakness audit, re-verified with isolated probe agents on 0.1.1. Each confirmed gap returned `Complete` and exit 0. Order: turn silent passes into diagnostics first, then add coverage. Each item needs the probe as a positive test and a lookalike negative control. All four evaluation outputs must stay identical or the change must be documented.
+
+Review corrections: aiohttp `ClientSession` context-manager requests are already reported (AGT004), so they need no work. `pickle.Unpickler(open(arg))` is reported as AGT003 only. A warning for every skipped directory that contains `.py` files would make nearly every scan partial because `.venv` and caches are skipped, so 22.3 limits it to code-like skips.
+
+- [ ] 22.1 Report recognized but unsupported registration as a partial diagnostic: LangGraph `create_react_agent`, `bind_tools`, `StructuredTool.from_function`, CrewAI and smolagents `@tool`, smolagents `CodeAgent`, LlamaIndex `FunctionTool.from_defaults` and AutoGen `register_function`. Reuse the SDK entry point mechanism from BUG-007.
+- [ ] 22.2 Warn "tool defined, registration not recognized" for an `@tool` function that no recognized registration uses, matching the standalone `BaseTool` treatment. Check a registered control stays complete.
+- [ ] 22.3 Scan `.pyw` files and the code cells of `.ipynb` notebooks. Give `build/` and `dist/` skips containing Python files a partial diagnostic. Keep environment and cache directories silent.
+- [ ] 22.4 Merge `for` and `while` paths in operation analysis so a value tainted late in the body reaches earlier operations (`auditor/detectors/operations.py`).
+- [ ] 22.5 Merge `try`, `except`, `else` and `finally` assignments conservatively, as branches are.
+- [ ] 22.6 Follow nested functions, lambdas bound to names, methods of local classes and `getattr(module, "literal")`. Give module globals written by a tool a partial diagnostic.
+- [ ] 22.7 Add AGT001 sinks: `asyncio.create_subprocess_exec`, `os.exec*`, `os.posix_spawn*`, `runpy.run_path`/`run_module`, `importlib.import_module`, `__import__`, `pickle.Unpickler`, `torch.load` without `weights_only=True`, and model-controlled `env` in subprocess calls.
+- [ ] 22.8 Add AGT004 sinks: `urllib3` requests, `socket.create_connection`, Playwright `page.goto` and Selenium `driver.get`.
+- [ ] 22.9 Add AGT003 sinks: archive `extractall` targets and members, `shutil.move`, `os.chmod`, `aiofiles.open` and subprocess `cwd`.
+- [ ] 22.10 Add AGT002 for `pandas.read_sql`, `read_sql_query` and SQLAlchemy `text()` built from input.
+- [ ] 22.11 Read credentials from `.json`, `.toml`, `.ini` and notebook cells. Read Windsurf `mcp_config.json`.
+- [ ] 22.12 Extend MCP rules: home and user directory roots for AGT009, Docker bind mounts of `/` or a drive root, and other recognized shell servers with wildcard command lists for AGT008.
+- [ ] 22.13 Pass `--strict-secrets` in this repository's own scan workflow.
+- [ ] 22.14 Scanner hardening: open files with no-follow semantics, or re-check after open to close the `lstat`/open race. Skip files with more than one hard link. Add a total file-count limit with a diagnostic. Replace the private detect-secrets `_process_line_based_plugins` call, or pin and test it explicitly.
+
 ## Deferred decisions
 
 Review these items after the core milestones or when the user prioritizes one. If an item is selected, split it into separately testable checklist items first.
