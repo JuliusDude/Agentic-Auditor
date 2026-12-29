@@ -222,6 +222,12 @@ def classify(name: str, receiver: Value, args: list[Value],
     return None
 
 
+# Each nested loop doubles the passes over its body; deeper nesting gets one pass and a diagnostic.
+MAX_LOOP_DEPTH = 4
+# Silent passes allowed for loop-carried values to settle.
+MAX_LOOP_PASSES = 8
+
+
 class Parameters(ast.NodeVisitor):
     """Forward propagation with isolated bindings for each helper call."""
 
@@ -241,6 +247,7 @@ class Parameters(ast.NodeVisitor):
         self.matches = []
         self.approval_calls = []
         self.returns = []
+        self.loop_depth = 0
         args = fn.args
         positional = args.posonlyargs + args.args
         context = positional[0] if context_first and positional else None
@@ -438,24 +445,92 @@ class Parameters(ast.NodeVisitor):
         iterable = self.visit(node.iter)
         values, aliases, imports, helpers = (self.values.copy(), self.aliases.copy(),
                                              self.imports.copy(), self.helpers.copy())
-        if isinstance(node.target, ast.Name) and iterable.search is not None and iterable.search[0] == "results":
-            item = Value(search=("result", iterable.search[1]))
-            self.assign(node.target.id, None, item)
-        else:
-            self.bind_target(node.target, iterable)
-        for stmt in node.body:
+        def bind():
+            # Every iteration starts by rebinding the loop target.
+            if isinstance(node.target, ast.Name) and iterable.search is not None and iterable.search[0] == "results":
+                self.assign(node.target.id, None, Value(search=("result", iterable.search[1])))
+            else:
+                self.bind_target(node.target, iterable)
+        bind()
+        self.loop_body(node.body, (values, aliases, imports, helpers), start=bind)
+        for stmt in node.orelse:
             self.visit(stmt)
+        return UNKNOWN
+
+    visit_AsyncFor = visit_For
+
+    def visit_While(self, node):
+        self.visit(node.test)
+        entry = (self.values.copy(), self.aliases.copy(), self.imports.copy(), self.helpers.copy())
+        self.loop_body(node.body, entry, test=node.test)
+        for stmt in node.orelse:
+            self.visit(stmt)
+        return UNKNOWN
+
+    def merge_loop(self, entry):
+        """Keep values that could hold on entry or after the body ran."""
+        values, aliases, imports, helpers = entry
         for name in self.values.keys() | values.keys():
             before, after = values.get(name, UNKNOWN), self.values.get(name, UNKNOWN)
             self.values[name] = before if before == after else combine([before, after])
         self.aliases = {name: value for name, value in self.aliases.items() if aliases.get(name) == value}
         self.imports = {name: value for name, value in self.imports.items() if imports.get(name) == value}
         self.helpers = {name: value for name, value in self.helpers.items() if helpers.get(name) == value}
-        for stmt in node.orelse:
-            self.visit(stmt)
-        return UNKNOWN
 
-    visit_AsyncFor = visit_For
+    def loop_body(self, body, entry, test=None, start=None):
+        """Visit a loop body until values from one iteration reach the next.
+
+        Loops nested deeper than MAX_LOOP_DEPTH get a single pass and a diagnostic.
+        """
+        if self.loop_depth >= MAX_LOOP_DEPTH:
+            self.warn(body[0], "loop nesting limit reached", self.scope.file)
+            for stmt in body:
+                self.visit(stmt)
+            self.merge_loop(entry)
+            return
+        self.loop_depth += 1
+        try:
+            self.two_passes(body, entry, test, start)
+        finally:
+            self.loop_depth -= 1
+
+    def two_passes(self, body, entry, test, start):
+        """Repeat silent passes until the iteration state is stable, then record once.
+
+        Silent passes discard their matches, approvals, returns, warnings and
+        helper budget. Each starts from the merge of the entry state and the
+        previous pass, so values only grow and a chain of assignments one
+        iteration apart settles within its length.
+        """
+        marks = (len(self.matches), len(self.approval_calls), len(self.returns))
+        warn, spent = self.warn, self.budget[0]
+        stable = False
+        for _ in range(MAX_LOOP_PASSES):
+            before = self.values.copy()
+            self.warn = lambda *args, **kwargs: None
+            try:
+                for stmt in body:
+                    self.visit(stmt)
+            finally:
+                self.warn = warn
+                self.budget[0] = spent
+                del self.matches[marks[0]:]
+                del self.approval_calls[marks[1]:]
+                del self.returns[marks[2]:]
+            self.merge_loop(entry)
+            if test is not None:
+                self.visit(test)
+            if start is not None:
+                start()
+            entry = (self.values.copy(), self.aliases.copy(), self.imports.copy(), self.helpers.copy())
+            if self.values == before:
+                stable = True
+                break
+        if not stable:
+            self.warn(body[0], "loop analysis limit reached", self.scope.file)
+        for stmt in body:
+            self.visit(stmt)
+        self.merge_loop(entry)
 
     def bind_target(self, target, value, expr=None):
         for item, _ in unpack(target, None):
