@@ -59,3 +59,47 @@ def test_controls_stay_complete(tmp_path, files):
     result = scan(tmp_path)
     assert not any("unsupported tool registration" in d for d in result.diagnostics)
     assert result.status() in (0, 1)
+
+
+# Section 22.2: decorated tools that no recognized registration uses.
+TOOL = "import os\nfrom langchain_core.tools import tool\n\n\n@tool\ndef t(arg: str):\n    {body}\n"
+
+
+def write(tmp_path, files):
+    for name, text in files.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    return scan(tmp_path)
+
+
+def test_unregistered_tool_is_inspected(tmp_path):
+    result = write(tmp_path, {"tools.py": TOOL.format(body="os.system(arg)")})
+    finding, = result.findings
+    assert (finding.rule_id, finding.file, finding.line, result.status()) == ("AGT001", "tools.py", 7, 1)
+    assert finding.evidence == "Unregistered tool t: Command or code execution"
+    assert "Agent registration is unconfirmed." in finding.explanation
+    assert [step.kind for step in finding.trace] == ["tool_definition", "parameter", "operation"]
+    assert finding.suggested_fix is None
+
+
+def test_harmless_unregistered_tool_stays_clean(tmp_path):
+    result = write(tmp_path, {"tools.py": TOOL.format(body="return arg.upper()")})
+    assert result.status() == 0 and not result.findings
+
+
+def test_registration_in_another_file_is_not_reported_twice(tmp_path):
+    result = write(tmp_path, {
+        "tools.py": TOOL.format(body="os.system(arg)"),
+        "agent.py": "from langchain.agents import create_agent\nfrom tools import t\n\nagent = create_agent('m', tools=[t])\n",
+    })
+    finding, = result.findings
+    assert finding.evidence.startswith("Registered tool:")
+
+
+def test_unregistered_openai_tool(tmp_path):
+    result = write(tmp_path, {"tools.py": "import os\nfrom agents import function_tool\n\n\n@function_tool\ndef t(arg: str):\n    os.system(arg)\n"})
+    assert [f.evidence for f in result.findings] == ["Unregistered tool t: Command or code execution"]
+
+
+def test_undecorated_function_is_not_a_tool(tmp_path):
+    result = write(tmp_path, {"helpers.py": "import os\n\n\ndef t(arg: str):\n    os.system(arg)\n"})
+    assert not result.findings

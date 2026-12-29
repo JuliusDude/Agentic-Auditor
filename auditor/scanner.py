@@ -4,7 +4,7 @@ from json import JSONDecodeError
 from collections.abc import Iterable
 from pathlib import Path, PureWindowsPath
 
-from .analysis import analyze
+from .analysis import analyze, unregistered_findings
 from .detectors import mcp, secrets
 from .finding import Finding, ScanResult
 from .project import ProjectIndex
@@ -67,5 +67,9 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
             findings.update(analyze(module.file, module.tree, module.source, result.diagnostics, project))
         except (RecursionError, ValueError, OverflowError):
             result.diagnostics.append(f"{module.file}: unsupported Python input")
+    try:
+        findings.update(unregistered_findings(project, result.diagnostics))
+    except (RecursionError, ValueError, OverflowError):
+        result.diagnostics.append("unregistered tool analysis failed")
     result.findings = sorted(findings, key=Finding.sort_key)
     return result

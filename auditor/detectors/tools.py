@@ -148,10 +148,11 @@ def standalone_findings(cls, scope, warn, local):
                 yield finding(scope.file, cap, None, fn, scope.aliases, standalone=cls)
 
 
-def finding(file: str, capability: Capability, source: str | None, fn, aliases, *, standalone=None) -> Finding:
+def finding(file: str, capability: Capability, source: str | None, fn, aliases, *, standalone=None,
+            unregistered=False) -> Finding:
     line = capability.operation
     risk = capability.risk
-    if standalone or capability.via or capability.sources:
+    if standalone or unregistered or capability.via or capability.sources:
         preview = None
     elif risk == SEND:
         preview = approval_preview(file, source, line) if capability.preview else None
@@ -171,6 +172,10 @@ def finding(file: str, capability: Capability, source: str | None, fn, aliases, 
         evidence = f"Standalone tool {method}: {risk.label}"
         explanation = f"{explanation} Agent registration is unconfirmed."
         trace = (Step("tool_definition", file, fn.lineno, method),) + trace
+    elif unregistered:
+        evidence = f"Unregistered tool {fn.name}: {risk.label}"
+        explanation = f"{explanation} Agent registration is unconfirmed."
+        trace = (Step("tool_definition", file, fn.lineno, fn.name),) + trace
     if trace:
         trace += (Step("operation", capability.file or file, line, risk.label),)
     return Finding(

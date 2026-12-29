@@ -78,7 +78,8 @@ def test_withhold_preview_when_source_contains_a_secret(tmp_path):
 
 
 @pytest.mark.parametrize(("before", "after", "expected"), [
-    ("tools=[send_email]", "tools=[]", []),
+    # An unregistered tool keeps its own AGT005 finding (section 22.2).
+    ("tools=[send_email]", "tools=[]", ["AGT005"]),
     ("{page}", "literal", ["AGT005"]),
     ("    message =", "    page = 'constant'\n    message =", ["AGT005"]),
     ("{page}", "<data>{page}</data>", ["AGT005", "AGT006"]),

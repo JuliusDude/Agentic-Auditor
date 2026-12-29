@@ -22,7 +22,7 @@ def test_openai_decorator(expression, aliases, expected):
     "from agents import function_tool as expose",
     "from agents.decorators import tool as expose",
 ])
-def test_only_explicit_tools_are_inspected(tmp_path, binding):
+def test_unregistered_tools_are_inspected_without_ownership(tmp_path, binding):
     source = f"""from agents import Agent as Bot
 {binding}
 @expose
@@ -35,7 +35,11 @@ b = Bot(name='b')
     (tmp_path / "agent.py").write_text(source)
     result = scan(tmp_path)
     assert result.diagnostics == []
-    assert [(f.rule_id, f.line) for f in result.findings] == [("AGT003", 4)]
+    assert [(f.rule_id, f.line) for f in result.findings] == [("AGT005", 6), ("AGT003", 4)]
+    unused, read = result.findings
+    assert unused.evidence.startswith("Unregistered tool unused:")
+    assert read.evidence.startswith("Registered tool:")
+    assert not any(f.rule_id == "AGT006" for f in result.findings)
 
 
 def test_unknown_decorator_is_partial(tmp_path):

@@ -262,6 +262,28 @@ def module_scope(module: Module, project: ProjectIndex | None) -> Scope:
     return scope
 
 
+def unregistered_findings(project: ProjectIndex, diagnostics: list[str]):
+    """Inspect decorated tools that no recognized registration used.
+
+    Like standalone BaseTool classes, these are analyzed with registration
+    marked unconfirmed, so a risky tool body cannot pass silently.
+    """
+    seen = set()
+    for module, fn in project.tool_definitions:
+        if id(fn) in project.registered or id(fn) in seen:
+            continue
+        seen.add(id(fn))
+        scope = module_scope(module, project)
+
+        def warn(node, reason, diagnostic_file=None, file=module.file):
+            diagnostics.append(f"{diagnostic_file or file}:{node.lineno}: {reason}")
+
+        local = set(local_transforms(module.tree))
+        for cap in tools.inspect_tool(fn, fn.lineno, False, scope, warn, local, file=module.file):
+            if not cap.guarded or cap.risk.severity == "low":
+                yield tools.finding(module.file, cap, None, fn, scope.aliases, unregistered=True)
+
+
 def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[str],
             project: ProjectIndex | None = None):
     transforms = local_transforms(tree)
@@ -385,6 +407,8 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 if len(decorators) != 1 or not adapter.is_tool_decorator(decorators[0], tool_scope.aliases):
                     warn(ref, "unsupported OpenAI tool decorator")
                     continue
+            if project is not None:
+                project.registered.add(id(fn))
             caps = tools.inspect_tool(fn, value.lineno, store, tool_scope, warn,
                                       local, file=owner.file, registration_file=file)
             if deep_entry and fn not in warned_loops:
@@ -537,6 +561,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                     continue
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 yield from register_decorated(statement, scope, has_store)
+                if project is not None and any(
+                        adapter.is_tool_decorator(decorator, scope.aliases)
+                        for adapter in (LANGCHAIN, OPENAI) for decorator in statement.decorator_list):
+                    project.tool_definitions.append((module, statement))
                 scope.forget(statement.name)
                 scope.functions[statement.name] = (statement, has_store)
                 # Function bodies are analyzed independently. A registration inside

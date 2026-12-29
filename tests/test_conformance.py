@@ -23,14 +23,16 @@ class Scenario:
 
 
 READ = Expected("AGT003", "tools.py", 3, ("parameter", "operation"))
+# Section 22.2: a decorated tool no recognized registration uses is inspected on its own.
+UNREGISTERED = Expected("AGT003", "tools.py", 3, ("tool_definition", "parameter", "operation"))
 FLOW = Expected("AGT006", "agent.py", 6, ("source", "message", "invoke", "registration", "operation"))
 CASES = (
     Scenario("imported-alias", ("register", "other", "send"), (READ, FLOW), 1),
     Scenario("async", ("register", "other", "await"), (READ, FLOW), 1),
     Scenario("isolated", ("register", "other", "send-other"), (READ,), 1),
     Scenario("reassigned", ("register", "reset", "send"), (READ,), 1),
-    Scenario("mutated", ("list", "append", "register-list"), (), 2, "unresolved agent or tool list"),
-    Scenario("no-tools", ("reset", "other", "send"), (), 0),
+    Scenario("mutated", ("list", "append", "register-list"), (UNREGISTERED,), 2, "unresolved agent or tool list"),
+    Scenario("no-tools", ("reset", "other", "send"), (UNREGISTERED,), 1),
 )
 
 
