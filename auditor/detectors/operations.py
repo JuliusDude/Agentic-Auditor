@@ -633,6 +633,48 @@ class Parameters(ast.NodeVisitor):
             self.values[name] = a if a == b else combine([a, b])
         return UNKNOWN
 
+    def snapshot(self):
+        return self.values.copy(), self.aliases.copy(), self.imports.copy(), self.helpers.copy()
+
+    def join(self, states):
+        """Union values and keep only bindings that agree across all states."""
+        names = set().union(*(state[0].keys() for state in states))
+        self.values = {}
+        for name in names:
+            options = [state[0].get(name, UNKNOWN) for state in states]
+            self.values[name] = options[0] if all(o == options[0] for o in options) else combine(options)
+        tables = []
+        for index in (1, 2, 3):
+            first = states[0][index]
+            tables.append({k: v for k, v in first.items() if all(s[index].get(k) == v for s in states[1:])})
+        self.aliases, self.imports, self.helpers = tables
+
+    def visit_Try(self, node):
+        # A handler can start after any prefix of the try body.
+        prefixes = [self.snapshot()]
+        for statement in node.body:
+            self.visit(statement)
+            prefixes.append(self.snapshot())
+        for statement in node.orelse:
+            self.visit(statement)
+        outcomes = [self.snapshot()]
+        for handler in node.handlers:
+            self.join(prefixes)
+            if handler.type is not None:
+                self.visit(handler.type)
+            if handler.name:
+                self.assign(handler.name, None, UNKNOWN)
+            for statement in handler.body:
+                self.visit(statement)
+            if not (handler.body and isinstance(handler.body[-1], (ast.Raise, ast.Return))):
+                outcomes.append(self.snapshot())
+        self.join(outcomes)
+        for statement in node.finalbody:
+            self.visit(statement)
+        return UNKNOWN
+
+    visit_TryStar = visit_Try
+
     def visit_AugAssign(self, node):
         value = self.generic_visit(node)
         if isinstance(node.target, ast.Name):

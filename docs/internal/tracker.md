@@ -220,7 +220,7 @@ Review corrections: aiohttp `ClientSession` context-manager requests are already
 - [x] 22.2 Warn "tool defined, registration not recognized" for an `@tool` function that no recognized registration uses, matching the standalone `BaseTool` treatment. Check a registered control stays complete. Done as standalone analysis instead of a bare warning: unregistered decorated tools are inspected and reported as `Unregistered tool` with registration unconfirmed. This matches standalone `BaseTool`. Seven updated tests (conformance `mutated` and `no-tools`, OpenAI ownership, and `tools=[]` path matching) and five new cases pass. All 639 tests pass.
 - [x] 22.3 Scan `.pyw` files and the code cells of `.ipynb` notebooks. Give `build/` and `dist/` skips containing Python files a partial diagnostic. Keep environment and cache directories silent. Done. auditor/notebook.py extracts nbformat 4 code cells; notebooks are not importable and invalid ones are partial. Notebook code cells also get the Python credential checks, which covers the notebook part of 22.11. `build` and `dist` with Python inside give a diagnostic naming `--include-dir`, and environment and cache directories stay silent. One updated test (`test_skipped_paths_and_override`) and seventeen new cases pass, 655 passed in total.
 - [x] 22.4 Merge `for` and `while` paths in operation analysis so a value tainted late in the body reaches earlier operations (`auditor/detectors/operations.py`). Done with a bounded fixpoint: silent passes discard matches, approvals, returns, warnings and budget until the state settles, then one recording pass runs. The loop target is rebound each pass, which keeps the Tavily search-result marker that a first draft lost. Depth above four or more than eight passes gives a diagnostic. Twelve cases in tests/test_loop_flow.py and all 667 tests pass.
-- [ ] 22.5 Merge `try`, `except`, `else` and `finally` assignments conservatively, as branches are.
+- [x] 22.5 Merge `try`, `except`, `else` and `finally` assignments conservatively, as branches are. Done. `visit_Try` and `visit_TryStar` join the prefix states for handlers and join the outcomes afterwards. Nine cases in tests/test_loop_flow.py and all 676 tests pass.
 - [ ] 22.6 Follow nested functions, lambdas bound to names, methods of local classes and `getattr(module, "literal")`. Give module globals written by a tool a partial diagnostic.
 - [ ] 22.7 Add AGT001 sinks: `asyncio.create_subprocess_exec`, `os.exec*`, `os.posix_spawn*`, `runpy.run_path`/`run_module`, `importlib.import_module`, `__import__`, `pickle.Unpickler`, `torch.load` without `weights_only=True`, and model-controlled `env` in subprocess calls.
 - [ ] 22.8 Add AGT004 sinks: `urllib3` requests, `socket.create_connection`, Playwright `page.goto` and Selenium `driver.get`.
@@ -240,6 +240,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 22.5 Try statements. The audit probe reports AGT001. All four evaluation outputs are identical to 22.3. 676 tests passed.
 
 - 22.4 Loops. Both audit probes report AGT001. A first draft merged the loop target between passes and lost the search-result marker, so the pinned deepagents AGT004 became FN. Rebinding the target each pass restored it. Final outputs of all four evaluations are identical to 22.3. 667 tests passed.
 

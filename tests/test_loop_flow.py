@@ -58,3 +58,59 @@ def test_nesting_limit_is_partial(tmp_path):
     result, found = findings(tmp_path, body)
     assert any("loop nesting limit reached" in d for d in result.diagnostics)
     assert result.status() == 2
+
+
+# Section 22.5: try, except, else and finally.
+@pytest.mark.parametrize("body", [
+    """try:
+    x = arg
+except Exception:
+    x = 'ls'
+os.system(x)""",
+    """x = 'ls'
+try:
+    x = arg
+    x = 'pwd'
+except ValueError:
+    os.system(x)""",
+    """x = 'ls'
+try:
+    pass
+except Exception:
+    x = arg
+os.system(x)""",
+    """x = 'ls'
+try:
+    y = 1
+except Exception:
+    pass
+else:
+    x = arg
+os.system(x)""",
+    """x = 'ls'
+try:
+    x = arg
+finally:
+    os.system(x)""",
+    """try:
+    x = arg
+except* ValueError:
+    x = 'ls'
+os.system(x)""",
+])
+def test_try_paths_keep_input(tmp_path, body):
+    # The tool body starts on line 8.
+    line = 8 + next(i for i, text in enumerate(body.splitlines()) if "os.system" in text)
+    result, found = findings(tmp_path, body)
+    assert not result.diagnostics
+    assert found == [("AGT001", line)]
+
+
+@pytest.mark.parametrize("body", [
+    "try:\n    x = 'ls'\nexcept Exception:\n    x = 'pwd'\nos.system(x)",
+    "x = 'ls'\ntry:\n    y = 1\nexcept Exception:\n    x = arg\n    raise\nos.system(x)",
+    "try:\n    pass\nexcept Exception as error:\n    os.system(error)",
+])
+def test_try_controls(tmp_path, body):
+    result, found = findings(tmp_path, body)
+    assert not result.diagnostics and found == []
