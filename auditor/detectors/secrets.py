@@ -1,6 +1,8 @@
 import ast
 import re
 
+from ..notebook import is_python
+
 from ..finding import Finding
 
 
@@ -81,7 +83,7 @@ def detect(file: str, source: str, *, strict=False) -> list[Finding]:
 
     # Mask only a whole placeholder literal. A second value on the same
     # physical line must still reach the line-based plugins.
-    screened = TUTORIAL_LITERAL.sub("''", source) if file.lower().endswith(".py") else source
+    screened = TUTORIAL_LITERAL.sub("''", source) if is_python(file) else source
     with default_settings() as settings:
         settings.disable_filters("detect_secrets.filters.common.is_ignored_due_to_verification_policies")
         if strict:
@@ -90,7 +92,7 @@ def detect(file: str, source: str, *, strict=False) -> list[Finding]:
             lines=list(enumerate(screened.splitlines(), 1)), filename=file,
         )
         lines = {match.line_number for match in matches}
-    if file.lower().endswith(".py"):
+    if is_python(file):
         lines.update(python_credential_lines(source))
     if is_env_file(file):
         lines.update(env_credential_lines(file, source, strict=strict))

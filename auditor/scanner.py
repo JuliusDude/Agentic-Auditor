@@ -7,6 +7,7 @@ from pathlib import Path, PureWindowsPath
 from .analysis import analyze, unregistered_findings
 from .detectors import mcp, secrets
 from .finding import Finding, ScanResult
+from .notebook import is_python
 from .project import ProjectIndex
 from .walker import MCP_CONFIGS, sources
 
@@ -53,7 +54,7 @@ def scan(root: Path, *, max_bytes: int = 1024 * 1024, source_roots: Iterable[str
                 result.diagnostics.append(f"{file}:{error.lineno}: invalid MCP JSON")
             except (ValueError, RecursionError):
                 result.diagnostics.append(f"{file}: invalid or ambiguous MCP JSON")
-        if not file.lower().endswith(".py"):
+        if not is_python(file):
             continue
         try:
             tree = ast.parse(text, filename=file)

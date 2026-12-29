@@ -218,7 +218,7 @@ Review corrections: aiohttp `ClientSession` context-manager requests are already
 
 - [x] 22.1 Report recognized but unsupported registration as a partial diagnostic: LangGraph `create_react_agent`, `bind_tools`, `StructuredTool.from_function`, CrewAI and smolagents `@tool`, smolagents `CodeAgent`, LlamaIndex `FunctionTool.from_defaults` and AutoGen `register_function`. Reuse the SDK entry point mechanism from BUG-007. Done: 17 call symbols, 3 decorator symbols and `.bind_tools`. Fifteen tests in tests/test_unsupported_registration.py pass, including local-module lookalikes. The smolagents public scope is now honestly partial. The dispatch-dict probe has no recognizable framework marker and moves to 22.2's unregistered-tool check where it applies.
 - [x] 22.2 Warn "tool defined, registration not recognized" for an `@tool` function that no recognized registration uses, matching the standalone `BaseTool` treatment. Check a registered control stays complete. Done as standalone analysis instead of a bare warning: unregistered decorated tools are inspected and reported as `Unregistered tool` with registration unconfirmed. This matches standalone `BaseTool`. Seven updated tests (conformance `mutated` and `no-tools`, OpenAI ownership, and `tools=[]` path matching) and five new cases pass. All 639 tests pass.
-- [ ] 22.3 Scan `.pyw` files and the code cells of `.ipynb` notebooks. Give `build/` and `dist/` skips containing Python files a partial diagnostic. Keep environment and cache directories silent.
+- [x] 22.3 Scan `.pyw` files and the code cells of `.ipynb` notebooks. Give `build/` and `dist/` skips containing Python files a partial diagnostic. Keep environment and cache directories silent. Done. auditor/notebook.py extracts nbformat 4 code cells; notebooks are not importable and invalid ones are partial. Notebook code cells also get the Python credential checks, which covers the notebook part of 22.11. `build` and `dist` with Python inside give a diagnostic naming `--include-dir`, and environment and cache directories stay silent. One updated test (`test_skipped_paths_and_override`) and seventeen new cases pass, 655 passed in total.
 - [ ] 22.4 Merge `for` and `while` paths in operation analysis so a value tainted late in the body reaches earlier operations (`auditor/detectors/operations.py`).
 - [ ] 22.5 Merge `try`, `except`, `else` and `finally` assignments conservatively, as branches are.
 - [ ] 22.6 Follow nested functions, lambdas bound to names, methods of local classes and `getattr(module, "literal")`. Give module globals written by a tool a partial diagnostic.
@@ -240,6 +240,8 @@ Sections 8 and 9 delivered the OpenAI adapter and static MCP configuration check
 - [ ] Decide whether optional LLM-assisted fix suggestions or additional fixture-only verification belong in a later release.
 
 ## Verification log
+
+- 22.3 Skipped code. The `build`, `dist`, `.ipynb` and `.pyw` audit probes now give status 2, 2, 1 and 1. `--include-dir build` reports the tool. All four evaluation outputs are unchanged from 22.2: no pinned scope has build output or notebooks.
 
 - 22.2 Unregistered tools. The audit probe now reports AGT001. A cross-file registered tool is reported once as registered. All four evaluation outputs are unchanged from 22.1: the pinned scopes have no unregistered risky tools. 639 tests passed.
 

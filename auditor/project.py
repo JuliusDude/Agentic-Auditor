@@ -34,6 +34,8 @@ class Module:
     @property
     def names(self) -> tuple[str, ...]:
         path = PurePosixPath(self.file)
+        if path.suffix.lower() == ".ipynb":
+            return ()  # Notebooks are not importable modules.
         parts = path.parent.parts if path.name == "__init__.py" else path.with_suffix("").parts
         prefixes = [(), *self.source_roots]
         names = (parts[len(prefix):] for prefix in prefixes if parts[:len(prefix)] == prefix)

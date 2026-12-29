@@ -103,8 +103,11 @@ def test_skipped_paths_and_override(tmp_path, capsys):
     folder.mkdir()
     probe(folder, "os.system(cmd)")
     (tmp_path / "empty.py").touch()
-    assert main(["scan", str(tmp_path)]) == 0
-    assert "Skipped: build" in capsys.readouterr().out
+    # Section 22.3: skipped code directories with Python make the scan partial.
+    assert main(["scan", str(tmp_path)]) == 2
+    out = capsys.readouterr().out
+    assert "Skipped: build" in out
+    assert "build: skipped directory contains Python files (use --include-dir build)" in out
     assert main(["scan", str(tmp_path), "--include-dir", "build"]) == 1
     assert "AGT001" in capsys.readouterr().out
 
