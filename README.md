@@ -103,7 +103,7 @@ From the checkout, run the hand-labelled Python examples through the offline sca
 uv run --offline python -m evaluation.run all
 ```
 
-The scanner matched 123 of 126 original synthetic labels. Three guarded sends now produce low-severity AGT005 notices. See the [additional tutorial checks](docs/evaluation.md#review-controls). The [public review](docs/public-repository-evaluation.md#section-21-loop-built-result-recheck) covers 23 of 33 observations across 15 selected repository scopes. Since section 21 all 15 scans complete. Version 0.1.0 had two partial scans. The only labelled positive was an HTTP destination case.
+The scanner matched 123 of 126 original synthetic labels. Three guarded sends now produce low-severity AGT005 notices. See the [additional tutorial checks](docs/evaluation.md#review-controls). The [public review](docs/public-repository-evaluation.md#section-21-loop-built-result-recheck) covers 23 of 33 observations across 15 selected repository scopes. 14 of 15 scans complete. The smolagents scope is partial because its registration style is recognized but not yet analyzed. The only labelled positive was an HTTP destination case.
 
 Six of 28 reviewed fixture findings received a patch preview. All six patches applied, cleared their target finding and passed the approved-input check. See the [per-rule remediation results](docs/evaluation.md#per-rule-remediation-rates).
 

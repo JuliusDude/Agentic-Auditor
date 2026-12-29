@@ -149,3 +149,7 @@ Two untimed runs agreed. The Deep Agents scope now scans completely: the search 
 
 A second change resolves `MCPAdapter(files_server())` in the LangChain scope through the static FastMCP factory in `_servers.py`. That scope now completes with status 0, so all 15 scopes complete. Supported observations stay at 23 because `lc-dynamic-mcp` is frozen as unsupported. The resolved `delete_file` tool is a stub, so no alert appears and the `lc-approval` negative still holds. Two untimed runs agreed.
 
+## Section 22 registration diagnostics
+
+The smolagents scope previously exited 0 even though its seven `@tool` functions and `CodeAgent` are outside the adapters. The frozen `smolagents-4-33` label already records that registration as unsupported. That scope now returns status 2 with eight `unsupported tool registration` diagnostics. Complete scopes went from 15 to 14 of 15. Supported observations, classifications and alerts are unchanged. This is a correction: the earlier clean status overstated coverage.
+

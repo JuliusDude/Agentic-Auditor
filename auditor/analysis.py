@@ -26,6 +26,32 @@ class ResolvedTool(ast.expr):
     def __init__(self, owner, fn, site):
         super().__init__(lineno=site.lineno, col_offset=site.col_offset)
         self.owner, self.fn = owner, fn
+# Tool registration styles the scanner recognizes but cannot analyze yet.
+# Each one produces a partial-scan diagnostic so a tool behind it cannot pass silently.
+UNSUPPORTED_REGISTRATIONS = {
+    "langgraph.prebuilt.create_react_agent",
+    "langgraph.prebuilt.chat_agent_executor.create_react_agent",
+    "langchain_core.tools.StructuredTool.from_function",
+    "langchain_core.tools.structured.StructuredTool.from_function",
+    "langchain.tools.StructuredTool.from_function",
+    "langchain_core.tools.Tool.from_function",
+    "langchain.tools.Tool.from_function",
+    "crewai.Agent",
+    "smolagents.CodeAgent",
+    "smolagents.ToolCallingAgent",
+    "smolagents.Tool.from_space",
+    "llama_index.core.tools.FunctionTool.from_defaults",
+    "llama_index.core.agent.ReActAgent",
+    "llama_index.core.agent.workflow.FunctionAgent",
+    "autogen.register_function",
+    "autogen.agentchat.register_function",
+    "autogen_agentchat.agents.AssistantAgent",
+}
+UNSUPPORTED_DECORATORS = {
+    "crewai.tools.tool",
+    "crewai_tools.tool",
+    "smolagents.tool",
+}
 SDK_ENTRY_POINTS = {
     "langgraph.graph.StateGraph",
     "deepagents.create_deep_agent",
@@ -253,6 +279,10 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
 
     def register_decorated(fn, scope, has_store):
         for decorator in fn.decorator_list:
+            symbol = scope.imported_symbol(decorator.func if isinstance(decorator, ast.Call) else decorator)
+            if symbol in UNSUPPORTED_DECORATORS:
+                warn(decorator, f"unsupported tool registration: {symbol}")
+                continue
             method = decorator.func if isinstance(decorator, ast.Call) else decorator
             if (isinstance(method, ast.Attribute) and method.attr == "tool"
                     and isinstance(method.value, ast.Name) and method.value.id in scope.servers):
@@ -420,8 +450,13 @@ def analyze(file: str, tree: ast.Module, source: str | None, diagnostics: list[s
                 continue
             method = call.func
             sdk = scope.sdk_entry_point(method)
+            symbol = scope.imported_symbol(method)
             if sdk is not None:
                 warn(call, f"unsupported agent SDK entry point: {sdk}")
+            elif symbol in UNSUPPORTED_REGISTRATIONS:
+                warn(call, f"unsupported tool registration: {symbol}")
+            elif isinstance(method, ast.Attribute) and method.attr == "bind_tools":
+                warn(call, "unsupported tool registration: bind_tools")
             elif (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
                   and method.value.id in scope.mcp_clients and method.attr in {"get_tools", "list_tools"}):
                 warn(call, "runtime MCP tool discovery")
